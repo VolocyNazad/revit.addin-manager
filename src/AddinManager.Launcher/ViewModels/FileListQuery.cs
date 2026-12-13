@@ -21,4 +21,16 @@ public sealed record FileListQuery(
     ListSortOrder SortOrder,
     bool SortDescending,
     bool GroupByScope,
-    bool GroupByVersion);
+    bool GroupByVersion)
+{
+    /// <summary>Умолчания: без фильтров и поиска, сортировка по имени, без группировки.</summary>
+    public static FileListQuery Default { get; } = new(
+        Scope: ScopeFilter.All,
+        Version: null,
+        Enabled: EnabledFilter.All,
+        SearchText: null,
+        SortOrder: ListSortOrder.Name,
+        SortDescending: false,
+        GroupByScope: false,
+        GroupByVersion: false);
+}
