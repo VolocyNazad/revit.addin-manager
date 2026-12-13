@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-13
+
 ### Added
 
 - The plugin list remembers the search text, the scope, version and state filters, the sort order and the grouping between launches.
