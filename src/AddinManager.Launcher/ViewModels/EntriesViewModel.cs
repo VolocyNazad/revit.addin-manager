@@ -257,8 +257,17 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
 
     private void OnFileSelectionChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(IFileSelection.SelectedFile) or null)
-            LoadFrom(((IFileSelection)sender!).SelectedFile);
+        if (e.PropertyName is not (nameof(IFileSelection.SelectedFile) or null))
+            return;
+
+        var file = ((IFileSelection)sender!).SelectedFile;
+
+        // Тот же файл: уведомление пришло от восстановления подсветки строки в списке, а не от
+        // смены выбора. Перечитывание здесь пересоздало бы строки записей и отбросило бы правки формы.
+        if (ReferenceEquals(file, SelectedFile))
+            return;
+
+        LoadFrom(file);
     }
 
     private void LoadFrom(AddinFileRowViewModel? file)
