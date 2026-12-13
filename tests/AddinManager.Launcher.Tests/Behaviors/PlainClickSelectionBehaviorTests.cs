@@ -169,6 +169,37 @@ public sealed class PlainClickSelectionBehaviorTests
         });
     }
 
+    [Fact]
+    public void Reconcile_ClearsMarkOfRowHiddenByFilter()
+    {
+        RunOnSta(() =>
+        {
+            var rows = new List<TestRow>
+            {
+                new() { Group = "2025" },
+                new() { Group = "2024" },
+            };
+            var view = new ListCollectionView(rows)
+            {
+                Filter = item => ReferenceEquals(item, rows[1]),
+            };
+            var listBox = new ListBox
+            {
+                ItemsSource = view,
+                SelectionMode = SelectionMode.Extended,
+            };
+            rows[0].IsSelected = true;
+            rows[1].IsSelected = true;
+            listBox.SelectedItems.Add(rows[1]);
+            Assert.Single(listBox.Items);
+
+            PlainClickSelectionBehavior.Reconcile(listBox);
+
+            Assert.False(rows[0].IsSelected);
+            Assert.True(rows[1].IsSelected);
+        });
+    }
+
     [Theory]
     [InlineData("ListView.xaml")]
     [InlineData("EntriesView.xaml")]

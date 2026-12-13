@@ -1,7 +1,9 @@
+using System.Collections;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using AddinManager.Launcher.Abstractions;
@@ -74,12 +76,21 @@ public static partial class PlainClickSelectionBehavior
             return;
 
         var selected = new HashSet<object>(listBox.SelectedItems.Cast<object>());
-        foreach (var item in listBox.Items)
+        foreach (var item in AllRows(listBox))
         {
             if (item is IBulkSelectableRow row && row.IsSelected && !selected.Contains(item))
                 row.IsSelected = false;
         }
     }
+
+    /// <summary>
+    /// Все строки списка, включая скрытые фильтром: <see cref="ItemsControl.Items"/> показывает
+    /// только текущий вид, поэтому у коллекции строк берётся её источник, а не сам вид.
+    /// </summary>
+    private static IEnumerable AllRows(ListBox listBox) =>
+        listBox.ItemsSource is CollectionView view && view.SourceCollection is IEnumerable rows
+            ? rows
+            : listBox.Items;
 
     /// <summary>Решает, должен ли клик оставить отмеченной только одну строку.</summary>
     /// <param name="modifiers">Клавиши-модификаторы, зажатые в момент нажатия.</param>
