@@ -28,14 +28,14 @@ public sealed class GitHubUpdateChecker(HttpClient httpClient, ILogger<GitHubUpd
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 logger.LogInformation("CheckAsync: релизов нет (404)");
-                return new UpdateCheckResult(false, null, null, current?.ToString(), null);
+                return new UpdateCheckResult(false, null, null, FormatVersion(current), null);
             }
 
             if (!response.IsSuccessStatusCode)
             {
                 logger.LogWarning(
                     "CheckAsync: GitHub вернул {StatusCode}", (int)response.StatusCode);
-                return new UpdateCheckResult(false, null, null, current?.ToString(), $"HTTP {(int)response.StatusCode}");
+                return new UpdateCheckResult(false, null, null, FormatVersion(current), $"HTTP {(int)response.StatusCode}");
             }
 
             var json = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -47,22 +47,28 @@ public sealed class GitHubUpdateChecker(HttpClient httpClient, ILogger<GitHubUpd
             if (tag is null || url is null)
             {
                 logger.LogWarning("CheckAsync: в ответе нет tag_name/html_url");
-                return new UpdateCheckResult(false, null, null, current?.ToString(), "Unexpected GitHub response.");
+                return new UpdateCheckResult(false, null, null, FormatVersion(current), "Unexpected GitHub response.");
             }
 
             var latest = StripVersionPrefix(tag);
-            return new UpdateCheckResult(IsNewerVersion(latest, current), latest, url, current?.ToString(), null);
+            return new UpdateCheckResult(IsNewerVersion(latest, current), latest, url, FormatVersion(current), null);
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
         {
             logger.LogWarning(ex, "CheckAsync: проверка обновлений не удалась");
-            return new UpdateCheckResult(false, null, null, current?.ToString(), ex.Message);
+            return new UpdateCheckResult(false, null, null, FormatVersion(current), ex.Message);
         }
     }
 
     /// <summary>Текущая версия сборки (1.0.0.0 по умолчанию, если не задана).</summary>
     private static Version? CurrentVersion =>
         Assembly.GetExecutingAssembly().GetName().Version;
+
+    /// <summary>
+    /// Версия для сообщения в тех же трёх числах, что и тег релиза: сборка хранит четвёртое
+    /// число ревизии, и без него «1.6.0» и «1.5.0.0» в одном окне выглядели разными форматами.
+    /// </summary>
+    internal static string? FormatVersion(Version? version) => version?.ToString(fieldCount: 3);
 
     /// <summary>Срезает префикс <c>v</c>/<c>V</c> у тега релиза.</summary>
     internal static string StripVersionPrefix(string tag) =>

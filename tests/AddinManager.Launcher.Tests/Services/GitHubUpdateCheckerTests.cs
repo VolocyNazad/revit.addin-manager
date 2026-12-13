@@ -71,6 +71,17 @@ public sealed class GitHubUpdateCheckerTests
         Assert.NotNull(result.Error);
     }
 
+    [Theory]
+    [InlineData(1, 5, 0, 0, "1.5.0")]
+    [InlineData(1, 6, 0, 0, "1.6.0")]
+    [InlineData(1, 6, 2, 7, "1.6.2")]
+    public void FormatVersion_ShowsTheThreeNumbersOfTheTag(int major, int minor, int build, int revision, string expected) =>
+        Assert.Equal(expected, GitHubUpdateChecker.FormatVersion(new Version(major, minor, build, revision)));
+
+    [Fact]
+    public void FormatVersion_MissingVersion_StaysNull() =>
+        Assert.Null(GitHubUpdateChecker.FormatVersion(null));
+
     private static GitHubUpdateChecker NewChecker(HttpResponseMessage response)
     {
         var handler = new StubHandler(response);
