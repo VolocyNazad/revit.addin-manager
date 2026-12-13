@@ -95,8 +95,10 @@ public sealed class FormViewModelTests : IDisposable
         });
         Assert.False(form.SaveCommand.CanExecute(null));
 
-        form.AssemblyPath = "a.dll";
-        form.FullClassName = "A.App";
+        // Значения возвращаются не к исходным: при сравнении с файлом правка только тогда
+        // считается правкой, когда действительно отличается от исходной записи.
+        form.AssemblyPath = "b.dll";
+        form.FullClassName = "A.Other";
 
         Assert.Null(form.AssemblyPathError);
         Assert.Null(form.FullClassNameError);
@@ -139,6 +141,59 @@ public sealed class FormViewModelTests : IDisposable
         Assert.Equal("First", saved[0].Name);
         Assert.Equal("RenamedSecond", saved[1].Text);
         Assert.Equal(saved[0].AddInId, saved[1].AddInId);
+    }
+
+    [Fact]
+    public void RevertingFieldToOriginalValue_ClearsDirty()
+    {
+        var (list, entries) = NewListAndEntries("2025", "Original");
+        var form = NewForm(entries, list);
+        form.Name = "Renamed";
+        Assert.True(form.IsDirty);
+
+        form.Name = "Original";
+
+        Assert.False(form.IsDirty);
+        Assert.False(form.SaveCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void AddInIdInAnotherFormat_IsNotAChange()
+    {
+        var (list, entries) = NewListAndEntries("2025", "Original");
+        var form = NewForm(entries, list);
+
+        form.AddInIdText = "{" + Guid.Parse(form.AddInIdText!).ToString().ToUpperInvariant() + "}";
+
+        Assert.False(form.IsDirty);
+    }
+
+    [Fact]
+    public void RevertingVisibilityChip_ClearsDirty()
+    {
+        var (list, entries) = NewListAndEntriesFromXml("2025", CommandAddinXml());
+        var form = NewForm(entries, list);
+        var chip = form.VisibilityModeOptions.First(option => option.Value == "AlwaysVisible");
+        Assert.True(chip.IsSelected);
+
+        chip.IsSelected = false;
+        Assert.True(form.IsDirty);
+
+        chip.IsSelected = true;
+        Assert.False(form.IsDirty);
+    }
+
+    [Fact]
+    public void Save_ValidChanges_ClearsDirty()
+    {
+        var (list, entries) = NewListAndEntries("2025", "Original");
+        var form = NewForm(entries, list);
+        form.Name = "Renamed";
+
+        form.SaveCommand.Execute(null);
+
+        Assert.False(form.IsDirty);
+        Assert.False(form.SaveCommand.CanExecute(null));
     }
 
     private FormViewModel NewForm(

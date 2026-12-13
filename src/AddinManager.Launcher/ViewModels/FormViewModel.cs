@@ -225,7 +225,17 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     private void OnSelectionChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(IFileSelection.SelectedFile) or nameof(IEntrySelection.SelectedEntry) or null)
+        {
+            // Тот же файл и та же запись: уведомление пришло от восстановления подсветки строки
+            // в списке, а не от смены выбора — перечитывать форму и терять правки незачем.
+            if (ReferenceEquals(_fileSelection.SelectedFile, SelectedFile)
+                && ReferenceEquals(_entrySelection.SelectedEntry, SelectedEntry))
+            {
+                return;
+            }
+
             LoadFrom(_fileSelection.SelectedFile, _entrySelection.SelectedEntry);
+        }
     }
 
     private void LoadFrom(AddinFileRowViewModel? file, AddinEntryRowViewModel? entryRow)
@@ -248,7 +258,7 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
             ErrorMessage = null;
 
             ApplyEntry(_originalEntry);
-            IsDirty = false;
+            IsDirty = HasUnsavedChanges;
         }
         finally
         {
@@ -306,10 +316,57 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
         if (_loading)
             return;
 
-        IsDirty = true;
         ErrorMessage = null;
+        IsDirty = HasUnsavedChanges;
         RefreshValidation();
     }
+
+    /// <summary>
+    /// Есть ли в форме правки: значения полей сравниваются с исходной записью, а не ставятся
+    /// «одним касанием». Иначе возврат поля к прежнему значению оставлял бы редактор грязным,
+    /// и вопрос о сохранении при переходе на другой файл срабатывал бы без правок.
+    /// </summary>
+    private bool HasUnsavedChanges => _originalEntry is { } original && !Matches(original);
+
+    /// <summary>Совпадают ли значения формы с исходной записью (включая скрытые настройкой поля: они заполнены из неё же).</summary>
+    private bool Matches(AddinEntry original) =>
+        EntryType == original.Type
+        && Name == original.Name
+        && Text == original.Text
+        && Description == original.Description
+        && LongDescription == original.LongDescription
+        && AssemblyPath == original.AssemblyPath
+        && NormalizedAddInId == original.AddInId.ToString()
+        && FullClassName == original.FullClassName
+        && AvailabilityClassName == original.AvailabilityClassName
+        && VendorId == original.VendorId
+        && VendorDescription == original.VendorDescription
+        && LargeImage == original.LargeImage
+        && SmallImage == original.SmallImage
+        && ToolTipImage == original.ToolTipImage
+        && HasSameValues(VisibilityModeOptions, original.VisibilityModes, _schema.VisibilityModeValues)
+        && HasSameValues(DisciplineOptions, original.Disciplines, _schema.DisciplineValues);
+
+    /// <summary>
+    /// AddInId в каноническом виде: тот же GUID в фигурных скобках или верхним регистром правкой
+    /// не считается, потому что в файл он и так пишется каноническим.
+    /// </summary>
+    private string? NormalizedAddInId =>
+        Guid.TryParse(AddInIdText?.Trim(), out Guid id) ? id.ToString() : AddInIdText;
+
+    /// <summary>
+    /// Совпадает ли набор отмеченных чипов с исходным списком. Сравнение по множеству: порядок в
+    /// файле произвольный, а форма показывает значения в порядке схемы. Значения, которых нет в
+    /// схеме, форма не показывает и при сохранении не пишет — они в сравнение не входят.
+    /// </summary>
+    private static bool HasSameValues(
+        IEnumerable<SelectableOptionViewModel> options,
+        IEnumerable<string> original,
+        IReadOnlyCollection<string> known) =>
+        options.Where(option => option.IsSelected)
+            .Select(option => option.Value)
+            .ToHashSet(StringComparer.Ordinal)
+            .SetEquals(original.Where(known.Contains));
 
     /// <summary>Перечитывает инлайн-ошибки полей и доступность сохранения.</summary>
     private void RefreshValidation()
@@ -404,6 +461,8 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
         try
         {
             _markupService.Save(file, xml);
+            _originalEntry = updated;
+            IsDirty = HasUnsavedChanges;
             _logger.LogInformation(
                 "Save: запись {AddInId} файла {FileName} сохранена", addInId, file.FileName);
             _fileCatalog.Refresh();
