@@ -64,6 +64,49 @@ public sealed class ManifestSettingsViewModelTests : IDisposable
         Assert.False(settings.SaveCommand.CanExecute(null));
     }
 
+    [Fact]
+    public void RevertingToOriginalValue_ClearsDirty()
+    {
+        var (list, _) = NewListWithFile("2026");
+        var settings = NewViewModel(list);
+        settings.SetUseRevitContextCommand.Execute("True");
+        Assert.True(settings.IsDirty);
+
+        settings.SetUseRevitContextCommand.Execute("Unset");
+
+        Assert.False(settings.IsDirty);
+    }
+
+    [Fact]
+    public void WhitespaceOnlyContextName_IsNotAChange()
+    {
+        var (list, _) = NewListWithFile("2026");
+        var settings = NewViewModel(list);
+
+        settings.ContextName = "   ";
+
+        Assert.False(settings.IsDirty);
+    }
+
+    [Fact]
+    public void Save_ValidChange_ClearsDirty()
+    {
+        var (list, _) = NewListWithFile("2026");
+        var settings = NewViewModel(list);
+        settings.SetUseRevitContextCommand.Execute("True");
+
+        settings.SaveCommand.Execute(null);
+
+        Assert.False(settings.IsDirty);
+        Assert.False(settings.SaveCommand.CanExecute(null));
+    }
+
+    private ManifestSettingsViewModel NewViewModel(ListViewModel list) =>
+        new(
+            list, _parser, NewMarkupService(), _schema, NullLogger<ManifestSettingsViewModel>.Instance,
+            new FakeLocalizationService(), TestLocalization.For<ManifestSettingsViewModel>(),
+            new RecordingUiDispatcher(), new FakeRevitProcessGuard(), list);
+
     private FileAddinMarkupService NewMarkupService() =>
         new(_parser, NullLogger<FileAddinMarkupService>.Instance, new FakeRevitProcessGuard(), TestLocalization.For<FileAddinMarkupService>());
 

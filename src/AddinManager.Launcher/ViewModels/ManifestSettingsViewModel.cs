@@ -116,8 +116,17 @@ public sealed partial class ManifestSettingsViewModel : ObservableObject, ISavab
 
     private void OnFileSelectionChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(IFileSelection.SelectedFile) or null)
-            LoadFrom(_fileSelection.SelectedFile);
+        if (e.PropertyName is not (nameof(IFileSelection.SelectedFile) or null))
+            return;
+
+        var file = _fileSelection.SelectedFile;
+
+        // Тот же файл: уведомление пришло от восстановления подсветки строки в списке, а не от
+        // смены выбора — перечитывать блок и терять правки незачем.
+        if (ReferenceEquals(file, SelectedFile))
+            return;
+
+        LoadFrom(file);
     }
 
     private void LoadFrom(AddinFileRowViewModel? file)
@@ -132,7 +141,7 @@ public sealed partial class ManifestSettingsViewModel : ObservableObject, ISavab
             ErrorMessage = null;
             UseRevitContext = _originalSettings?.UseRevitContext;
             ContextName = _originalSettings?.ContextName;
-            IsDirty = false;
+            IsDirty = HasUnsavedChanges;
         }
         finally
         {
@@ -163,9 +172,21 @@ public sealed partial class ManifestSettingsViewModel : ObservableObject, ISavab
         if (_loading)
             return;
 
-        IsDirty = true;
+        IsDirty = HasUnsavedChanges;
         ErrorMessage = null;
     }
+
+    /// <summary>
+    /// Есть ли правки: значения сравниваются с исходным блоком, а не ставятся «одним касанием»,
+    /// поэтому возврат к прежнему значению снимает отметку «не сохранено».
+    /// </summary>
+    private bool HasUnsavedChanges =>
+        UseRevitContext != _originalSettings?.UseRevitContext
+        || Normalize(ContextName) != Normalize(_originalSettings?.ContextName);
+
+    /// <summary>Значение поля в том виде, в котором его пишет сохранение: пустое — <see langword="null"/>.</summary>
+    private static string? Normalize(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private bool CanSave() => SelectedFile is not null && IsSupported && IsDirty && !IsLocked;
 
@@ -200,6 +221,8 @@ public sealed partial class ManifestSettingsViewModel : ObservableObject, ISavab
         try
         {
             _markupService.Save(file, xml);
+            _originalSettings = settings;
+            IsDirty = HasUnsavedChanges;
             _logger.LogInformation("Save: ManifestSettings файла {FileName} сохранены", file.FileName);
             _fileCatalog.Refresh();
         }
