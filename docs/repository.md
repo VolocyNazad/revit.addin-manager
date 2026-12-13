@@ -39,7 +39,7 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 
 ## Technology stack
 
-- .NET 10 (`net10.0` libraries; WPF launcher on `net10.0-windows`)
+- .NET 11 (`net11.0` libraries; WPF launcher on `net11.0-windows`)
 - `Microsoft.Extensions.*` (DependencyInjection, Hosting, Localization, Logging.Abstractions) for composition
 - `CommunityToolkit.Mvvm` for view models (`MainViewModel`: layout, theme/language switching, toasts, update check and Revit-guard commands)
 - `Microsoft.Xaml.Behaviors.Wpf` for view mechanics shared across views (window drag, dialog-result mirroring)
@@ -96,7 +96,7 @@ The root solution exposes contributor documentation under `docs` and maintenance
 matching subfolders, preserving their directory hierarchy. When adding documentation files,
 also add them as solution items; solution folders do not automatically include new files.
 
-The root `global.json` selects stable .NET SDK 10.0 (minimum `10.0.100`, `rollForward: latestFeature`).
+The root `global.json` selects stable .NET SDK 11.0 (minimum `11.0.100`, `rollForward: latestFeature`).
 See the [SDK selection policy](policies/build.md#sdk-selection).
 
 ## Solution items

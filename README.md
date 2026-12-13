@@ -9,7 +9,7 @@ on/off, and edit their manifests (structured form or raw XML) — all before Rev
 
 ## Quick start
 
-Prerequisites: Windows and the .NET SDK from `global.json` (10.0.100+, `latestFeature` roll-forward).
+Prerequisites: Windows and the .NET SDK from `global.json` (11.0.100+, `latestFeature` roll-forward).
 
 ```powershell
 dotnet build Revit.AddinManager.slnx -c Release
