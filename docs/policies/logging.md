@@ -24,6 +24,9 @@ Log significant lifecycle steps and every caught exception, exactly once:
 - Every user-visible exception message comes from `IStringLocalizer` resources; the technical `InnerException` may stay in its original language and is never shown as the primary message.
 - Log files live under `%LOCALAPPDATA%\Volocy\Revit.AddinManager\logs\`, roll daily and at 20 MB, and
   retain the newest 14 files; the configuration is wired once in the composition root, not per module.
+- The file level follows the host environment: the `Development` launch profile
+  (`src/AddinManager.Launcher/Properties/launchSettings.json`) writes Debug and `Production` writes
+  Information; without an environment a Debug build writes Debug and a Release build writes Information.
 - Privacy: log file paths and manifest identifiers, never manifest content or user-entered text that
   is not needed to identify the failure.
 
