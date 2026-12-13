@@ -65,6 +65,19 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 - Release pipeline: **ModularPipelines** (+`ModularPipelines.DotNet/Git`, `Shouldly`);
   details in `build/README.md`
 
+## Running locally
+
+`src/AddinManager.Launcher/Properties/launchSettings.json` holds two launch profiles. `Development`
+sets `DOTNET_ENVIRONMENT=Development` and writes the log at Debug; `Production` writes it at
+Information. Pick the profile in Visual Studio, or run it from the command line:
+
+```powershell
+dotnet run --project src/AddinManager.Launcher --launch-profile Development
+```
+
+An executable started by double-click has no environment: a Debug build logs at Debug, a Release
+build at Information.
+
 ## Documentation layout
 
 - `AGENTS.md` routes a change to the documents it must read.
