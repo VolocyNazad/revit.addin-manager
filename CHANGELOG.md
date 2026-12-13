@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The plugin list remembers the search text, the scope, version and state filters, the sort order and the grouping between launches.
+
+### Changed
+
+- The launcher now targets .NET 11, so an installed machine needs the .NET 11 Desktop Runtime instead of the .NET 10 one.
+
+### Fixed
+
+- A filter or a disk rescan no longer clears the selected file: the editor keeps showing the same file and no longer asks to save changes that were never made, and the row is highlighted again once it is visible. Clearing the file's own checkbox closes it, and a rescan does not open the first file when nothing is selected.
+- A plain click on a row of the plugin list or the entries list now leaves only that row marked, so a mark on a row scrolled out of view or hidden by a filter no longer survives; clicking the row checkbox still accumulates marks.
+- The "not saved" mark and the question before switching files now follow the file content: returning a field to its original value clears them.
+
 ## [1.5.0] - 2026-11-06
 
 ### Added
