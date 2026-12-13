@@ -23,9 +23,7 @@ public sealed class FileListViewState
         ArgumentNullException.ThrowIfNull(files);
 
         _view = (ListCollectionView)CollectionViewSource.GetDefaultView(files);
-        _query = new FileListQuery(
-            ScopeFilter.All, Version: null, EnabledFilter.All, SearchText: null,
-            ListSortOrder.Name, SortDescending: false, GroupByScope: false, GroupByVersion: false);
+        _query = FileListQuery.Default;
         _view.Filter = row => row is AddinFileRowViewModel file && Matches(file);
         _view.CustomSort = Comparer<object>.Create(Compare);
     }

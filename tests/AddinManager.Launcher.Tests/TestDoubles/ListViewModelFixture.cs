@@ -30,7 +30,8 @@ internal static class ListViewModelFixture
         IUndoService? undoService = null,
         ILogger<FileCatalog>? catalogLogger = null,
         IEditorDirtyState? dirtyState = null,
-        IInstalledRevitVersions? installedVersions = null)
+        IInstalledRevitVersions? installedVersions = null,
+        IListFilterSettingsStore? filterSettings = null)
     {
         dialogService ??= new FakeDialogService();
         toastService ??= new FakeToastService();
@@ -52,7 +53,8 @@ internal static class ListViewModelFixture
             new FakeFolderOpener(),
             new FakeClipboardService(),
             undoService,
-            dirtyState);
+            dirtyState,
+            filterSettings);
     }
 
     /// <summary>Стек отмены поверх фейкового store — тем же составом, что собирает корень композиции.</summary>

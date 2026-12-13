@@ -34,6 +34,7 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     private readonly IDialogService _dialogService;
     private readonly IFolderOpener _folderOpener;
     private readonly IEditorDirtyState? _dirtyState;
+    private readonly IListFilterSettingsStore? _filterSettings;
     private readonly FileListViewState _viewState;
     private readonly ILogger<ListViewModel> _logger;
     private IReadOnlyList<string> _visibleVersions = [];
@@ -228,6 +229,7 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     /// <param name="clipboard">Буфер обмена для пунктов «Копировать путь/имя файла».</param>
     /// <param name="undoService">Одноуровневый стек отмены: команда <c>Ctrl+Z</c> и её состояние.</param>
     /// <param name="dirtyState">Состояние несохранённых правок редактора для проверки перед сменой файла.</param>
+    /// <param name="filterSettings">Сохранённые оси списка: поиск, фильтры, сортировка и группировка между запусками.</param>
     public ListViewModel(
         IFileOperations operations,
         IAddinChangeWatcher changeWatcher,
@@ -243,7 +245,8 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         IFolderOpener folderOpener,
         IClipboardService clipboard,
         IUndoService undoService,
-        IEditorDirtyState? dirtyState = null)
+        IEditorDirtyState? dirtyState = null,
+        IListFilterSettingsStore? filterSettings = null)
     {
         _operations = operations;
         _changeWatcher = changeWatcher;
@@ -260,8 +263,15 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         _folderOpener = folderOpener;
         _undoService = undoService;
         _dirtyState = dirtyState;
+        _filterSettings = filterSettings;
 
         _viewState = new FileListViewState(Files);
+
+        // Сохранённые оси применяются до первого сканирования, чтобы Refresh сразу построил вид
+        // с нужным фильтром, сортировкой и группировкой, без мигания полным списком. Поля
+        // выставляются напрямую: обработчики изменений трогают вид, который ещё не создан.
+        if (filterSettings?.Load() is { } savedFilters)
+            ApplySavedFilters(savedFilters);
 
         Refresh();
 
@@ -915,12 +925,14 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         ApplyView();
         RefreshChipLabels();
         RefreshSelectionSnapshot();
+        PersistFilters();
     }
 
     partial void OnScopeFilterChanged(ScopeFilter value)
     {
         ApplyView();
         RefreshSelectionSnapshot();
+        PersistFilters();
     }
 
     partial void OnVersionFilterChanged(string? value)
@@ -928,35 +940,75 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         ApplyView();
         RefreshChipLabels();
         RefreshSelectionSnapshot();
+        PersistFilters();
     }
 
     partial void OnEnabledFilterChanged(EnabledFilter value)
     {
         ApplyView();
         RefreshSelectionSnapshot();
+        PersistFilters();
     }
 #pragma warning restore S4144
 
-    partial void OnSortOrderChanged(ListSortOrder value) => ApplyView();
+    partial void OnSortOrderChanged(ListSortOrder value)
+    {
+        ApplyView();
+        PersistFilters();
+    }
 
-    partial void OnSortDescendingChanged(bool value) => ApplyView();
+    partial void OnSortDescendingChanged(bool value)
+    {
+        ApplyView();
+        PersistFilters();
+    }
 
     partial void OnGroupByScopeChanged(bool value)
     {
         // Взаимоисключающе: включение одного гасит другой, чей OnChanged применит состояние.
         if (value && GroupByVersion)
+        {
             GroupByVersion = false;
+        }
         else
+        {
             ApplyView();
+            PersistFilters();
+        }
     }
 
     partial void OnGroupByVersionChanged(bool value)
     {
         if (value && GroupByScope)
+        {
             GroupByScope = false;
+        }
         else
+        {
             ApplyView();
+            PersistFilters();
+        }
     }
+
+    /// <summary>Применяет сохранённые оси до первого показа: вид сразу строится с ними.</summary>
+    private void ApplySavedFilters(FileListQuery saved)
+    {
+        // Поля выставляются напрямую: сеттеры свойств подняли бы уведомления и обработчики,
+        // а вида ещё нет, и промежуточные значения не нужно сохранять обратно в файл.
+#pragma warning disable MVVMTK0034 // Прямая запись полей здесь и есть цель метода.
+        _scopeFilter = saved.Scope;
+        _versionFilter = saved.Version;
+        _enabledFilter = saved.Enabled;
+        _searchText = saved.SearchText;
+        _sortOrder = saved.SortOrder;
+        _sortDescending = saved.SortDescending;
+        _groupByScope = saved.GroupByScope;
+        _groupByVersion = saved.GroupByVersion;
+#pragma warning restore MVVMTK0034
+    }
+
+    /// <summary>Запоминает текущие оси списка; без хранилища (тесты, дизайнер) ничего не делает.</summary>
+    private void PersistFilters() => _filterSettings?.Save(CurrentQuery());
 
     /// <summary>Снимок текущих осей фильтра/сортировки/группировки для <see cref="FileListViewState"/>.</summary>
     private FileListQuery CurrentQuery() => new(
