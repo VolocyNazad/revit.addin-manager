@@ -130,8 +130,17 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
 
     private void OnFileSelectionChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(IFileSelection.SelectedFile) or null)
-            LoadFrom(((IFileSelection)sender!).SelectedFile);
+        if (e.PropertyName is not (nameof(IFileSelection.SelectedFile) or null))
+            return;
+
+        var row = ((IFileSelection)sender!).SelectedFile;
+
+        // Тот же файл: уведомление пришло от восстановления подсветки строки в списке, а не от
+        // смены выбора — перечитывать текст и терять несохранённые правки незачем.
+        if (ReferenceEquals(row, SelectedFile))
+            return;
+
+        LoadFrom(row);
     }
 
     private void OnEntrySelectionChanged(object? sender, PropertyChangedEventArgs e)

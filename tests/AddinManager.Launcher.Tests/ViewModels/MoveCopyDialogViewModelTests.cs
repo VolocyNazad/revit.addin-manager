@@ -161,5 +161,5 @@ public sealed class MoveCopyDialogViewModelTests
             Manifest: EmptyManifest);
     }
 
-    private static AddinManifest EmptyManifest => new([], null, null, null, null, [], [], []);
+    private static readonly AddinManifest EmptyManifest = new([], null, null, null, null, [], [], []);
 }

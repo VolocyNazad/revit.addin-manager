@@ -33,11 +33,7 @@ public partial class App
             ProductIdentity.LauncherLogFileName);
 
         var loggerConfiguration = new LoggerConfiguration();
-#if DEBUG
-        loggerConfiguration.MinimumLevel.Debug();
-#else
-        loggerConfiguration.MinimumLevel.Information();
-#endif
+        loggerConfiguration.MinimumLevel.Is(LoggingLevel.Current);
         Log.Logger = loggerConfiguration
             .WriteTo.File(
                 logPath,

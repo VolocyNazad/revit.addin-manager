@@ -12,7 +12,7 @@ facts belong to the [repository guide](../repository.md).
 
 - Take the .NET SDK from the repository-root `global.json`; it is the only source of the SDK for local
   builds, CI and release publishing.
-- Keep `global.json` on a stable SDK `10.0.100` or later in the `10.0` major/minor line
+- Keep `global.json` on a stable SDK `11.0.100` or later in the `11.0` major/minor line
   (`rollForward: latestFeature`, `allowPrerelease: false`). Do not move to another major/minor line
   without changing this policy and `global.json` in the same change.
 - Read the SDK in every GitHub Actions setup step with `global-json-file: global.json` after

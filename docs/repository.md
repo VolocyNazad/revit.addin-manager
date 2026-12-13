@@ -39,7 +39,7 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 
 ## Technology stack
 
-- .NET 10 (`net10.0` libraries; WPF launcher on `net10.0-windows`)
+- .NET 11 (`net11.0` libraries; WPF launcher on `net11.0-windows`)
 - `Microsoft.Extensions.*` (DependencyInjection, Hosting, Localization, Logging.Abstractions) for composition
 - `CommunityToolkit.Mvvm` for view models (`MainViewModel`: layout, theme/language switching, toasts, update check and Revit-guard commands)
 - `Microsoft.Xaml.Behaviors.Wpf` for view mechanics shared across views (window drag, dialog-result mirroring)
@@ -65,6 +65,19 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 - Release pipeline: **ModularPipelines** (+`ModularPipelines.DotNet/Git`, `Shouldly`);
   details in `build/README.md`
 
+## Running locally
+
+`src/AddinManager.Launcher/Properties/launchSettings.json` holds two launch profiles. `Development`
+sets `DOTNET_ENVIRONMENT=Development` and writes the log at Debug; `Production` writes it at
+Information. Pick the profile in Visual Studio, or run it from the command line:
+
+```powershell
+dotnet run --project src/AddinManager.Launcher --launch-profile Development
+```
+
+An executable started by double-click has no environment: a Debug build logs at Debug, a Release
+build at Information.
+
 ## Documentation layout
 
 - `AGENTS.md` routes a change to the documents it must read.
@@ -83,7 +96,7 @@ The root solution exposes contributor documentation under `docs` and maintenance
 matching subfolders, preserving their directory hierarchy. When adding documentation files,
 also add them as solution items; solution folders do not automatically include new files.
 
-The root `global.json` selects stable .NET SDK 10.0 (minimum `10.0.100`, `rollForward: latestFeature`).
+The root `global.json` selects stable .NET SDK 11.0 (minimum `11.0.100`, `rollForward: latestFeature`).
 See the [SDK selection policy](policies/build.md#sdk-selection).
 
 ## Solution items

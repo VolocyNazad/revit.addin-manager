@@ -34,10 +34,12 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     private readonly IDialogService _dialogService;
     private readonly IFolderOpener _folderOpener;
     private readonly IEditorDirtyState? _dirtyState;
+    private readonly IListFilterSettingsStore? _filterSettings;
     private readonly FileListViewState _viewState;
     private readonly ILogger<ListViewModel> _logger;
     private IReadOnlyList<string> _visibleVersions = [];
     private AddinFileRowViewModel? _selectedFile;
+    private bool _listSelectionLost;
 
     [ObservableProperty]
     private int _fileCount;
@@ -48,6 +50,7 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     /// спрашивает редактор о несохранённых правках (<see cref="EnsureCanLeaveSelectedFile"/>):
     /// «Сохранить / Отбросить / Отмена»; отказ оставляет прежний выбор, а вид возвращается
     /// к нему отложенным уведомлением (синхронное внутри обновления привязки WPF игнорируется).
+    /// Потеря выделения самим списком переходом не считается: файл остаётся открытым.
     /// <see langword="null"/>, если ничего не выбрано.
     /// </summary>
 #pragma warning disable S4275 // Сеттер намеренно делегирует запись в SetSelectedFile: перед сменой выбора нужен вопрос о несохранённых правках.
@@ -59,18 +62,41 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
             if (ReferenceEquals(_selectedFile, value))
                 return;
 
+            // Список теряет выделение сам: фильтр скрыл строку или каталог пересоздал строки
+            // после пересканирования. Это не переход на другой файл, поэтому файл остаётся
+            // в редакторе и вопроса о правках нет; подсветку вернёт RestoreListSelection.
+            if (value is null)
+            {
+                // Галочку сняли с открытого файла: выделение снял сам пользователь, а по модели
+                // «открыт = отмечен» файл закрывается. Иначе строка просто ушла из вида,
+                // и файл остаётся открытым.
+                if (_selectedFile is { IsSelected: false } closed)
+                {
+                    _logger.LogDebug("Выбор файла: с {FileName} сняли галочку, файл закрыт", closed.FileName);
+                    SetSelectedFile(null);
+                    return;
+                }
+
+                _logger.LogDebug(
+                    "Выбор файла: список потерял выделение, {FileName} остаётся в редакторе",
+                    _selectedFile?.FileName ?? "-");
+                _listSelectionLost = true;
+                RestoreListSelection();
+                return;
+            }
+
             if (!EnsureCanLeaveSelectedFile())
             {
                 _logger.LogInformation(
                     "Выбор файла: переход на {TargetFile} отменён — в редакторе остались несохранённые правки",
-                    value?.FileName ?? "-");
+                    value.FileName);
                 _dispatcher.Post(() => OnPropertyChanged(nameof(SelectedFile)));
                 return;
             }
 
             // Сохранение правок могло пересоздать строки (Refresh после Save), поэтому цель
             // ищем заново по идентичности: старый экземпляр строки уже не входит в Files.
-            SetSelectedFile(value is null ? null : FindByIdentity(value.File) ?? value);
+            SetSelectedFile(FindByIdentity(value.File) ?? value);
         }
     }
 #pragma warning restore S4275
@@ -85,6 +111,7 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         if (ReferenceEquals(_selectedFile, value))
             return;
 
+        _listSelectionLost = false;
         _selectedFile = value;
         OnPropertyChanged(nameof(SelectedFile));
         ShowInFolderCommand.NotifyCanExecuteChanged();
@@ -92,6 +119,31 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         MoveToCommand.NotifyCanExecuteChanged();
         CopyToCommand.NotifyCanExecuteChanged();
         RefreshSnapshot();
+    }
+
+    /// <summary>
+    /// Возвращает подсветку выбранной строке списка, если её файл снова виден. WPF стирает
+    /// выделение, когда строку скрывает фильтр или каталог пересоздаёт строки; пока строки нет
+    /// в виде, подсвечивать нечего, и файл просто остаётся открытым в редакторе.
+    /// </summary>
+    private void RestoreListSelection()
+    {
+        // Подсветка возвращается только после настоящей потери выделения: лишнее уведомление
+        // о смене файла перечитало бы панели редактора и отбросило их правки.
+        if (!_listSelectionLost || _selectedFile is not { } row || !_viewState.View.Contains(row))
+            return;
+
+        _listSelectionLost = false;
+
+        // Синхронное уведомление внутри обновления привязки WPF игнорирует — откладываем.
+        _dispatcher.Post(() => OnPropertyChanged(nameof(SelectedFile)));
+    }
+
+    /// <summary>Применяет оси фильтра/сортировки/группировки и возвращает подсветку выбранной строке.</summary>
+    private void ApplyView()
+    {
+        _viewState.Apply(CurrentQuery());
+        RestoreListSelection();
     }
 
     /// <summary>Revit запущен — удаление запрещено.</summary>
@@ -177,6 +229,7 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     /// <param name="clipboard">Буфер обмена для пунктов «Копировать путь/имя файла».</param>
     /// <param name="undoService">Одноуровневый стек отмены: команда <c>Ctrl+Z</c> и её состояние.</param>
     /// <param name="dirtyState">Состояние несохранённых правок редактора для проверки перед сменой файла.</param>
+    /// <param name="filterSettings">Сохранённые оси списка: поиск, фильтры, сортировка и группировка между запусками.</param>
     public ListViewModel(
         IFileOperations operations,
         IAddinChangeWatcher changeWatcher,
@@ -192,7 +245,8 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         IFolderOpener folderOpener,
         IClipboardService clipboard,
         IUndoService undoService,
-        IEditorDirtyState? dirtyState = null)
+        IEditorDirtyState? dirtyState = null,
+        IListFilterSettingsStore? filterSettings = null)
     {
         _operations = operations;
         _changeWatcher = changeWatcher;
@@ -209,8 +263,15 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         _folderOpener = folderOpener;
         _undoService = undoService;
         _dirtyState = dirtyState;
+        _filterSettings = filterSettings;
 
         _viewState = new FileListViewState(Files);
+
+        // Сохранённые оси применяются до первого сканирования, чтобы Refresh сразу построил вид
+        // с нужным фильтром, сортировкой и группировкой, без мигания полным списком. Поля
+        // выставляются напрямую: обработчики изменений трогают вид, который ещё не создан.
+        if (filterSettings?.Load() is { } savedFilters)
+            ApplySavedFilters(savedFilters);
 
         Refresh();
 
@@ -253,6 +314,7 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         // Files, поэтому выбор восстанавливаем по идентичности (FileName, Scope, Version),
         // а пакетную отметку каталог сохраняет сам.
         var previousSelection = SelectedFile?.Identity;
+        var previousCount = Files.Count;
         _catalog.Refresh();
         RefreshVersionChips();
         WireRows();
@@ -261,12 +323,16 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         RefreshChipLabels();
         _viewState.Apply(CurrentQuery());
 
-        // Восстановленного по идентичности файла нет — ни прежнего выбора не было (запуск
-        // приложения), ни прежний файл не пережил пересканирование — выбираем первый в
-        // отображаемом (отфильтрованном/отсортированном) порядке, а не оставляем список без
-        // выделения.
+        // Восстановленного по идентичности файла нет. Первый видимый открываем, когда выбирать
+        // было нечего (список был пуст, файл появился) или когда открытый файл пропал: редактор
+        // не должен остаться пустым. Если же файлы были, а выбора нет, пользователь снял его
+        // сам, и пересканирование не открывает случайную строку.
         var restored = previousSelection is { } key ? FindByIdentity(key) : null;
-        SetSelectedFile(restored ?? _viewState.View.Cast<AddinFileRowViewModel>().FirstOrDefault());
+        var target = restored
+            ?? (previousCount > 0 && previousSelection is null
+                ? null
+                : _viewState.View.Cast<AddinFileRowViewModel>().FirstOrDefault());
+        SetSelectedFile(target);
         RefreshSelectionSnapshot();
         SyncEditLock();
 
@@ -400,7 +466,7 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         // переключателя "Включить/Выключить" и фильтр состояния.
         if (e.PropertyName == nameof(AddinFileRowViewModel.IsEnabled))
         {
-            _viewState.Apply(CurrentQuery());
+            ApplyView();
             RefreshChipLabels();
             RefreshSelectionSnapshot();
         }
@@ -856,51 +922,93 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
 #pragma warning disable S4144 // Одинаковые тела — общий шаг трёх независимых осей фильтра.
     partial void OnSearchTextChanged(string? value)
     {
-        _viewState.Apply(CurrentQuery());
+        ApplyView();
         RefreshChipLabels();
         RefreshSelectionSnapshot();
+        PersistFilters();
     }
 
     partial void OnScopeFilterChanged(ScopeFilter value)
     {
-        _viewState.Apply(CurrentQuery());
+        ApplyView();
         RefreshSelectionSnapshot();
+        PersistFilters();
     }
 
     partial void OnVersionFilterChanged(string? value)
     {
-        _viewState.Apply(CurrentQuery());
+        ApplyView();
         RefreshChipLabels();
         RefreshSelectionSnapshot();
+        PersistFilters();
     }
 
     partial void OnEnabledFilterChanged(EnabledFilter value)
     {
-        _viewState.Apply(CurrentQuery());
+        ApplyView();
         RefreshSelectionSnapshot();
+        PersistFilters();
     }
 #pragma warning restore S4144
 
-    partial void OnSortOrderChanged(ListSortOrder value) => _viewState.Apply(CurrentQuery());
+    partial void OnSortOrderChanged(ListSortOrder value)
+    {
+        ApplyView();
+        PersistFilters();
+    }
 
-    partial void OnSortDescendingChanged(bool value) => _viewState.Apply(CurrentQuery());
+    partial void OnSortDescendingChanged(bool value)
+    {
+        ApplyView();
+        PersistFilters();
+    }
 
     partial void OnGroupByScopeChanged(bool value)
     {
         // Взаимоисключающе: включение одного гасит другой, чей OnChanged применит состояние.
         if (value && GroupByVersion)
+        {
             GroupByVersion = false;
+        }
         else
-            _viewState.Apply(CurrentQuery());
+        {
+            ApplyView();
+            PersistFilters();
+        }
     }
 
     partial void OnGroupByVersionChanged(bool value)
     {
         if (value && GroupByScope)
+        {
             GroupByScope = false;
+        }
         else
-            _viewState.Apply(CurrentQuery());
+        {
+            ApplyView();
+            PersistFilters();
+        }
     }
+
+    /// <summary>Применяет сохранённые оси до первого показа: вид сразу строится с ними.</summary>
+    private void ApplySavedFilters(FileListQuery saved)
+    {
+        // Поля выставляются напрямую: сеттеры свойств подняли бы уведомления и обработчики,
+        // а вида ещё нет, и промежуточные значения не нужно сохранять обратно в файл.
+#pragma warning disable MVVMTK0034 // Прямая запись полей здесь и есть цель метода.
+        _scopeFilter = saved.Scope;
+        _versionFilter = saved.Version;
+        _enabledFilter = saved.Enabled;
+        _searchText = saved.SearchText;
+        _sortOrder = saved.SortOrder;
+        _sortDescending = saved.SortDescending;
+        _groupByScope = saved.GroupByScope;
+        _groupByVersion = saved.GroupByVersion;
+#pragma warning restore MVVMTK0034
+    }
+
+    /// <summary>Запоминает текущие оси списка; без хранилища (тесты, дизайнер) ничего не делает.</summary>
+    private void PersistFilters() => _filterSettings?.Save(CurrentQuery());
 
     /// <summary>Снимок текущих осей фильтра/сортировки/группировки для <see cref="FileListViewState"/>.</summary>
     private FileListQuery CurrentQuery() => new(

@@ -57,6 +57,9 @@ public static class CompositionRoot
         services.AddSingleton<IThemeService>(_ => new ThemeService(
             ThemeHelper.IsSystemDark,
             Path.Combine(settingsDirectory, ProductIdentity.ThemeFileName)));
+        // Оси списка файлов: поиск, фильтры, сортировка и группировка между запусками.
+        services.AddSingleton<IListFilterSettingsStore>(_ => new FileListFilterSettingsStore(
+            Path.Combine(settingsDirectory, ProductIdentity.ListFiltersFileName)));
         services.AddSingleton<IAddinManifestParser, LinqToXmlAddinManifestParser>();
         services.AddSingleton<IFileRecycler, ShellFileRecycler>();
         services.AddSingleton<IAddinStore, FileSystemAddinStore>();

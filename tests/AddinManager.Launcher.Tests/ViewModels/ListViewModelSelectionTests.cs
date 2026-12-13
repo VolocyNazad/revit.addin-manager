@@ -105,6 +105,90 @@ public sealed class ListViewModelSelectionTests
         Assert.Equal(1, dispatcher.PostCount);
     }
 
+    [Fact]
+    public void ListDroppingSelection_KeepsFileAndAsksNothing()
+    {
+        var (list, dialog, first, _, dirty) = NewGraph();
+        dirty.Update(isDirty: true, save: () => true);
+        first.IsSelected = true; // открытую строку отмечает сам список
+
+        list.SelectedFile = null;
+
+        Assert.Same(first, list.SelectedFile);
+        Assert.Empty(dialog.ShownMessages);
+    }
+
+    [Fact]
+    public void UncheckedOpenFile_Closes()
+    {
+        var (list, _, _, _, _) = NewGraph();
+
+        list.SelectedFile = null;
+
+        Assert.Null(list.SelectedFile);
+    }
+
+    [Fact]
+    public void Refresh_AfterUncheckedClose_DoesNotOpenTheFirstFile()
+    {
+        var (list, _, _, _, _) = NewGraph();
+        list.SelectedFile = null;
+        Assert.Null(list.SelectedFile);
+
+        list.Refresh();
+
+        Assert.Null(list.SelectedFile);
+    }
+
+    [Fact]
+    public void ListDroppingSelection_VisibleRow_AsksViewToShowItAgain()
+    {
+        var store = new FakeAddinStore();
+        store.SetFiles("2025", NewFile("A.addin"), NewFile("B.addin"));
+        var dispatcher = new RecordingUiDispatcher();
+        var list = ListViewModelFixture.Create(store, dispatcher: dispatcher);
+        list.Files[0].IsSelected = true;
+
+        list.SelectedFile = null;
+
+        Assert.Same(list.Files[0], list.SelectedFile);
+        Assert.Equal(1, dispatcher.PostCount);
+    }
+
+    [Fact]
+    public void FilterHidingSelectedFile_KeepsFile()
+    {
+        var store = new FakeAddinStore();
+        store.SetFiles("2025", NewFile("A.addin"), NewFile("B.addin"));
+        var list = ListViewModelFixture.Create(store);
+        var selected = list.SelectedFile;
+        Assert.NotNull(selected);
+
+        list.SearchText = "B.addin";
+
+        Assert.Same(selected, list.SelectedFile);
+    }
+
+    [Fact]
+    public void FilterClearing_AsksViewToShowSelectedRowAgain()
+    {
+        var store = new FakeAddinStore();
+        store.SetFiles("2025", NewFile("A.addin"), NewFile("B.addin"));
+        var dispatcher = new RecordingUiDispatcher();
+        var list = ListViewModelFixture.Create(store, dispatcher: dispatcher);
+        list.SearchText = "B.addin";
+
+        // Открытая строка отмечена, и WPF снимает с неё выделение, когда скрывает фильтр.
+        list.Files[0].IsSelected = true;
+        list.SelectedFile = null;
+        var postsWithHiddenRow = dispatcher.PostCount;
+
+        list.SearchText = null;
+
+        Assert.Equal(postsWithHiddenRow + 1, dispatcher.PostCount);
+        Assert.Same(list.Files[0], list.SelectedFile);
+    }
+
     private static (ListViewModel List, FakeDialogService Dialog, AddinFileRowViewModel First, AddinFileRowViewModel Second, EditorDirtyState Dirty) NewGraph()
     {
         var store = new FakeAddinStore();

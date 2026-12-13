@@ -5,7 +5,7 @@ namespace Revit.AddinManager.Build;
 internal static class BuildPaths
 {
     public const string ReleaseConfiguration = "Release";
-    public const string TargetFramework = "net10.0-windows";
+    public const string TargetFramework = "net11.0-windows";
 
     public static string Root { get; } = FindRoot();
     public static string Changelog => Path.Combine(Root, "CHANGELOG.md");
