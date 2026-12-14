@@ -11,8 +11,9 @@ files and edit their manifests — everything happens before Revit starts.
 ## Installation
 
 - One MSI per product version (`RevitAddinManager-<version>.msi`, from the GitHub
-  release): per-machine install with Start Menu and Desktop shortcuts, only runtime files
-  in Program Files, in-place upgrades. See `build/README.md` for how the installer is produced.
+  release): a wizard with the Apache 2.0 license agreement, per-machine install with Start
+  Menu and Desktop shortcuts, only runtime files in Program Files, in-place upgrades. See
+  `build/README.md` for how the installer is produced.
 
 ## Plugin list
 
