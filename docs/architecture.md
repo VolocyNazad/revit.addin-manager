@@ -92,7 +92,9 @@ This document records stable architectural rules. Implementation details belong 
 
 ## Installer and release
 
-- `installer/` builds one per-machine WixSharp MSI for the launcher with Start Menu and Desktop shortcuts; only runtime files are installed (symbols and XML documentation are filtered out).
+- `installer/` builds one per-machine WixSharp MSI for the launcher with an Apache 2.0 license
+  agreement page and Start Menu and Desktop shortcuts; only runtime files are installed (symbols
+  and XML documentation are filtered out).
 - `build/` resolves GitVersion, builds the launcher without symbol/documentation files, packs the MSI and publishes releases. The pipeline mode is an explicit first argument (`compile` default, `pack`, `publish`, `version`); an unknown mode fails instead of silently compiling.
 - A release is described by its `CHANGELOG.md` version section: the tagged commit carries that
   section with an empty `Unreleased`, and the pipeline publishes it, plus a link to the full
