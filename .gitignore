@@ -5,6 +5,9 @@ out/
 output/
 *.msi
 
+# Benchmark results
+BenchmarkDotNet.Artifacts/
+
 # Visual Studio / Rider
 .vs/
 .idea/

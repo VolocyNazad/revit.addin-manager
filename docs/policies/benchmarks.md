@@ -7,9 +7,6 @@ Read when: making a performance claim, changing a hot path, or adding a benchmar
 Performance work is measured, not estimated. A claim about speed is backed by numbers from a
 repeatable run on a stated environment.
 
-The repository does not carry a benchmark project yet. This policy applies from the change that adds
-one; until then a performance claim still needs a measured before/after, even if it is a one-off run.
-
 ## When
 
 - a `perf:` change;
@@ -20,22 +17,27 @@ one; until then a performance claim still needs a measured before/after, even if
 
 ## How
 
-Benchmarks live in `benchmarks/<Project>.Benchmarks` and use
-[BenchmarkDotNet](https://benchmarkdotnet.org/):
+Benchmarks live in `benchmark/Revit.AddinManager.Benchmark`, in the independent local solution
+`benchmark/Revit.AddinManager.Benchmark.slnx` with its own `benchmark/Directory.Packages.props`,
+and use [BenchmarkDotNet](https://benchmarkdotnet.org/):
 
-- add `[MemoryDiagnoser]` when allocations matter and run in `Release`, without a debugger,
-  on an otherwise idle machine;
-- run with `dotnet run -c Release --project benchmarks/<Project>.Benchmarks -- --filter
+- the benchmark program registers `MemoryDiagnoser` globally; run in `Release`, without a
+  debugger, on an otherwise idle machine;
+- run with `dotnet run -c Release --project benchmark/Revit.AddinManager.Benchmark -- --filter
   "*<Benchmarks>*"`;
 - a benchmark that compiles differently per build configuration runs on each of those
   configurations, so the numbers match the shipped code;
 - compare against the current `main`/`dev` baseline in the same session; a number from another
   machine or day is not a comparison.
 
+The benchmark project references the product projects directly, so a benchmark measures the
+shipped implementation rather than a mirror that can drift.
+
 ## Not in CI
 
 Benchmarks never run in CI: a shared runner is too noisy for a meaningful number. They are run
-locally, before and after the change.
+locally, before and after the change. The benchmark solution is local-only and is not built by the
+root solution.
 
 ## Reporting
 

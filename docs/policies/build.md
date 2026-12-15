@@ -28,9 +28,14 @@ facts belong to the [repository guide](../repository.md).
   `build-tooling` job.
 - `sandbox/` is a separate solution that is not part of the product. CI compiles it so the playground
   cannot rot, but it is never packaged or published.
+- `benchmark/` is a separate local build unit: it has its own solution
+  (`benchmark/Revit.AddinManager.Benchmark.slnx`) and `benchmark/Directory.Packages.props`, is not
+  part of the root solution or CI, and is run locally in `Release` (see the
+  [benchmark policy](benchmarks.md)).
 - A new build unit arrives with its own solution, its own `Directory.Build.props` and
   `Directory.Packages.props`, and its own CI job. A project that needs another build unit's files
-  takes a source link or a package, never a reference across units.
+  takes a source link or a package, never a reference across units; the local benchmark project is
+  the exception — it references the product projects directly so it measures the shipped code.
 - Share product identity by compiling the `ProductIdentity` source file through a source link in
   independent build units instead of adding a project reference.
 
