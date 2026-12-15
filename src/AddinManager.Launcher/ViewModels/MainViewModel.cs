@@ -189,6 +189,11 @@ public sealed partial class MainViewModel : ObservableObject
         ShowToast(ScaleButtonTooltip);
     }
 
+    /// <summary>Изменить масштаб на шаг по направлению из колеса мыши.</summary>
+    /// <param name="direction">Направление шага: положительное — увеличить, отрицательное — уменьшить.</param>
+    [RelayCommand]
+    private void StepScaleBy(int direction) => StepScale(direction);
+
     /// <summary>Изменить масштаб на один шаг вверх или вниз с ограничением диапазона.</summary>
     /// <param name="direction">Направление: положительное — увеличить, отрицательное — уменьшить.</param>
     /// <returns><see langword="true"/>, если масштаб изменился; на границе диапазона — <see langword="false"/>.</returns>

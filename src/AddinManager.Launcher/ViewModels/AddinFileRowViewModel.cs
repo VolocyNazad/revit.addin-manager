@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace AddinManager.Launcher.ViewModels;
 
 /// <summary>Строка списка: один <see cref="AddinFile"/> (план, раздел 6 — "Row").</summary>
-public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelectableRow
+public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelectableRow, IInlineRenameRow
 {
     private readonly IAddinStore _store;
     private readonly ILogger<AddinFileRowViewModel> _logger;
