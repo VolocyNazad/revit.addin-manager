@@ -33,6 +33,8 @@ public sealed record ManifestIssue(
 /// </summary>
 public static class AddinManifestValidator
 {
+    private static readonly IReadOnlyList<ManifestIssue> NoIssues = [];
+
     /// <summary>Checks the whole manifest.</summary>
     /// <param name="manifest">The parsed manifest.</param>
     /// <returns>The issues found, in the order they are shown to the user.</returns>
@@ -45,12 +47,12 @@ public static class AddinManifestValidator
 
         var issues = new List<ManifestIssue>();
         foreach (AddinEntry entry in manifest.Entries)
-            issues.AddRange(ValidateEntry(entry));
+            AddEntryIssues(entry, issues);
 
         foreach (Guid duplicatedAddInId in FindDuplicateAddInIds(manifest.Entries))
             issues.Add(new ManifestIssue(ManifestIssueKind.DuplicateAddInIdInFile, duplicatedAddInId));
 
-        return issues;
+        return issues.Count == 0 ? NoIssues : issues;
     }
 
     /// <summary>Checks one entry for its own problems (not the duplicates shared with other entries).</summary>
@@ -60,14 +62,18 @@ public static class AddinManifestValidator
     {
         ArgumentNullException.ThrowIfNull(entry);
 
-        var issues = new List<ManifestIssue>();
+        var issues = new List<ManifestIssue>(capacity: 2);
+        AddEntryIssues(entry, issues);
+        return issues.Count == 0 ? NoIssues : issues;
+    }
+
+    private static void AddEntryIssues(AddinEntry entry, List<ManifestIssue> issues)
+    {
         if (string.IsNullOrWhiteSpace(entry.AssemblyPath) || string.IsNullOrWhiteSpace(entry.FullClassName))
             issues.Add(new ManifestIssue(ManifestIssueKind.EmptyRequiredValue, entry.AddInId));
 
         if (entry.Type == AddinEntryType.Unknown)
             issues.Add(new ManifestIssue(ManifestIssueKind.UnknownEntryType, entry.AddInId, entry.RawType));
-
-        return issues;
     }
 
     /// <summary>Finds the identifiers that occur in more than one entry of the same file.</summary>
@@ -77,23 +83,38 @@ public static class AddinManifestValidator
     {
         ArgumentNullException.ThrowIfNull(entries);
 
-        return entries
-            .GroupBy(entry => entry.AddInId)
-            .Where(group => group.Count() > 1)
-            .Select(group => group.Key)
-            .ToHashSet();
+        var seen = new HashSet<Guid>();
+        var duplicated = new HashSet<Guid>();
+#pragma warning disable S3267 // Цикл без LINQ: GroupBy/Distinct здесь добавляют итераторы и промежуточные коллекции.
+        foreach (AddinEntry entry in entries)
+        {
+            if (!seen.Add(entry.AddInId))
+                duplicated.Add(entry.AddInId);
+        }
+#pragma warning restore S3267
+
+        return duplicated;
     }
 
     /// <summary>Maps a raw <c>Type</c> attribute to the entry type; an unknown value becomes <see cref="AddinEntryType.Unknown"/>.</summary>
     /// <param name="rawType">The raw attribute value, or <see langword="null"/> when the attribute is absent.</param>
     /// <returns>The parsed entry type.</returns>
-    public static AddinEntryType ParseEntryType(string? rawType) => rawType?.ToLowerInvariant() switch
+    public static AddinEntryType ParseEntryType(string? rawType)
     {
-        "application" => AddinEntryType.Application,
-        "dbapplication" => AddinEntryType.DBApplication,
-        "command" => AddinEntryType.Command,
-        _ => AddinEntryType.Unknown,
-    };
+        if (rawType is null)
+            return AddinEntryType.Unknown;
+
+        if (string.Equals(rawType, "Application", StringComparison.OrdinalIgnoreCase))
+            return AddinEntryType.Application;
+
+        if (string.Equals(rawType, "DBApplication", StringComparison.OrdinalIgnoreCase))
+            return AddinEntryType.DBApplication;
+
+        if (string.Equals(rawType, "Command", StringComparison.OrdinalIgnoreCase))
+            return AddinEntryType.Command;
+
+        return AddinEntryType.Unknown;
+    }
 
     /// <summary>Gets whether a raw <c>Type</c> value is one this application understands.</summary>
     /// <param name="rawType">The raw attribute value.</param>

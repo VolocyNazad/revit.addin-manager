@@ -24,6 +24,7 @@ public sealed partial class MarkupSearchViewModel : ObservableObject
     private readonly ILogger<MarkupSearchViewModel> _logger;
     private IReadOnlyList<TextSearchMatch> _matches = [];
     private TextSearchError _error;
+    private TextSearchOptions _options = new();
     private int _currentIndex = -1;
     private string? _documentText;
 
@@ -131,6 +132,9 @@ public sealed partial class MarkupSearchViewModel : ObservableObject
     public void SetDocumentText(string? text)
     {
         _documentText = text;
+        if (IsQueryEmpty)
+            return;
+
         Recalculate();
     }
 
@@ -169,19 +173,28 @@ public sealed partial class MarkupSearchViewModel : ObservableObject
         Recalculate();
     }
 
-    partial void OnMatchCaseChanged(bool value) => Recalculate();
+    partial void OnMatchCaseChanged(bool value)
+    {
+        _options = _options with { MatchCase = value };
+        Recalculate();
+    }
 
-    partial void OnWholeWordsChanged(bool value) => Recalculate();
+    partial void OnWholeWordsChanged(bool value)
+    {
+        _options = _options with { WholeWords = value };
+        Recalculate();
+    }
 
-    partial void OnUseRegexChanged(bool value) => Recalculate();
+    partial void OnUseRegexChanged(bool value)
+    {
+        _options = _options with { UseRegex = value };
+        Recalculate();
+    }
 
     private void Recalculate()
     {
         var previousIndex = _currentIndex;
-        var result = TextSearchEngine.Find(
-            _documentText,
-            Query,
-            new TextSearchOptions(MatchCase, WholeWords, UseRegex));
+        var result = TextSearchEngine.Find(_documentText, Query, _options);
 
         _matches = result.Matches;
         _error = result.Error;

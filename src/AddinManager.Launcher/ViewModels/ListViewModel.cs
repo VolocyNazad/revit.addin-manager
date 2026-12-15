@@ -39,6 +39,12 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     private readonly ILogger<ListViewModel> _logger;
     private IReadOnlyList<string> _visibleVersions = [];
     private AddinFileRowViewModel? _selectedFile;
+    private int[] _versionMatchCounts = [];
+    private int _matchedCount;
+    private int _userMatchedCount;
+    private int _machineMatchedCount;
+    private int _enabledMatchedCount;
+    private int _disabledMatchedCount;
     private bool _listSelectionLost;
 
     [ObservableProperty]
@@ -402,8 +408,19 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     {
         // Переключатель "Выбрать все/Снять выбор": все видимые отмечены (или видимых нет,
         // а выбор есть за фильтром) — сбрасываем всё; иначе отмечаем все видимые.
-        var visible = VisibleRows().ToList();
-        if (visible.Count != 0 && !visible.All(f => f.IsSelected))
+        bool anyVisible = false;
+        bool allSelected = true;
+        foreach (AddinFileRowViewModel row in VisibleRows())
+        {
+            anyVisible = true;
+            if (!row.IsSelected)
+            {
+                allSelected = false;
+                break;
+            }
+        }
+
+        if (anyVisible && !allSelected)
             SelectAllVisible();
         else
             ClearSelection();
@@ -434,8 +451,18 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     [RelayCommand(CanExecute = nameof(CanBulkEdit))]
     public void ToggleSelected()
     {
-        var targets = Files.Where(f => f.IsSelected).ToList();
-        var enable = targets.Any(f => !f.IsEnabled);
+        var targets = new List<AddinFileRowViewModel>();
+        bool enable = false;
+        foreach (AddinFileRowViewModel file in Files)
+        {
+            if (!file.IsSelected)
+                continue;
+
+            targets.Add(file);
+            if (!file.IsEnabled)
+                enable = true;
+        }
+
         _logger.LogInformation("BulkToggle: {Count} файлов -> IsEnabled={Value}", targets.Count, enable);
         var toggles = new List<UndoToggle>();
         foreach (var row in targets)
@@ -482,24 +509,71 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     /// </summary>
     private void RefreshChipLabels()
     {
+        RecalculateMatchedCounts();
         OnPropertyChanged(nameof(ScopeAllChipLabel));
         OnPropertyChanged(nameof(ScopeUserChipLabel));
         OnPropertyChanged(nameof(ScopeMachineChipLabel));
 
         // Версии отфильтрованы до установленных на ПК: чипсы пересчитывают подписи и признак выбора.
-        VersionChips[0].Label = WithCount(_localizer["VersionFilter_AllVersionsOption"], SearchMatchedCount);
+        VersionChips[0].Label = WithCount(_localizer["VersionFilter_AllVersionsOption"], _matchedCount);
         VersionChips[0].IsActive = VersionFilter is null;
         for (var index = 0; index < _visibleVersions.Count; index++)
         {
             var version = _visibleVersions[index];
             var chip = VersionChips[index + 1];
-            chip.Label = WithCount(version, CountVersion(version));
+            chip.Label = WithCount(version, _versionMatchCounts[index]);
             chip.IsActive = VersionFilter == version;
         }
 
         OnPropertyChanged(nameof(EnabledAllChipLabel));
         OnPropertyChanged(nameof(EnabledOnChipLabel));
         OnPropertyChanged(nameof(EnabledOffChipLabel));
+    }
+
+    private void RecalculateMatchedCounts()
+    {
+        int versionCount = _visibleVersions.Count;
+        if (_versionMatchCounts.Length != versionCount)
+            _versionMatchCounts = new int[versionCount];
+        else
+            Array.Clear(_versionMatchCounts);
+
+        int total = 0;
+        int user = 0;
+        int machine = 0;
+        int enabled = 0;
+        int disabled = 0;
+        string? searchText = string.IsNullOrWhiteSpace(SearchText) ? null : SearchText;
+        foreach (AddinFileRowViewModel row in Files)
+        {
+            if (searchText is not null && !row.FileName.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            total++;
+            if (row.Scope == AddinScope.User)
+                user++;
+            else
+                machine++;
+            if (row.IsEnabled)
+                enabled++;
+            else
+                disabled++;
+
+            for (var index = 0; index < versionCount; index++)
+            {
+                if (row.Version == _visibleVersions[index])
+                {
+                    _versionMatchCounts[index]++;
+                    break;
+                }
+            }
+        }
+
+        _matchedCount = total;
+        _userMatchedCount = user;
+        _machineMatchedCount = machine;
+        _enabledMatchedCount = enabled;
+        _disabledMatchedCount = disabled;
     }
 
     /// <summary>
@@ -528,19 +602,6 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
         if (VersionFilter is not null && !candidates.Contains(VersionFilter))
             VersionFilter = null;
     }
-
-    private IEnumerable<AddinFileRowViewModel> SearchMatchedRows =>
-        string.IsNullOrWhiteSpace(SearchText)
-            ? Files
-            : Files.Where(row => row.FileName.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
-
-    private int SearchMatchedCount => SearchMatchedRows.Count();
-
-    private int CountScope(AddinScope scope) => SearchMatchedRows.Count(row => row.Scope == scope);
-
-    private int CountVersion(string version) => SearchMatchedRows.Count(row => row.Version == version);
-
-    private int CountEnabled(bool enabled) => SearchMatchedRows.Count(row => row.IsEnabled == enabled);
 
     private static string WithCount(string label, int count) => $"{label} · {count}";
 
@@ -633,7 +694,14 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     /// </summary>
     private void RefreshSelectionSnapshot()
     {
-        SelectedCount = Files.Count(f => f.IsSelected);
+        var selectedCount = 0;
+        foreach (AddinFileRowViewModel file in Files)
+        {
+            if (file.IsSelected)
+                selectedCount++;
+        }
+
+        SelectedCount = selectedCount;
         HasSelection = SelectedCount > 0;
 
         ToggleSelectedCommand.NotifyCanExecuteChanged();
@@ -646,7 +714,16 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     }
 
     /// <summary>Среди отмеченных строк есть недоступная для изменения — bulk-команды блокируются.</summary>
-    private bool HasReadOnlySelection() => Files.Any(file => file.IsSelected && file.IsReadOnly);
+    private bool HasReadOnlySelection()
+    {
+        foreach (AddinFileRowViewModel file in Files)
+        {
+            if (file.IsSelected && file.IsReadOnly)
+                return true;
+        }
+
+        return false;
+    }
 
     /// <summary>Разносит <see cref="IRevitProcessGuard.IsRunning"/> по строкам (тогглы гаснут).</summary>
     private void SyncEditLock()
@@ -848,25 +925,25 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     public string RefreshTooltip => $"{_localizer["RefreshButtonTooltip"]} (F5)";
 
     /// <summary>Чипс scope "все" со счётчиком файлов, подходящих под поиск.</summary>
-    public string ScopeAllChipLabel => WithCount(_localizer["ScopeFilter_AllOption"], SearchMatchedCount);
+    public string ScopeAllChipLabel => WithCount(_localizer["ScopeFilter_AllOption"], _matchedCount);
 
     /// <summary>Чипс scope "User" со счётчиком.</summary>
-    public string ScopeUserChipLabel => WithCount("User", CountScope(AddinScope.User));
+    public string ScopeUserChipLabel => WithCount("User", _userMatchedCount);
 
     /// <summary>Чипс scope "Machine" со счётчиком.</summary>
-    public string ScopeMachineChipLabel => WithCount("Machine", CountScope(AddinScope.Machine));
+    public string ScopeMachineChipLabel => WithCount("Machine", _machineMatchedCount);
 
     /// <summary>Подпись "Состояние:" перед чипсами enabled/disabled.</summary>
     public string EnabledFilterLabel => _localizer["EnabledFilterLabel"];
 
     /// <summary>Чипс "все" по состоянию со счётчиком.</summary>
-    public string EnabledAllChipLabel => WithCount(_localizer["EnabledFilter_AllOption"], SearchMatchedCount);
+    public string EnabledAllChipLabel => WithCount(_localizer["EnabledFilter_AllOption"], _matchedCount);
 
     /// <summary>Чипс "включённые" со счётчиком.</summary>
-    public string EnabledOnChipLabel => WithCount(_localizer["EnabledFilter_EnabledOption"], CountEnabled(true));
+    public string EnabledOnChipLabel => WithCount(_localizer["EnabledFilter_EnabledOption"], _enabledMatchedCount);
 
     /// <summary>Чипс "выключенные" со счётчиком.</summary>
-    public string EnabledOffChipLabel => WithCount(_localizer["EnabledFilter_DisabledOption"], CountEnabled(false));
+    public string EnabledOffChipLabel => WithCount(_localizer["EnabledFilter_DisabledOption"], _disabledMatchedCount);
 
     /// <summary>Стрелка текущего направления сортировки.</summary>
     public string SortDirectionGlyph => SortDescending ? "↓" : "↑";
@@ -908,8 +985,19 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     {
         get
         {
-            var visible = VisibleRows().ToList();
-            var showClear = visible.Count == 0 ? HasSelection : visible.All(f => f.IsSelected);
+            bool anyVisible = false;
+            bool allSelected = true;
+            foreach (AddinFileRowViewModel row in VisibleRows())
+            {
+                anyVisible = true;
+                if (!row.IsSelected)
+                {
+                    allSelected = false;
+                    break;
+                }
+            }
+
+            bool showClear = !anyVisible ? HasSelection : allSelected;
             return showClear ? _localizer["ClearSelectionLabel"] : _localizer["SelectAllLabel"];
         }
     }

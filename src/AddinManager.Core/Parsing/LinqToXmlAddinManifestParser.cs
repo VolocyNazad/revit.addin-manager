@@ -77,7 +77,7 @@ public sealed class LinqToXmlAddinManifestParser(IStringLocalizer<LinqToXmlAddin
         XDocument doc;
         try
         {
-            doc = XDocument.Parse(xml, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+            doc = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
         }
         catch (XmlException ex)
         {
@@ -228,7 +228,7 @@ public sealed class LinqToXmlAddinManifestParser(IStringLocalizer<LinqToXmlAddin
             if (node is XElement child)
             {
                 // Чужой тег внутри записи — тоже unknown, иначе потеряем при сериализации.
-                if (CanonicalOrder.Contains(child.Name.LocalName, StringComparer.Ordinal))
+                if (EntryFieldsByTag.ContainsKey(child.Name.LocalName))
                     order.Add(child.Name.LocalName);
                 else
                 {

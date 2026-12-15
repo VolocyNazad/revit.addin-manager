@@ -50,13 +50,20 @@ public static class AddinFileDuplicates
         var filesByIdentity = new Dictionary<(string Version, Guid AddInId), HashSet<AddinFileIdentity>>();
         foreach (AddinFile file in files)
         {
-            foreach (Guid addInId in file.Manifest.Entries.Select(entry => entry.AddInId).Distinct())
+            var seenIds = new HashSet<Guid>();
+#pragma warning disable S3267 // Цикл без LINQ: Select/Distinct на каждый файл дают лишние итераторы.
+            foreach (AddinEntry entry in file.Manifest.Entries)
             {
+                Guid addInId = entry.AddInId;
+                if (!seenIds.Add(addInId))
+                    continue;
+
                 (string Version, Guid AddInId) key = (file.Version, addInId);
                 if (!filesByIdentity.TryGetValue(key, out HashSet<AddinFileIdentity>? identities))
                     filesByIdentity[key] = identities = [];
                 identities.Add(file.Identity);
             }
+#pragma warning restore S3267
         }
 
         var duplicatedByVersion = new Dictionary<string, HashSet<Guid>>(StringComparer.Ordinal);
