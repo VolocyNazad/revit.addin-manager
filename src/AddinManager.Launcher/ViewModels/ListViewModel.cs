@@ -458,7 +458,7 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanBulkEdit))]
     public void DeleteSelected() =>
-        ApplyOutcome(_operations.DeleteSelected(Files.Where(row => row.IsSelected).ToList()));
+        ApplyOutcome(_operations.DeleteSelected([.. Files.Where(row => row.IsSelected)]));
 
     private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

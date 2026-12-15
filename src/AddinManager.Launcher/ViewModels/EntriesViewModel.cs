@@ -151,7 +151,7 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
             null, null, null, [], [], null, null, null, [], []);
 
         var manifest = file.File.Manifest;
-        var xml = _parser.ToXml(manifest with { Entries = manifest.Entries.Append(added).ToList() });
+        var xml = _parser.ToXml(manifest with { Entries = [.. manifest.Entries, added] });
 
         try
         {

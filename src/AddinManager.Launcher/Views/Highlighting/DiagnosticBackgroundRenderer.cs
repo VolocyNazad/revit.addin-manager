@@ -54,7 +54,7 @@ public sealed class DiagnosticBackgroundRenderer : IBackgroundRenderer
     public KnownLayer Layer => KnownLayer.Selection;
 
     /// <summary>Заменяет срезы (вызывает вид при новых <see cref="MarkupViewModel.DiagnosticSpans"/>).</summary>
-    public void SetSpans(IEnumerable<MarkupSpan> spans) => _spans = spans.ToList();
+    public void SetSpans(IEnumerable<MarkupSpan> spans) => _spans = [.. spans];
 
     /// <inheritdoc />
     public void Draw(TextView textView, DrawingContext drawingContext)
