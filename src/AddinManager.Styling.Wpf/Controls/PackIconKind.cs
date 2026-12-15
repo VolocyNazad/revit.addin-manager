@@ -1,4 +1,4 @@
-namespace AddinManager.Launcher.Controls;
+namespace AddinManager.Styling.Wpf.Controls;
 
 /// <summary>
 /// Иконка общего словаря <c>Resources/Icons.xaml</c>: шаблон ищется по ключу

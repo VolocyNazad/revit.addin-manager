@@ -3,6 +3,8 @@ using AddinManager.Core.Abstractions.Guard;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Localization;
 using AddinManager.Localization.Abstractions;
+using AddinManager.Scaling;
+using AddinManager.Scaling.Abstractions;
 using AddinManager.Theming;
 using AddinManager.Theming.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,16 +14,17 @@ using Microsoft.Extensions.Localization;
 namespace AddinManager.Launcher.ViewModels;
 
 /// <summary>
-/// Состояние главного окна: раскладка, тема и язык. Зонные ViewModel (Toolbar/List/Editor/...) в композицию
+/// Состояние главного окна: раскладка, тема, язык и масштаб. Зонные ViewModel (Toolbar/List/Editor/...) в композицию
 /// главного окна не входят — каждый вид получает свою ViewModel напрямую через DependencyInjection/ViewModelLocator.
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
-    /// <summary>Сколько висит тост-подтверждение смены темы/языка.</summary>
+    /// <summary>Сколько висит тост-подтверждение смены темы/языка/масштаба.</summary>
     private static readonly TimeSpan ToastLifetime = TimeSpan.FromSeconds(2.5);
 
     private readonly IThemeService _themeService;
     private readonly ILocalizationService _localizationService;
+    private readonly IAppScaleService _appScaleService;
     private readonly IStringLocalizer<MainViewModel> _localizer;
     private readonly IUiDispatcher _dispatcher;
     private readonly IRevitProcessGuard _guard;
@@ -54,6 +57,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Создает модель.</summary>
     /// <param name="themeService">Сервис темы.</param>
     /// <param name="localizationService">Сервис языка.</param>
+    /// <param name="appScaleService">Сервис масштаба интерфейса.</param>
     /// <param name="localizer">Строки шапки окна.</param>
     /// <param name="dispatcher">Маршалинг гашения тоста и событий сторожа в поток UI.</param>
     /// <param name="guard">Сторож запущенного Revit — баннер сам появляется/исчезает.</param>
@@ -64,6 +68,7 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel(
         IThemeService themeService,
         ILocalizationService localizationService,
+        IAppScaleService appScaleService,
         IStringLocalizer<MainViewModel> localizer,
         IUiDispatcher dispatcher,
         IRevitProcessGuard guard,
@@ -74,6 +79,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _themeService = themeService;
         _localizationService = localizationService;
+        _appScaleService = appScaleService;
         _localizer = localizer;
         _dispatcher = dispatcher;
         _guard = guard;
@@ -141,6 +147,72 @@ public sealed partial class MainViewModel : ObservableObject
         ShowToast(LanguageButtonTooltip);
     }
 
+    /// <summary>Выбранный масштаб интерфейса в процентах.</summary>
+    public int AppScalePercent
+    {
+        get => _appScaleService.ScalePercent;
+        set
+        {
+            _appScaleService.SetScalePercent(value);
+            RefreshSnapshot();
+        }
+    }
+
+    /// <summary>Подпись кнопки масштаба: текущее значение, например <c>100%</c>.</summary>
+    public string ScaleButtonLabel => $"{AppScalePercent}%";
+
+    /// <summary>Пресеты масштаба для меню кнопки: от 75 до 125 % с шагом 5 %.</summary>
+    public IReadOnlyList<ScaleOptionViewModel> ScaleOptions { get; } =
+    [
+        new(75),
+        new(80),
+        new(85),
+        new(90),
+        new(95),
+        new(100),
+        new(105),
+        new(110),
+        new(115),
+        new(120),
+        new(125),
+    ];
+
+    /// <summary>Шаг изменения масштаба для колеса мыши и меню — 5 %.</summary>
+    public const int ScaleStepPercent = 5;
+
+    /// <summary>Выбрать масштаб интерфейса и показать подтверждение.</summary>
+    /// <param name="percent">Новый масштаб в процентах.</param>
+    [RelayCommand]
+    public void SetScale(int percent)
+    {
+        AppScalePercent = percent;
+        ShowToast(ScaleButtonTooltip);
+    }
+
+    /// <summary>Изменить масштаб на шаг по направлению из колеса мыши.</summary>
+    /// <param name="direction">Направление шага: положительное — увеличить, отрицательное — уменьшить.</param>
+    [RelayCommand]
+    private void StepScaleBy(int direction) => StepScale(direction);
+
+    /// <summary>Изменить масштаб на один шаг вверх или вниз с ограничением диапазона.</summary>
+    /// <param name="direction">Направление: положительное — увеличить, отрицательное — уменьшить.</param>
+    /// <returns><see langword="true"/>, если масштаб изменился; на границе диапазона — <see langword="false"/>.</returns>
+    public bool StepScale(int direction)
+    {
+        if (direction == 0)
+            return false;
+
+        int next = Math.Clamp(
+            AppScalePercent + Math.Sign(direction) * ScaleStepPercent,
+            AppScaleService.MinimumPercent,
+            AppScaleService.MaximumPercent);
+        if (next == AppScalePercent)
+            return false;
+
+        SetScale(next);
+        return true;
+    }
+
     /// <summary>Тултип кнопки раскладки "только список" (хоткей: Ctrl+1).</summary>
     public string ListOnlyTooltip => $"{_localizer["Layout_ListOnlyTooltip"]} (Ctrl+1)";
 
@@ -156,6 +228,10 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Тултип кнопки языка ("Язык: ...").</summary>
     public string LanguageButtonTooltip =>
         string.Format(_localizer["LanguageButtonTooltip"], LanguageDisplayName(AppLanguage));
+
+    /// <summary>Тултип кнопки масштаба ("Масштаб: ...").</summary>
+    public string ScaleButtonTooltip =>
+        string.Format(_localizer["ScaleButtonTooltip"], AppScalePercent);
 
     /// <summary>Тултип кнопки проверки обновлений (хоткей: Ctrl+U).</summary>
     public string UpdateButtonTooltip => $"{_localizer["UpdateButtonTooltip"]} (Ctrl+U)";
@@ -308,5 +384,6 @@ public sealed partial class MainViewModel : ObservableObject
     private void RefreshSnapshot() => OnPropertyChanged((string?)null);
 
     /// <inheritdoc />
-    public override string ToString() => $"Main(Layout={MainLayout}, Split={ListFraction:0.##}, Theme={AppTheme})";
+    public override string ToString() =>
+        $"Main(Layout={MainLayout}, Split={ListFraction:0.##}, Theme={AppTheme}, Scale={AppScalePercent}%)";
 }

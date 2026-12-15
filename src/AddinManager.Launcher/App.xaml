@@ -1,24 +1,37 @@
 <Application
     x:Class="AddinManager.Launcher.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+    mc:Ignorable="po">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.xaml" />
-                <ResourceDictionary Source="Resources/Icons.xaml" />
                 <ResourceDictionary Source="Resources/Converters.xaml" />
-                <ResourceDictionary Source="Styles/Buttons.xaml" />
-                <ResourceDictionary Source="Styles/Toggles.xaml" />
-                <ResourceDictionary Source="Styles/Inputs.xaml" />
-                <ResourceDictionary Source="Styles/Tooltips.xaml" />
-                <ResourceDictionary Source="Styles/Notifications.xaml" />
-                <ResourceDictionary Source="Styles/Windows.xaml" />
-                <ResourceDictionary Source="Styles/Menus.xaml" />
-                <ResourceDictionary Source="Styles/Icons.xaml" />
-                <ResourceDictionary Source="Styles/Lists.xaml" />
-                <ResourceDictionary Source="Styles/ScrollBars.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Resources/Icons.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Buttons.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Toggles.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Inputs.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Tooltips.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Notifications.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Windows.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Menus.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Icons.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/Lists.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AddinManager.Styling.Wpf;component/Styles/ScrollBars.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!--
+                Общий трансформ масштаба интерфейса: главное окно заменяет его при смене
+                масштаба, а корни диалогов, меню и тултипы получают его через DynamicResource.
+                Замороженный Freezable можно безопасно разделять между несколькими элементами.
+            -->
+            <ScaleTransform
+                x:Key="AppScaleTransform"
+                ScaleX="1"
+                ScaleY="1"
+                po:Freeze="True" />
             <DrawingImage x:Key="ApplicationIcon">
                 <DrawingImage.Drawing>
                     <GeometryDrawing Brush="#45CDFF" Geometry="M19,4 C25.627,4 31,9.373 31,16 C31,22.627 25.627,28 19,28 C13.793,28 9.362,24.683 7.701,20.047 C6.692,21.241 5.185,22 3.5,22 C2.599,22 1.75,21.781 1,21.398 C2.78,20.487 4,18.637 4,16.5 C4,14.363 2.781,12.511 1,11.601 C1.75,11.217 2.6,11 3.5,11 C5.059,11 6.465,11.65 7.465,12.691 C8.901,7.673 13.521,4 19,4 M19,9 C15.134,9 12,12.134 12,16 C12,19.866 15.134,23 19,23 C22.866,23 26,19.866 26,16 C26,12.134 22.866,9 19,9 M22,11 C23.657,11 25,12.343 25,14 C25,15.657 23.657,17 22,17 C20.343,17 19,15.657 19,14 C19,12.343 20.343,11 22,11 M23,12 C22.448,12 22,12.448 22,13 C22,13.552 22.448,14 23,14 C23.552,14 24,13.552 24,13 C24,12.448 23.552,12 23,12" />

@@ -6,20 +6,11 @@ namespace AddinManager.Theming;
 /// Управление темой: выбор хранится в файле, системная резолвится делегатом.
 /// Чистая логика без UI-зависимостей.
 /// </summary>
-public sealed class ThemeService : IThemeService
+/// <param name="isSystemDark">Делегат: темная ли сейчас системная тема.</param>
+/// <param name="storagePath">Файл выбора темы; путь собирает композиция.</param>
+public sealed class ThemeService(Func<bool> isSystemDark, string storagePath) : IThemeService
 {
-    private readonly Func<bool> _isSystemDark;
-    private readonly string _storagePath;
     private AppTheme? _cached;
-
-    /// <summary>Создает сервис.</summary>
-    /// <param name="isSystemDark">Делегат: темная ли сейчас системная тема.</param>
-    /// <param name="storagePath">Файл выбора темы; путь собирает композиция.</param>
-    public ThemeService(Func<bool> isSystemDark, string storagePath)
-    {
-        _isSystemDark = isSystemDark;
-        _storagePath = storagePath;
-    }
 
     /// <inheritdoc />
     public AppTheme Theme
@@ -36,25 +27,25 @@ public sealed class ThemeService : IThemeService
     {
         AppTheme.Dark => true,
         AppTheme.Light => false,
-        _ => _isSystemDark(),
+        _ => isSystemDark(),
     };
 
     /// <inheritdoc />
     public void SetTheme(AppTheme theme)
     {
         _cached = theme;
-        var directory = Path.GetDirectoryName(_storagePath);
+        var directory = Path.GetDirectoryName(storagePath);
         if (directory is not null)
             Directory.CreateDirectory(directory);
-        File.WriteAllText(_storagePath, theme.ToString());
+        File.WriteAllText(storagePath, theme.ToString());
     }
 
     private AppTheme Load()
     {
         try
         {
-            if (File.Exists(_storagePath)
-                && Enum.TryParse<AppTheme>(File.ReadAllText(_storagePath).Trim(), out var theme))
+            if (File.Exists(storagePath)
+                && Enum.TryParse<AppTheme>(File.ReadAllText(storagePath).Trim(), out var theme))
                 return theme;
         }
         catch (IOException)

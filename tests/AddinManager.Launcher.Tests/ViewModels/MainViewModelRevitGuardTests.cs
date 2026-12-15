@@ -120,6 +120,7 @@ public sealed class MainViewModelRevitGuardTests
     private static MainViewModel NewModel(FakeRevitProcessGuard guard, RecordingUiDispatcher dispatcher) => new(
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
         new FakeLocalizationService(),
+        new FakeAppScaleService(),
         TestLocalization.For<MainViewModel>(),
         dispatcher,
         guard,

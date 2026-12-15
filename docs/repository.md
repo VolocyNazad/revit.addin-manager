@@ -14,11 +14,15 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 
 - `Revit.AddinManager.slnx` — solution (`src/` + `tests/`; `sandbox/`, `installer/` and
   `build/` each keep their own solution)
-- `src/` — projects (`AddinManager.Core`: manifest parsing, disk scanning, the headless text-search engine and Revit process guard, UI-framework-agnostic, plus `Abstractions/ProductIdentity` with the vendor, product, GitHub, MSI and synchronization names shared by the launcher, build pipeline and installer via source link; `AddinManager.Localization`: interface language choice (`System`/`Russian`/`English`) persistence and culture application, UI-framework-agnostic; `AddinManager.Theming`: theme choice persistence, UI-framework-agnostic; `AddinManager.Theming.Wpf`: WPF theme resource dictionaries and the dictionary-switching helper; `AddinManager.Launcher`: WPF shell on the built-in Fluent theme, including the Markup editor and its find bar)
+- `src/` — projects (`AddinManager.Core`: manifest parsing, disk scanning, the headless text-search engine and Revit process guard, UI-framework-agnostic, plus `Abstractions/ProductIdentity` with the vendor, product, GitHub, MSI and synchronization names shared by the launcher, build pipeline and installer via source link; `AddinManager.Localization`: interface language choice (`System`/`Russian`/`English`) persistence and culture application, UI-framework-agnostic; `AddinManager.Scaling`: interface scale range and persistence, UI-framework-agnostic; `AddinManager.Theming`: theme choice persistence, UI-framework-agnostic; `AddinManager.Theming.Wpf`: WPF theme resource dictionaries and the dictionary-switching helper; `AddinManager.Styling.Wpf`: WPF control styles, icon templates and the `PackIcon` primitive; `AddinManager.Launcher`: WPF shell on the built-in Fluent theme, including the Markup editor and its find bar)
 - `tests/` — headless tests (`*.Tests`); `tests/Shared/` holds the helpers linked into the
   test projects that need them (`TestCulture` pinning both UI cultures, `TestLocalization`,
   the structured `RecordingLogger`, `TempDirectorySet`, `TestManifestXml`), so a helper has
   one source
+- `benchmark/` — separate local solution (`Revit.AddinManager.Benchmark.slnx`) with its own
+  `Directory.Packages.props` and the BenchmarkDotNet project (`Revit.AddinManager.Benchmark`)
+  that references the product projects directly to measure hot paths; not part of the root
+  solution or CI
 - `installer/` — separate solution (`Revit.AddinManager.Installer.slnx`) with the
   WixSharp MSI generator: builds exactly one per-machine MSI for the launcher
 - `build/` — separate solution (`Revit.AddinManager.Build.slnx`) with the ModularPipelines
@@ -44,10 +48,10 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 - `CommunityToolkit.Mvvm` for view models (`MainViewModel`: layout, theme/language switching, toasts, update check and Revit-guard commands)
 - `Microsoft.Xaml.Behaviors.Wpf` for view mechanics shared across views (window drag, dialog-result mirroring)
 - `VolocyNazad.Wpf.DependencyPropertyGenerator` for the dependency properties of the launcher's Markup
-  editor behaviors, `DialogResultBehavior` and `PackIcon`: the registration, the CLR wrapper or the
-  `Get`/`Set` accessors, the XML documentation and the change callback wiring are generated from
-  `[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]`; only the launcher
-  references the package, since it is the only project that declares WPF dependency properties
+  editor behaviors and `DialogResultBehavior`, and `PackIcon` in `AddinManager.Styling.Wpf`: the
+  registration, the CLR wrapper or the `Get`/`Set` accessors, the XML documentation and the change
+  callback wiring are generated from `[GenerateDependencyProperty<T>]` and
+  `[GenerateAttachedDependencyProperty<T>]`; both WPF projects reference the package
 - Serilog (`Serilog.Extensions.Hosting`, `Serilog.Sinks.File`) for structured logging to size- and
   day-rolled files under `%LOCALAPPDATA%\Volocy\Revit.AddinManager\logs\`, retaining at most
   14 files of up to 20 MB each
@@ -57,8 +61,11 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
   package)
 - Tests: **xunit.v3** in-process runner (test projects are `OutputType: Exe` executables, run
   through `scripts/Invoke-HeadlessTests.ps1`)
+- Benchmarks: **BenchmarkDotNet** in `benchmark/Revit.AddinManager.Benchmark` (its own
+  `benchmark/Directory.Packages.props`, pinned to the .NET 11-capable 0.16 preview line), run
+  locally in Release with `--filter`; results and `BenchmarkDotNet.Artifacts/` are not committed
 - `SonarAnalyzer.CSharp` wired globally; Central Package Management via `Directory.Packages.props`
-  (`installer/` and `build/` manage their own package versions separately)
+  (`benchmark/`, `installer/` and `build/` manage their own package versions separately)
 - `GenerateDocumentationFile` with `CS1591` as error (tests exempt)
 - Installer: **WixSharp** (`WixSharp.Core`/`WixSharp.Msi.Core`, `WixToolset.UI.wixext`)
   over the WiX 6 toolset (`dotnet tool install --global wix`); one MSI per product version

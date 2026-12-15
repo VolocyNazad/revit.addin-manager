@@ -12,14 +12,16 @@
         d:DesignWidth="520"
         mc:Ignorable="d"
         Title=""
-        MinWidth="320"
-        MaxWidth="520"
         Style="{StaticResource DialogWindowStyle}"
         WindowStartupLocation="CenterScreen">
     <i:Interaction.Behaviors>
         <behaviors:DialogResultBehavior DialogResult="{Binding Result}" />
     </i:Interaction.Behaviors>
-    <Border Style="{StaticResource DialogCardStyle}">
+    <Border
+        LayoutTransform="{DynamicResource AppScaleTransform}"
+        MaxWidth="520"
+        MinWidth="320"
+        Style="{StaticResource DialogCardStyle}">
         <i:Interaction.Behaviors>
             <behaviors:WindowDragBehavior />
         </i:Interaction.Behaviors>

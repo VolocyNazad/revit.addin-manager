@@ -3,6 +3,8 @@
     <Project Path="src/AddinManager.Core/AddinManager.Core.csproj" />
     <Project Path="src/AddinManager.Launcher/AddinManager.Launcher.csproj" />
     <Project Path="src/AddinManager.Localization/AddinManager.Localization.csproj" />
+    <Project Path="src/AddinManager.Scaling/AddinManager.Scaling.csproj" />
+    <Project Path="src/AddinManager.Styling.Wpf/AddinManager.Styling.Wpf.csproj" />
     <Project Path="src/AddinManager.Theming/AddinManager.Theming.csproj" />
     <Project Path="src/AddinManager.Theming.Wpf/AddinManager.Theming.Wpf.csproj" />
   </Folder>
@@ -10,6 +12,8 @@
     <Project Path="tests/AddinManager.Core.Tests/AddinManager.Core.Tests.csproj" />
     <Project Path="tests/AddinManager.Launcher.Tests/AddinManager.Launcher.Tests.csproj" />
     <Project Path="tests/AddinManager.Localization.Tests/AddinManager.Localization.Tests.csproj" />
+    <Project Path="tests/AddinManager.Scaling.Tests/AddinManager.Scaling.Tests.csproj" />
+    <Project Path="tests/AddinManager.Styling.Wpf.Tests/AddinManager.Styling.Wpf.Tests.csproj" />
     <Project Path="tests/AddinManager.Theming.Tests/AddinManager.Theming.Tests.csproj" />
     <Project Path="tests/AddinManager.Theming.Wpf.Tests/AddinManager.Theming.Wpf.Tests.csproj" />
   </Folder>

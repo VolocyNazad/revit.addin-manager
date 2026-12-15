@@ -12,11 +12,16 @@ using Microsoft.Extensions.Logging;
 namespace AddinManager.Launcher.ViewModels;
 
 /// <summary>Строка списка: один <see cref="AddinFile"/> (план, раздел 6 — "Row").</summary>
-public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelectableRow
+public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelectableRow, IInlineRenameRow
 {
+    private static readonly ManifestIssueKind[] NoInternalWarnings = [];
+
+    internal static readonly IReadOnlySet<Guid> NoDuplicates = new HashSet<Guid>();
+
     private readonly IAddinStore _store;
     private readonly ILogger<AddinFileRowViewModel> _logger;
     private readonly IStringLocalizer<AddinFileRowViewModel> _localizer;
+    private readonly ManifestIssueKind[] _internalWarningKinds;
 
     /// <summary>
     /// Текущее состояние файла. Не readonly: <see cref="IAddinStore.SetEnabled"/> возвращает
@@ -26,6 +31,9 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     /// откуда он давно уехал, и падает с FileNotFoundException).
     /// </summary>
     private AddinFile _file;
+    private string? _typeSummary;
+    private string? _vendorSubtitle;
+    private bool _vendorSubtitleComputed;
 
     /// <summary>
     /// Взводится на время программного отката <see cref="IsEnabled"/> после неудачного
@@ -46,8 +54,9 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
         _file = file;
         _logger = logger;
         _localizer = localizer;
+        _internalWarningKinds = CollectInternalWarningKinds(file.Manifest);
         _isEnabled = file.Enabled;
-        UpdateWarnings(new HashSet<Guid>());
+        UpdateWarnings(NoDuplicates);
     }
 
     /// <summary>Toggle строки: файл в корне версии (true) или в <c>disabled/</c> (false).</summary>
@@ -137,7 +146,7 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
         var before = _file;
         try
         {
-            _file = _store.Rename(_file, RenameText ?? string.Empty);
+            UpdateFile(_store.Rename(_file, RenameText ?? string.Empty));
             ErrorMessage = null;
             Renamed?.Invoke(this, new FileRenamedEventArgs(before, _file));
         }
@@ -211,7 +220,7 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
         try
         {
             var before = _file;
-            _file = _store.SetEnabled(_file, value);
+            UpdateFile(_store.SetEnabled(_file, value));
             ErrorMessage = null;
             _logger.LogInformation(
                 "Toggle {FileName} ({Scope}, {Version}): успешно, теперь IsEnabled={Value}",
@@ -281,12 +290,30 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     /// <param name="duplicatedInVersion">Дублирующиеся в версии идентификаторы.</param>
     public void UpdateWarnings(IReadOnlySet<Guid> duplicatedInVersion)
     {
-        var reasons = new List<string>();
-        var entries = _file.Manifest.Entries;
+        bool duplicateAcrossFiles = false;
+        if (duplicatedInVersion.Count > 0)
+        {
+#pragma warning disable S3267 // Цикл без LINQ: Any добавляет итератор и замыкание на каждый вызов.
+            foreach (AddinEntry entry in _file.Manifest.Entries)
+            {
+                if (duplicatedInVersion.Contains(entry.AddInId))
+                {
+                    duplicateAcrossFiles = true;
+                    break;
+                }
+            }
+#pragma warning restore S3267
+        }
 
-        foreach (ManifestIssueKind kind in AddinManifestValidator.Validate(_file.Manifest)
-                     .Select(issue => issue.Kind)
-                     .Distinct())
+        if (_internalWarningKinds.Length == 0 && !duplicateAcrossFiles)
+        {
+            WarningMessage = null;
+            HasWarning = false;
+            return;
+        }
+
+        var reasons = new List<string>(capacity: _internalWarningKinds.Length + 1);
+        foreach (ManifestIssueKind kind in _internalWarningKinds)
         {
             switch (kind)
             {
@@ -305,11 +332,11 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
             }
         }
 
-        if (entries.Any(e => duplicatedInVersion.Contains(e.AddInId)))
+        if (duplicateAcrossFiles)
             reasons.Add(_localizer["WarningDuplicateAcrossFiles", _file.Version]);
 
-        WarningMessage = reasons.Count == 0 ? null : string.Join("; ", reasons);
-        HasWarning = reasons.Count > 0;
+        WarningMessage = string.Join("; ", reasons);
+        HasWarning = true;
     }
 
     /// <summary>
@@ -358,18 +385,15 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     public int EntryCount => _file.Manifest.Entries.Count;
 
     /// <summary>Саммари типов записей вида "Application + Command" — никогда "mixed" (план, раздел 6).</summary>
-    public string TypeSummary => string.Join(" + ", _file.Manifest.Entries.Select(e => e.Type).Distinct());
+    public string TypeSummary => _typeSummary ??= BuildTypeSummary();
 
     /// <summary>Строка метаданных под именем файла: "Version · Scope · TypeSummary[ · N entries]".</summary>
     public string MetaLine
     {
         get
         {
-            var parts = new List<string> { Version, Scope.ToString(), TypeSummary };
-            if (EntryCount > 1)
-                parts.Add(EntriesCountText(EntryCount));
-
-            return string.Join(" · ", parts);
+            string line = string.Concat(Version, " · ", Scope.ToString(), " · ", TypeSummary);
+            return EntryCount > 1 ? string.Concat(line, " · ", EntriesCountText(EntryCount)) : line;
         }
     }
 
@@ -403,18 +427,12 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     {
         get
         {
-            var entries = _file.Manifest.Entries;
-            if (entries.Count == 0)
-                return null;
+            if (_vendorSubtitleComputed)
+                return _vendorSubtitle;
 
-            var first = entries[0];
-            var allSame = entries.All(e => e.VendorId == first.VendorId && e.VendorDescription == first.VendorDescription);
-            if (!allSame)
-                return "—";
-
-            var parts = new[] { first.VendorId, first.VendorDescription }.Where(p => !string.IsNullOrWhiteSpace(p));
-            var joined = string.Join(" • ", parts);
-            return joined.Length == 0 ? null : joined;
+            _vendorSubtitle = BuildVendorSubtitle();
+            _vendorSubtitleComputed = true;
+            return _vendorSubtitle;
         }
     }
 
@@ -430,4 +448,68 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     /// <inheritdoc />
     public override string ToString() =>
         $"File({FileName}, {Version}, {Scope}, Enabled={IsEnabled}, Entries={EntryCount})";
+
+    private void UpdateFile(AddinFile file)
+    {
+        _file = file;
+        _typeSummary = null;
+        _vendorSubtitle = null;
+        _vendorSubtitleComputed = false;
+    }
+
+    private string BuildTypeSummary()
+    {
+        var entries = _file.Manifest.Entries;
+        if (entries.Count == 0)
+            return string.Empty;
+
+        var types = new List<AddinEntryType>();
+#pragma warning disable S3267 // Цикл без LINQ: сохраняет порядок первого появления без итератора Distinct.
+        foreach (AddinEntry entry in entries)
+        {
+            if (!types.Contains(entry.Type))
+                types.Add(entry.Type);
+        }
+#pragma warning restore S3267
+
+        return string.Join(" + ", types);
+    }
+
+    private string? BuildVendorSubtitle()
+    {
+        var entries = _file.Manifest.Entries;
+        if (entries.Count == 0)
+            return null;
+
+        AddinEntry first = entries[0];
+        for (var index = 1; index < entries.Count; index++)
+        {
+            AddinEntry entry = entries[index];
+            if (entry.VendorId != first.VendorId || entry.VendorDescription != first.VendorDescription)
+                return "—";
+        }
+
+        bool hasId = !string.IsNullOrWhiteSpace(first.VendorId);
+        bool hasDescription = !string.IsNullOrWhiteSpace(first.VendorDescription);
+        if (hasId && hasDescription)
+            return string.Concat(first.VendorId, " • ", first.VendorDescription);
+        if (hasId)
+            return first.VendorId;
+        return hasDescription ? first.VendorDescription : null;
+    }
+
+    private static ManifestIssueKind[] CollectInternalWarningKinds(AddinManifest manifest)
+    {
+        List<ManifestIssueKind>? kinds = null;
+#pragma warning disable S3267 // Цикл без LINQ: дедупликация на месте без Select/Distinct итераторов.
+        foreach (ManifestIssue issue in AddinManifestValidator.Validate(manifest))
+        {
+            kinds ??= [];
+            if (!kinds.Contains(issue.Kind))
+                kinds.Add(issue.Kind);
+        }
+#pragma warning restore S3267
+
+        return kinds is null ? NoInternalWarnings : [.. kinds];
+    }
 }

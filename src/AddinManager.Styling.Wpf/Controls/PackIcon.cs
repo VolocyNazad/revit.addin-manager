@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using VolocyNazad.Wpf.DependencyProperties;
 
-namespace AddinManager.Launcher.Controls;
+namespace AddinManager.Styling.Wpf.Controls;
 
 /// <summary>
 /// Иконка из общего словаря <c>Resources/Icons.xaml</c>: вид задаётся <see cref="Kind"/>

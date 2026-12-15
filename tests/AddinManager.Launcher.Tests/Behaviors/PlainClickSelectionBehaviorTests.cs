@@ -218,7 +218,7 @@ public sealed class PlainClickSelectionBehaviorTests
 
     private static (ListBox ListBox, TestRow[] Rows) CreateList()
     {
-        var rows = new[] { new TestRow(), new TestRow() };
+        TestRow[] rows = [new(), new()];
         var listBox = new ListBox
         {
             ItemsSource = rows,

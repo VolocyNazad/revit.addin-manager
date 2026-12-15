@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Revit.AddinManager.Benchmark</RootNamespace>
+    <AssemblyName>Revit.AddinManager.Benchmark</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <!-- Бенчмарки не документируем: публичные классы и методы BenchmarkDotNet. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AddinManager.Core\AddinManager.Core.csproj" />
+    <ProjectReference Include="..\..\src\AddinManager.Launcher\AddinManager.Launcher.csproj" />
+    <ProjectReference Include="..\..\src\AddinManager.Localization\AddinManager.Localization.csproj" />
+  </ItemGroup>
+
+</Project>

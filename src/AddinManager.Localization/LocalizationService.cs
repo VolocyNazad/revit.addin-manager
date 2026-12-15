@@ -8,23 +8,14 @@ namespace AddinManager.Localization;
 /// Чистая логика без UI-зависимостей, тот же приём, что <c>ThemeService</c>
 /// (делегат + путь как параметры конструктора — та же шовная точка для тестов).
 /// </summary>
-public sealed class LocalizationService : ILocalizationService
+/// <param name="systemCulture">Делегат: текущая системная UI-культура.</param>
+/// <param name="storagePath">Файл выбора языка; путь собирает композиция.</param>
+public sealed class LocalizationService(Func<CultureInfo> systemCulture, string storagePath) : ILocalizationService
 {
     private static readonly CultureInfo RussianCulture = new("ru");
     private static readonly CultureInfo EnglishCulture = new("en");
 
-    private readonly Func<CultureInfo> _systemCulture;
-    private readonly string _storagePath;
     private AppLanguage? _cached;
-
-    /// <summary>Создает сервис.</summary>
-    /// <param name="systemCulture">Делегат: текущая системная UI-культура.</param>
-    /// <param name="storagePath">Файл выбора языка; путь собирает композиция.</param>
-    public LocalizationService(Func<CultureInfo> systemCulture, string storagePath)
-    {
-        _systemCulture = systemCulture;
-        _storagePath = storagePath;
-    }
 
     /// <inheritdoc />
     public AppLanguage Language => _cached ??= Load();
@@ -34,7 +25,7 @@ public sealed class LocalizationService : ILocalizationService
     {
         AppLanguage.Russian => RussianCulture,
         AppLanguage.English => EnglishCulture,
-        _ => _systemCulture().TwoLetterISOLanguageName == RussianCulture.TwoLetterISOLanguageName
+        _ => systemCulture().TwoLetterISOLanguageName == RussianCulture.TwoLetterISOLanguageName
             ? RussianCulture
             : EnglishCulture,
     };
@@ -46,10 +37,10 @@ public sealed class LocalizationService : ILocalizationService
     public void SetLanguage(AppLanguage language)
     {
         _cached = language;
-        var directory = Path.GetDirectoryName(_storagePath);
+        var directory = Path.GetDirectoryName(storagePath);
         if (directory is not null)
             Directory.CreateDirectory(directory);
-        File.WriteAllText(_storagePath, language.ToString());
+        File.WriteAllText(storagePath, language.ToString());
         ApplyCurrentCulture();
         LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -65,8 +56,8 @@ public sealed class LocalizationService : ILocalizationService
     {
         try
         {
-            if (File.Exists(_storagePath)
-                && Enum.TryParse<AppLanguage>(File.ReadAllText(_storagePath).Trim(), out var language))
+            if (File.Exists(storagePath)
+                && Enum.TryParse<AppLanguage>(File.ReadAllText(storagePath).Trim(), out var language))
                 return language;
         }
         catch (IOException)

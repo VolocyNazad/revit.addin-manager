@@ -2,8 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 using AddinManager.Core.Abstractions;
 using WixSharp;
-using WixSharp.CommonTasks;
-using WixSharp.Controls;
 
 // Stable product family id: never change, otherwise MajorUpgrade stops replacing old installs.
 const string UpgradeCode = "e71ca8ca-d5e5-4a8a-a692-06a1fb708156";
@@ -60,6 +58,7 @@ try
         },
         Platform = WixSharp.Platform.x64,
         UI = WUI.WixUI_InstallDir,
+        LicenceFile = Path.Combine(AppContext.BaseDirectory, "Resources", "License.rtf"),
         Scope = InstallScope.perMachine,
         Dirs =
         [
@@ -72,7 +71,6 @@ try
         ],
     };
 
-    project.RemoveDialogsBetween(NativeDialogs.WelcomeDlg, NativeDialogs.InstallDirDlg);
     project.BuildMsi();
 }
 finally

@@ -12,6 +12,7 @@
         <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}" />
         <Setter Property="FontSize" Value="11" />
         <Setter Property="HasDropShadow" Value="True" />
+        <Setter Property="LayoutTransform" Value="{DynamicResource AppScaleTransform}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">

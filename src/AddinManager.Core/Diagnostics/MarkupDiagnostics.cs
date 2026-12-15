@@ -38,41 +38,47 @@ public static partial class MarkupDiagnostics
                 spans.Add(new MarkupSpan(type.Index, type.Length));
         }
 
-        var byId = new Dictionary<string, List<Match>>(StringComparer.OrdinalIgnoreCase);
+        var occurrences = new List<IdOccurrence>();
+        var byId = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
         foreach (Match candidate in EntryIdPattern().Matches(xml))
         {
-            var id = candidate.Groups["id"].Value.Trim();
+            Group idGroup = candidate.Groups["id"];
+            var id = idGroup.Value.Trim();
             if (id.Length == 0)
                 continue;
 
+            int index = occurrences.Count;
+            occurrences.Add(new IdOccurrence(new MarkupSpan(idGroup.Index, idGroup.Length), id));
             if (!byId.TryGetValue(id, out var list))
                 byId[id] = list = [];
-            list.Add(candidate);
+            list.Add(index);
         }
 
-        var marked = new HashSet<Match>();
-        foreach (var list in byId.Values)
+        var marked = new bool[occurrences.Count];
+        foreach (List<int> list in byId.Values)
         {
-            if (list.Count > 1)
+            if (list.Count <= 1)
+                continue;
+
+            foreach (int index in list)
             {
-                foreach (var duplicate in list)
-                {
-                    spans.Add(new MarkupSpan(duplicate.Index, duplicate.Length));
-                    marked.Add(duplicate);
-                }
+                spans.Add(occurrences[index].Span);
+                marked[index] = true;
             }
         }
 
         if (externalIds is { Count: > 0 })
         {
-            foreach (var list in byId.Values)
+            foreach (List<int> list in byId.Values)
             {
-                foreach (var candidate in list)
+                foreach (int index in list)
                 {
-                    if (marked.Contains(candidate))
+                    if (marked[index])
                         continue;
-                    if (Guid.TryParse(candidate.Groups["id"].Value.Trim(), out var guid) && externalIds.Contains(guid))
-                        spans.Add(new MarkupSpan(candidate.Index, candidate.Length));
+
+                    IdOccurrence occurrence = occurrences[index];
+                    if (Guid.TryParse(occurrence.Id, out Guid guid) && externalIds.Contains(guid))
+                        spans.Add(occurrence.Span);
                 }
             }
         }
@@ -129,4 +135,6 @@ public static partial class MarkupDiagnostics
 
     [GeneratedRegex("<AddIn(?=[\\s>])", RegexOptions.RightToLeft | RegexOptions.CultureInvariant)]
     private static partial Regex OpenEntryPattern();
+
+    private readonly record struct IdOccurrence(MarkupSpan Span, string Id);
 }

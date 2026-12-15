@@ -43,6 +43,8 @@
   <ItemGroup>
     <ProjectReference Include="..\AddinManager.Core\AddinManager.Core.csproj" />
     <ProjectReference Include="..\AddinManager.Localization\AddinManager.Localization.csproj" />
+    <ProjectReference Include="..\AddinManager.Scaling\AddinManager.Scaling.csproj" />
+    <ProjectReference Include="..\AddinManager.Styling.Wpf\AddinManager.Styling.Wpf.csproj" />
     <ProjectReference Include="..\AddinManager.Theming\AddinManager.Theming.csproj" />
     <ProjectReference Include="..\AddinManager.Theming.Wpf\AddinManager.Theming.Wpf.csproj" />
   </ItemGroup>

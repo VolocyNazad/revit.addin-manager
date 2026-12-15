@@ -44,9 +44,10 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     private readonly IUiDispatcher _dispatcher;
     private readonly IRevitProcessGuard _guard;
 
-    private static readonly IReadOnlySet<AddinEntryField> NoFields = new HashSet<AddinEntryField>();
+    private static readonly HashSet<AddinEntryField> NoFields = [];
 
     private AddinEntry? _originalEntry;
+    private string? _originalAddInIdText;
     private bool _loading;
 
     /// <inheritdoc />
@@ -251,6 +252,7 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
         SelectedFile = file;
         SelectedEntry = entryRow;
         _originalEntry = entryRow?.Entry;
+        _originalAddInIdText = _originalEntry?.AddInId.ToString();
 
         _loading = true;
         try
@@ -336,7 +338,7 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
         && Description == original.Description
         && LongDescription == original.LongDescription
         && AssemblyPath == original.AssemblyPath
-        && NormalizedAddInId == original.AddInId.ToString()
+        && IsSameAddInId(original.AddInId)
         && FullClassName == original.FullClassName
         && AvailabilityClassName == original.AvailabilityClassName
         && VendorId == original.VendorId
@@ -351,8 +353,10 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     /// AddInId в каноническом виде: тот же GUID в фигурных скобках или верхним регистром правкой
     /// не считается, потому что в файл он и так пишется каноническим.
     /// </summary>
-    private string? NormalizedAddInId =>
-        Guid.TryParse(AddInIdText?.Trim(), out Guid id) ? id.ToString() : AddInIdText;
+    private bool IsSameAddInId(Guid originalAddInId) =>
+        Guid.TryParse(AddInIdText?.Trim(), out Guid id)
+            ? id == originalAddInId
+            : string.Equals(AddInIdText, _originalAddInIdText, StringComparison.Ordinal);
 
     /// <summary>
     /// Совпадает ли набор отмеченных чипов с исходным списком. Сравнение по множеству: порядок в
@@ -361,12 +365,55 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     /// </summary>
     private static bool HasSameValues(
         IEnumerable<SelectableOptionViewModel> options,
-        IEnumerable<string> original,
-        IReadOnlyCollection<string> known) =>
-        options.Where(option => option.IsSelected)
-            .Select(option => option.Value)
-            .ToHashSet(StringComparer.Ordinal)
-            .SetEquals(original.Where(known.Contains));
+        IReadOnlyList<string> original,
+        IReadOnlyCollection<string> known)
+    {
+        foreach (SelectableOptionViewModel option in options)
+        {
+            if (!option.IsSelected)
+                continue;
+            if (!known.Contains(option.Value) || !ContainsValue(original, option.Value))
+                return false;
+        }
+
+        for (var index = 0; index < original.Count; index++)
+        {
+            string value = original[index];
+            if (!known.Contains(value))
+                continue;
+            if (ContainsValue(original, value, index))
+                continue;
+
+            bool selected = false;
+            foreach (SelectableOptionViewModel option in options)
+            {
+                if (option.IsSelected && string.Equals(option.Value, value, StringComparison.Ordinal))
+                {
+                    selected = true;
+                    break;
+                }
+            }
+
+            if (!selected)
+                return false;
+        }
+
+        return true;
+    }
+
+    private static bool ContainsValue(IReadOnlyList<string> values, string value, int exclusiveEnd)
+    {
+        for (var index = 0; index < exclusiveEnd; index++)
+        {
+            if (string.Equals(values[index], value, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool ContainsValue(IReadOnlyList<string> values, string value) =>
+        ContainsValue(values, value, values.Count);
 
     /// <summary>Перечитывает инлайн-ошибки полей и доступность сохранения.</summary>
     private void RefreshValidation()
@@ -462,6 +509,7 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
         {
             _markupService.Save(file, xml);
             _originalEntry = updated;
+            _originalAddInIdText = updated.AddInId.ToString();
             IsDirty = HasUnsavedChanges;
             _logger.LogInformation(
                 "Save: запись {AddInId} файла {FileName} сохранена", addInId, file.FileName);
@@ -476,7 +524,7 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     }
 
     private static IReadOnlyList<string> SelectedValues(IEnumerable<SelectableOptionViewModel> options) =>
-        options.Where(o => o.IsSelected).Select(o => o.Value).ToList();
+        [.. options.Where(o => o.IsSelected).Select(o => o.Value)];
 
     private bool CanDiscard() => IsDirty && !IsLocked;
 

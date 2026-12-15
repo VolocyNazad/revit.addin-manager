@@ -42,6 +42,7 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
     private readonly IClipboardService _clipboard;
     private readonly IToastService _toastService;
     private readonly ICollectionView _entriesView;
+    private string? _searchNeedle;
 
     /// <summary>Создает подпанель и сразу строит список по тому, что уже выбрано в списке.</summary>
     /// <param name="fileSelection">Выбор файла — источник <see cref="SelectedFile"/>.</param>
@@ -151,7 +152,7 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
             null, null, null, [], [], null, null, null, [], []);
 
         var manifest = file.File.Manifest;
-        var xml = _parser.ToXml(manifest with { Entries = manifest.Entries.Append(added).ToList() });
+        var xml = _parser.ToXml(manifest with { Entries = [.. manifest.Entries, added] });
 
         try
         {
@@ -177,15 +178,26 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
     [RelayCommand]
     public void ToggleSelectAll()
     {
-        var visible = _entriesView.Cast<AddinEntryRowViewModel>().ToList();
-        if (visible.Count != 0 && !visible.All(e => e.IsSelected))
+        bool anyVisible = false;
+        bool allSelected = true;
+        foreach (AddinEntryRowViewModel row in _entriesView.Cast<AddinEntryRowViewModel>())
         {
-            foreach (var row in visible)
+            anyVisible = true;
+            if (!row.IsSelected)
+            {
+                allSelected = false;
+                break;
+            }
+        }
+
+        if (anyVisible && !allSelected)
+        {
+            foreach (AddinEntryRowViewModel row in _entriesView.Cast<AddinEntryRowViewModel>())
                 row.IsSelected = true;
         }
         else
         {
-            foreach (var row in Entries)
+            foreach (AddinEntryRowViewModel row in Entries)
                 row.IsSelected = false;
         }
     }
@@ -339,7 +351,11 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
         DeleteSelectedCommand.NotifyCanExecuteChanged();
     }
 
-    partial void OnSearchTextChanged(string? value) => _entriesView.Refresh();
+    partial void OnSearchTextChanged(string? value)
+    {
+        _searchNeedle = value?.Trim();
+        _entriesView.Refresh();
+    }
 
     /// <summary>
     /// Идентификаторы других файлов той же версии Revit (тот же scope правила, что у списка:
@@ -373,8 +389,19 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
     {
         get
         {
-            var visible = _entriesView.Cast<AddinEntryRowViewModel>().ToList();
-            var showClear = visible.Count == 0 ? HasSelection : visible.All(e => e.IsSelected);
+            bool anyVisible = false;
+            bool allSelected = true;
+            foreach (AddinEntryRowViewModel row in _entriesView.Cast<AddinEntryRowViewModel>())
+            {
+                anyVisible = true;
+                if (!row.IsSelected)
+                {
+                    allSelected = false;
+                    break;
+                }
+            }
+
+            bool showClear = !anyVisible ? HasSelection : allSelected;
             return showClear ? _localizer["ClearSelectionLabel"] : _localizer["SelectAllLabel"];
         }
     }
@@ -418,7 +445,14 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
     /// </summary>
     private void RefreshSelectionSnapshot()
     {
-        SelectedCount = Entries.Count(e => e.IsSelected);
+        var selectedCount = 0;
+        foreach (AddinEntryRowViewModel row in Entries)
+        {
+            if (row.IsSelected)
+                selectedCount++;
+        }
+
+        SelectedCount = selectedCount;
         HasSelection = SelectedCount > 0;
 
         DeleteSelectedCommand.NotifyCanExecuteChanged();
@@ -432,10 +466,10 @@ public sealed partial class EntriesViewModel : ObservableObject, IEntrySelection
         if (obj is not AddinEntryRowViewModel row)
             return false;
 
-        if (string.IsNullOrWhiteSpace(SearchText))
+        if (string.IsNullOrWhiteSpace(_searchNeedle))
             return true;
 
-        var needle = SearchText.Trim();
+        string needle = _searchNeedle;
         return Contains(row.DisplayName, needle)
             || Contains(row.Type.ToString(), needle)
             || Contains(row.VendorSubtitle, needle)

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using AddinManager.Launcher.Composition;
@@ -142,6 +143,17 @@ public partial class MainWindow
     }
 
     private void OnClose(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+
+    private void OnScaleButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { ContextMenu: { } menu } button)
+        {
+            menu.DataContext = DataContext;
+            menu.PlacementTarget = button;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+    }
 
     // Перетаскивание за TitleBar обрабатывает сам WindowChrome (зона не помечена
     // IsHitTestVisibleInChrome) — обработчики мыши не нужны. Если чего-то не хватит —

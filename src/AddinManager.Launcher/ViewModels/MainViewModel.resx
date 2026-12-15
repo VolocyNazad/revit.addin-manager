@@ -82,6 +82,9 @@
   <data name="LanguageButtonTooltip" xml:space="preserve">
     <value>Language: {0}</value>
   </data>
+  <data name="ScaleButtonTooltip" xml:space="preserve">
+    <value>Scale: {0}% (Ctrl + mouse wheel)</value>
+  </data>
   <data name="LanguageName_System" xml:space="preserve">
     <value>System</value>
   </data>

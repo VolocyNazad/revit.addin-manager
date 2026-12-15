@@ -1,8 +1,9 @@
 using System.IO;
 using System.Xml.Linq;
-using AddinManager.Launcher.Controls;
+using AddinManager.Styling.Wpf.Controls;
+using Xunit;
 
-namespace AddinManager.Launcher.Tests.Controls;
+namespace AddinManager.Styling.Wpf.Tests.Controls;
 
 /// <summary>
 /// Каждому значению <see cref="PackIconKind"/> соответствует шаблон <c>Icon.{Kind}</c> в общем
@@ -33,7 +34,7 @@ public sealed class PackIconResourceTests
 
     private static HashSet<string> ReadIconKeys()
     {
-        var path = Path.Combine(RepositoryRoot.Find(), "src", "AddinManager.Launcher", "Resources", "Icons.xaml");
+        var path = Path.Combine(RepositoryRoot(), "src", "AddinManager.Styling.Wpf", "Resources", "Icons.xaml");
         Assert.True(File.Exists(path), $"Словарь иконок не найден: {path}");
 
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
@@ -41,5 +42,15 @@ public sealed class PackIconResourceTests
             .Select(element => (string?)element.Attribute(x + "Key"))
             .Where(key => key is not null && key.StartsWith("Icon.", StringComparison.Ordinal))
             .Select(key => key!)];
+    }
+
+    private static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Revit.AddinManager.slnx")))
+            directory = directory.Parent;
+
+        Assert.True(directory is not null, "Корень репозитория (Revit.AddinManager.slnx) не найден.");
+        return directory.FullName;
     }
 }

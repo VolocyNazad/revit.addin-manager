@@ -88,6 +88,12 @@ _Avoid_: tag, pill, filter button.
 The WPF application this repository builds: it manages manifests before Revit starts.
 _Avoid_: manager (ambiguous), app.
 
+## Interface scale
+
+The user-chosen multiplier for the launcher interface (75–125 % in 5 % steps in the toolbar)
+applied on top of Windows display scaling; persisted as `scale.txt`.
+_Avoid_: zoom, UI scale, размер интерфейса.
+
 ## Sandbox
 
 The `sandbox/AddinManager.Playground` WPF playground that previews a XAML fragment. Not part of the

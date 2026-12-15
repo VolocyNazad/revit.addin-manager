@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-16
+
+### Added
+
+- The toolbar offers an interface scale setting (75–125% in 5% steps, also Ctrl + mouse wheel): the launcher content, including dialogs, context menus and tooltips, scales live inside the current window, and the chosen scale persists across restarts.
+
+### Changed
+
+- Manifest editing, validation, entry search and list filtering use fewer allocations and respond faster.
+
+### Fixed
+
+- The installer shows the Apache 2.0 license agreement instead of skipping the license step.
+- The update dialog shows the current version in the same three-number form as the new one ("1.5.0" instead of "1.5.0.0").
+
 ## [1.6.0] - 2026-12-13
 
 ### Added

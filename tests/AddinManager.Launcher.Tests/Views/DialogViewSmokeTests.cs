@@ -1,5 +1,7 @@
 using System.Threading;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using AddinManager.Launcher.Views.Dialogs;
 
 namespace AddinManager.Launcher.Tests.Views;
@@ -22,11 +24,29 @@ public sealed class DialogViewSmokeTests
                 var application = new App();
                 application.InitializeComponent();
 
-                _ = new ConfirmDialogView();
-                _ = new AddFileDialogView();
-                _ = new AddEntryDialogView();
-                _ = new UpdateDialogView();
-                _ = new MoveCopyDialogView();
+                var initialScale = Assert.IsType<ScaleTransform>(application.Resources["AppScaleTransform"]);
+                Assert.True(initialScale.IsFrozen);
+
+                ConfirmDialogView confirm = new();
+                AddFileDialogView addFile = new();
+                AddEntryDialogView addEntry = new();
+                UpdateDialogView update = new();
+                MoveCopyDialogView moveCopy = new();
+
+                Border[] roots =
+                [
+                    Assert.IsType<Border>(confirm.Content),
+                    Assert.IsType<Border>(addFile.Content),
+                    Assert.IsType<Border>(addEntry.Content),
+                    Assert.IsType<Border>(update.Content),
+                    Assert.IsType<Border>(moveCopy.Content),
+                ];
+                Assert.All(roots, root => Assert.Same(initialScale, root.LayoutTransform));
+
+                var scaled = new ScaleTransform(1.5, 1.5);
+                scaled.Freeze();
+                application.Resources["AppScaleTransform"] = scaled;
+                Assert.All(roots, root => Assert.Same(scaled, root.LayoutTransform));
             }
             catch (System.Windows.Markup.XamlParseException exception)
             {
