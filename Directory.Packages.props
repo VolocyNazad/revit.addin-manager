@@ -12,9 +12,9 @@
 		<PackageVersion Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
 		<PackageVersion Include="Serilog" Version="4.4.2" />
 		<PackageVersion Include="Serilog.Extensions.Hosting" Version="11.0.1" />
-		<PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+		<PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
 		<PackageVersion Include="VolocyNazad.Wpf.DependencyPropertyGenerator" Version="1.0.1" />
-		<PackageVersion Include="xunit.v3" Version="4.0.2" />
+		<PackageVersion Include="xunit.v3" Version="4.0.4" />
 	</ItemGroup>
 	<ItemGroup>
 		<GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
