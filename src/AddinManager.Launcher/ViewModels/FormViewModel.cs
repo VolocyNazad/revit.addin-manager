@@ -44,7 +44,7 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     private readonly IUiDispatcher _dispatcher;
     private readonly IRevitProcessGuard _guard;
 
-    private static readonly IReadOnlySet<AddinEntryField> NoFields = new HashSet<AddinEntryField>();
+    private static readonly HashSet<AddinEntryField> NoFields = [];
 
     private AddinEntry? _originalEntry;
     private bool _loading;
@@ -476,7 +476,7 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     }
 
     private static IReadOnlyList<string> SelectedValues(IEnumerable<SelectableOptionViewModel> options) =>
-        options.Where(o => o.IsSelected).Select(o => o.Value).ToList();
+        [.. options.Where(o => o.IsSelected).Select(o => o.Value)];
 
     private bool CanDiscard() => IsDirty && !IsLocked;
 

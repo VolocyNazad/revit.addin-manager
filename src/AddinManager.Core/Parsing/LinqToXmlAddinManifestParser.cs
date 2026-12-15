@@ -134,7 +134,7 @@ public sealed class LinqToXmlAddinManifestParser(IStringLocalizer<LinqToXmlAddin
             after,
             rootUnknowns,
             rootOrder,
-            root.Attributes().Select(attribute => new XAttribute(attribute)).ToList());
+            [.. root.Attributes().Select(attribute => new XAttribute(attribute))]);
     }
 
     /// <inheritdoc />
@@ -211,10 +211,8 @@ public sealed class LinqToXmlAddinManifestParser(IStringLocalizer<LinqToXmlAddin
             // Пустое значение допускается: новая запись создаётся с одним AddInId и пустыми
             // Assembly/FullClassName, пока форму не заполнили. Ошибкой остаётся только
             // отсутствие элемента целиком.
-            var value = el.Element(N(name))?.Value;
-            if (value is null)
-                throw new AddinManifestFormatException(localizer["MissingRequiredElement", name].Value);
-            return value;
+            return el.Element(N(name))?.Value
+                ?? throw new AddinManifestFormatException(localizer["MissingRequiredElement", name].Value);
         }
 
         var assembly = Req(EntryTags.Assembly);
@@ -258,17 +256,18 @@ public sealed class LinqToXmlAddinManifestParser(IStringLocalizer<LinqToXmlAddin
             el.Element(N(EntryTags.AvailabilityClassName))?.Value,
             el.Element(N(EntryTags.VendorId))?.Value,
             el.Element(N(EntryTags.VendorDescription))?.Value,
-            el.Elements(N(EntryTags.VisibilityMode)).Select(e => e.Value).ToList(),
-            el.Elements(N(EntryTags.Discipline)).Select(e => e.Value).ToList(),
+            [.. el.Elements(N(EntryTags.VisibilityMode)).Select(e => e.Value)],
+            [.. el.Elements(N(EntryTags.Discipline)).Select(e => e.Value)],
             el.Element(N(EntryTags.LargeImage))?.Value,
             el.Element(N(EntryTags.SmallImage))?.Value,
             el.Element(N(EntryTags.ToolTipImage))?.Value,
             order,
             unknowns,
-            el.Attributes()
-                .Where(attribute => attribute.Name.LocalName != "Type")
-                .Select(attribute => new XAttribute(attribute))
-                .ToList());
+            [
+                .. el.Attributes()
+                    .Where(attribute => attribute.Name.LocalName != "Type")
+                    .Select(attribute => new XAttribute(attribute)),
+            ]);
     }
 
     private ManifestSettings ParseSettings(XElement el)
@@ -308,7 +307,7 @@ public sealed class LinqToXmlAddinManifestParser(IStringLocalizer<LinqToXmlAddin
             el.Element(N("ContextName"))?.Value,
             order,
             unknowns,
-            el.Attributes().Select(attribute => new XAttribute(attribute)).ToList());
+            [.. el.Attributes().Select(attribute => new XAttribute(attribute))]);
     }
 
     private XElement WriteEntry(AddinEntry entry)

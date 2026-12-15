@@ -16,7 +16,7 @@ public static class TextSearchEngine
 
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
 
-    private static readonly TextSearchResult EmptyResult = new(Array.Empty<TextSearchMatch>());
+    private static readonly TextSearchResult EmptyResult = new([]);
 
     /// <summary>Finds occurrences of <paramref name="query"/> in <paramref name="text"/>.</summary>
     /// <param name="text">The text to search; <see langword="null"/> is treated as empty.</param>
@@ -100,7 +100,7 @@ public static class TextSearchEngine
         }
         catch (ArgumentException)
         {
-            return new TextSearchResult(Array.Empty<TextSearchMatch>(), TextSearchError.InvalidPattern);
+            return new TextSearchResult([], TextSearchError.InvalidPattern);
         }
 
         List<TextSearchMatch> matches = [];

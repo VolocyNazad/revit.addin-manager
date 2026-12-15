@@ -23,14 +23,15 @@ public sealed class RevitManifestSchema : IManifestSchema
     private static readonly IReadOnlyList<AddinEntryType> AllTypes =
         [AddinEntryType.Application, AddinEntryType.DBApplication, AddinEntryType.Command];
 
-    private static readonly IReadOnlySet<AddinEntryField> CommonFields =
-        new HashSet<AddinEntryField> { AddinEntryField.VendorId, AddinEntryField.VendorDescription };
+    private static readonly HashSet<AddinEntryField> CommonFields =
+        [AddinEntryField.VendorId, AddinEntryField.VendorDescription];
 
-    private static readonly IReadOnlySet<AddinEntryField> ApplicationFields =
-        new HashSet<AddinEntryField>(CommonFields) { AddinEntryField.Name };
+    private static readonly HashSet<AddinEntryField> ApplicationFields =
+        [.. CommonFields, AddinEntryField.Name];
 
-    private static readonly IReadOnlySet<AddinEntryField> CommandFields = new HashSet<AddinEntryField>(CommonFields)
-    {
+    private static readonly HashSet<AddinEntryField> CommandFields =
+    [
+        .. CommonFields,
         AddinEntryField.Text,
         AddinEntryField.Description,
         AddinEntryField.LongDescription,
@@ -40,7 +41,7 @@ public sealed class RevitManifestSchema : IManifestSchema
         AddinEntryField.LargeImage,
         AddinEntryField.SmallImage,
         AddinEntryField.ToolTipImage,
-    };
+    ];
 
     /// <inheritdoc />
     public IReadOnlyList<AddinEntryType> AvailableTypes(string version)
