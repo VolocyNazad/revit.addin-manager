@@ -31,6 +31,7 @@ public sealed class MainViewModelSupportTests
     private static MainViewModel NewModel(FakeUrlOpener opener) => new(
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
         new FakeLocalizationService(),
+        new FakeAppScaleService(),
         TestLocalization.For<MainViewModel>(),
         new RecordingUiDispatcher(),
         new FakeRevitProcessGuard(),

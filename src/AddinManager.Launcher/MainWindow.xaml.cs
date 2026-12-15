@@ -1,8 +1,12 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Shell;
 using AddinManager.Launcher.Composition;
 using AddinManager.Launcher.Interop;
 using AddinManager.Launcher.ViewModels;
@@ -18,11 +22,15 @@ public partial class MainWindow
 {
     private const int WmGetMinMaxInfo = 0x0024;
     private const uint MonitorDefaultToNearest = 0x00000002;
+    private const double BaseCaptionHeight = 40;
+    private const double BaseCornerRadius = 8;
 
     private readonly MainViewModel _viewModel;
     private readonly IThemeService _themeService;
 
     private HwndSource? _windowSource;
+    private double _appliedScale = 1;
+    private bool _hasAppliedScale;
 
     /// <summary>
     /// Создает окно (только для окна разметки: без модели, зоны пустые). Рантайм всегда идёт
@@ -49,11 +57,14 @@ public partial class MainWindow
         InitializeComponent();
         DataContext = _viewModel;
         ApplyTheme();
+        ApplyAppScale();
         SyncLayout(_viewModel);
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         Activated += OnActivated;
         Loaded += OnLoaded;
+        PreviewMouseWheel += OnPreviewMouseWheel;
+        SizeChanged += OnWindowSizeChanged;
         Closed += OnClosed;
     }
 
@@ -75,6 +86,8 @@ public partial class MainWindow
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         Activated -= OnActivated;
         Loaded -= OnLoaded;
+        PreviewMouseWheel -= OnPreviewMouseWheel;
+        SizeChanged -= OnWindowSizeChanged;
         _windowSource?.RemoveHook(WindowChromeHook);
         _windowSource = null;
     }
@@ -111,8 +124,58 @@ public partial class MainWindow
     {
         if (e.PropertyName is nameof(MainViewModel.AppTheme) or null)
             ApplyTheme();
+        if (e.PropertyName is nameof(MainViewModel.AppScalePercent) or null)
+            ApplyAppScale();
         if (e.PropertyName is nameof(MainViewModel.MainLayout) or null)
             SyncLayout(_viewModel);
+    }
+
+    /// <summary>
+    /// Масштаб интерфейса: общий <see cref="ScaleTransform"/> для корня окна и попапов плюс
+    /// пересчёт размеров окна и высоты области перетаскивания хрома, чтобы шапка оставалась
+    /// кликабельной при любом масштабе.
+    /// </summary>
+    private void ApplyAppScale()
+    {
+        double scale = _viewModel.AppScalePercent / 100.0;
+        if (_hasAppliedScale && Math.Abs(scale - _appliedScale) < 0.0001)
+            return;
+
+        var transform = new ScaleTransform(scale, scale);
+        transform.Freeze();
+        if (Application.Current is { } application)
+            application.Resources["AppScaleTransform"] = transform;
+
+        if (WindowChrome.GetWindowChrome(this) is { } chrome)
+        {
+            chrome.CaptionHeight = BaseCaptionHeight * scale;
+            chrome.CornerRadius = new CornerRadius(BaseCornerRadius * scale);
+        }
+
+        _appliedScale = scale;
+        _hasAppliedScale = true;
+        if (ActualWidth > 0 && ActualHeight > 0)
+            SyncRootLayoutSize(ActualWidth, ActualHeight);
+        else
+            SyncRootLayoutSize(Width, Height);
+    }
+
+    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e) =>
+        SyncRootLayoutSize(e.NewSize.Width, e.NewSize.Height);
+
+    /// <summary>
+    /// Явный размер корня в логических единицах: LayoutTransform умножает его обратно на
+    /// масштаб, поэтому после ручного изменения размеров окна содержимое гарантированно
+    /// заполняет клиентскую область, а не остаётся в старом размере.
+    /// </summary>
+    private void SyncRootLayoutSize(double width, double height)
+    {
+        if (width <= 0 || height <= 0)
+            return;
+
+        double scale = _viewModel.AppScalePercent / 100.0;
+        RootLayout.Width = width / scale;
+        RootLayout.Height = height / scale;
     }
 
     private void SyncLayout(MainViewModel viewModel)
@@ -142,6 +205,30 @@ public partial class MainWindow
     }
 
     private void OnClose(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+
+    /// <summary>
+    /// Масштаб колесом мыши как в браузере: Ctrl + колесо меняет масштаб шагами по 5 %,
+    /// перехватывая событие до прокрутки списка/редактора под курсором.
+    /// </summary>
+    private void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0 || e.Delta == 0)
+            return;
+
+        _viewModel.StepScale(e.Delta > 0 ? 1 : -1);
+        e.Handled = true;
+    }
+
+    private void OnScaleButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { ContextMenu: { } menu } button)
+        {
+            menu.DataContext = DataContext;
+            menu.PlacementTarget = button;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+    }
 
     // Перетаскивание за TitleBar обрабатывает сам WindowChrome (зона не помечена
     // IsHitTestVisibleInChrome) — обработчики мыши не нужны. Если чего-то не хватит —

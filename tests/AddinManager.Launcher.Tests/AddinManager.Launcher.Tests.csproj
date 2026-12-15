@@ -26,6 +26,7 @@
     <ProjectReference Include="..\..\src\AddinManager.Core\AddinManager.Core.csproj" />
     <ProjectReference Include="..\..\src\AddinManager.Launcher\AddinManager.Launcher.csproj" />
     <ProjectReference Include="..\..\src\AddinManager.Localization\AddinManager.Localization.csproj" />
+    <ProjectReference Include="..\..\src\AddinManager.Scaling\AddinManager.Scaling.csproj" />
   </ItemGroup>
 
 </Project>

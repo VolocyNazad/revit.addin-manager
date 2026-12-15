@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:composition="clr-namespace:AddinManager.Launcher.Composition"
-    xmlns:controls="clr-namespace:AddinManager.Launcher.Controls"
+    xmlns:controls="clr-namespace:AddinManager.Styling.Wpf.Controls;assembly=AddinManager.Styling.Wpf"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:design="clr-namespace:AddinManager.Launcher.Design"
     xmlns:identity="clr-namespace:AddinManager.Core.Abstractions;assembly=AddinManager.Core"
@@ -141,7 +141,9 @@
             CommandParameter="{x:Static viewmodels:EditorMode.Settings}"
             Modifiers="Alt" />
     </Window.InputBindings>
-    <Grid>
+    <Grid
+        x:Name="RootLayout"
+        LayoutTransform="{DynamicResource AppScaleTransform}">
         <Grid.RowDefinitions>
             <RowDefinition Height="40" />
             <RowDefinition Height="*" />
@@ -229,6 +231,25 @@
                     ToolTip="{Binding LanguageButtonTooltip}">
                     <controls:PackIcon
                         Kind="Language" />
+                </Button>
+                <Button
+                    x:Name="ScaleButton"
+                    Margin="4,0,0,0"
+                    Click="OnScaleButtonClick"
+                    Content="{Binding ScaleButtonLabel}"
+                    Style="{StaticResource LayoutIconButton}"
+                    ToolTip="{Binding ScaleButtonTooltip}">
+                    <Button.ContextMenu>
+                        <ContextMenu ItemsSource="{Binding ScaleOptions}">
+                            <ContextMenu.ItemContainerStyle>
+                                <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="MenuItem">
+                                    <Setter Property="Command" Value="{Binding DataContext.SetScaleCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                    <Setter Property="CommandParameter" Value="{Binding Percent}" />
+                                    <Setter Property="Header" Value="{Binding Label}" />
+                                </Style>
+                            </ContextMenu.ItemContainerStyle>
+                        </ContextMenu>
+                    </Button.ContextMenu>
                 </Button>
                 <Button
                     x:Name="CheckUpdatesButton"

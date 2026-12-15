@@ -151,7 +151,13 @@ files and edit their manifests — everything happens before Revit starts.
 - Interface languages `System`/`Russian`/`English` (toolbar globe button cycles them),
   switched live without restart, persisted across restarts. Field names stay English in
   both languages because they mirror manifest tag names; everything else translates.
-- Short self-dismissing toasts confirm theme/language switches and manual list refreshes.
+- Interface scale: the toolbar percentage button opens a menu from `75%` to `125%` in 5 %
+  steps; `Ctrl + mouse wheel` steps the scale in the same 5 % increments over the window,
+  intercepting the wheel before scrolling the pane under the cursor. The launcher content
+  scales live — title bar, zones, dialogs, context menus and tooltips — inside the current
+  window without resizing it, as an extra multiplier on top of Windows display scaling;
+  the choice is persisted across restarts.
+- Short self-dismissing toasts confirm theme/language/scale switches and manual list refreshes.
 - A "Check for updates" toolbar button queries the latest GitHub release: if a newer
   version exists it offers to download it (opening the release page in the browser),
   otherwise it confirms "up to date" — and reports check failures as a toast.
@@ -179,8 +185,8 @@ files and edit their manifests — everything happens before Revit starts.
 ## Diagnostics and settings storage
 
 - Structured log: daily and 20 MB rolling files under `%LOCALAPPDATA%\Volocy\Revit.AddinManager\logs\`, retaining the newest 14 files.
-- Choices persist under `%APPDATA%\Volocy\Revit.AddinManager\` (`theme.txt`, `language.txt`);
-  a missing or corrupt file falls back to the system value.
+- Choices persist under `%APPDATA%\Volocy\Revit.AddinManager\` (`theme.txt`, `language.txt`,
+  `scale.txt`); a missing or corrupt file falls back to the default value.
 
 ## Not yet
 

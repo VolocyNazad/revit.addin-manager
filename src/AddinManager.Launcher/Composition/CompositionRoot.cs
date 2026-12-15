@@ -20,6 +20,8 @@ using AddinManager.Launcher.Views;
 using AddinManager.Launcher.Views.Dialogs;
 using AddinManager.Localization;
 using AddinManager.Localization.Abstractions;
+using AddinManager.Scaling;
+using AddinManager.Scaling.Abstractions;
 using AddinManager.Theming;
 using AddinManager.Theming.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
@@ -57,6 +59,9 @@ public static class CompositionRoot
         services.AddSingleton<IThemeService>(_ => new ThemeService(
             ThemeHelper.IsSystemDark,
             Path.Combine(settingsDirectory, ProductIdentity.ThemeFileName)));
+        // Масштаб интерфейса: дополнительный множитель поверх системного DPI.
+        services.AddSingleton<IAppScaleService>(_ => new AppScaleService(
+            Path.Combine(settingsDirectory, ProductIdentity.ScaleFileName)));
         // Оси списка файлов: поиск, фильтры, сортировка и группировка между запусками.
         services.AddSingleton<IListFilterSettingsStore>(_ => new FileListFilterSettingsStore(
             Path.Combine(settingsDirectory, ProductIdentity.ListFiltersFileName)));

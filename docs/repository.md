@@ -14,7 +14,7 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 
 - `Revit.AddinManager.slnx` — solution (`src/` + `tests/`; `sandbox/`, `installer/` and
   `build/` each keep their own solution)
-- `src/` — projects (`AddinManager.Core`: manifest parsing, disk scanning, the headless text-search engine and Revit process guard, UI-framework-agnostic, plus `Abstractions/ProductIdentity` with the vendor, product, GitHub, MSI and synchronization names shared by the launcher, build pipeline and installer via source link; `AddinManager.Localization`: interface language choice (`System`/`Russian`/`English`) persistence and culture application, UI-framework-agnostic; `AddinManager.Theming`: theme choice persistence, UI-framework-agnostic; `AddinManager.Theming.Wpf`: WPF theme resource dictionaries and the dictionary-switching helper; `AddinManager.Launcher`: WPF shell on the built-in Fluent theme, including the Markup editor and its find bar)
+- `src/` — projects (`AddinManager.Core`: manifest parsing, disk scanning, the headless text-search engine and Revit process guard, UI-framework-agnostic, plus `Abstractions/ProductIdentity` with the vendor, product, GitHub, MSI and synchronization names shared by the launcher, build pipeline and installer via source link; `AddinManager.Localization`: interface language choice (`System`/`Russian`/`English`) persistence and culture application, UI-framework-agnostic; `AddinManager.Scaling`: interface scale range and persistence, UI-framework-agnostic; `AddinManager.Theming`: theme choice persistence, UI-framework-agnostic; `AddinManager.Theming.Wpf`: WPF theme resource dictionaries and the dictionary-switching helper; `AddinManager.Styling.Wpf`: WPF control styles, icon templates and the `PackIcon` primitive; `AddinManager.Launcher`: WPF shell on the built-in Fluent theme, including the Markup editor and its find bar)
 - `tests/` — headless tests (`*.Tests`); `tests/Shared/` holds the helpers linked into the
   test projects that need them (`TestCulture` pinning both UI cultures, `TestLocalization`,
   the structured `RecordingLogger`, `TempDirectorySet`, `TestManifestXml`), so a helper has
@@ -44,10 +44,10 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 - `CommunityToolkit.Mvvm` for view models (`MainViewModel`: layout, theme/language switching, toasts, update check and Revit-guard commands)
 - `Microsoft.Xaml.Behaviors.Wpf` for view mechanics shared across views (window drag, dialog-result mirroring)
 - `VolocyNazad.Wpf.DependencyPropertyGenerator` for the dependency properties of the launcher's Markup
-  editor behaviors, `DialogResultBehavior` and `PackIcon`: the registration, the CLR wrapper or the
-  `Get`/`Set` accessors, the XML documentation and the change callback wiring are generated from
-  `[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]`; only the launcher
-  references the package, since it is the only project that declares WPF dependency properties
+  editor behaviors and `DialogResultBehavior`, and `PackIcon` in `AddinManager.Styling.Wpf`: the
+  registration, the CLR wrapper or the `Get`/`Set` accessors, the XML documentation and the change
+  callback wiring are generated from `[GenerateDependencyProperty<T>]` and
+  `[GenerateAttachedDependencyProperty<T>]`; both WPF projects reference the package
 - Serilog (`Serilog.Extensions.Hosting`, `Serilog.Sinks.File`) for structured logging to size- and
   day-rolled files under `%LOCALAPPDATA%\Volocy\Revit.AddinManager\logs\`, retaining at most
   14 files of up to 20 MB each
