@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-16
+
 ### Added
 
 - The toolbar offers an interface scale setting (75–125% in 5% steps, also Ctrl + mouse wheel): the launcher content, including dialogs, context menus and tooltips, scales live inside the current window, and the chosen scale persists across restarts.

@@ -1,1 +1,0 @@
-The toolbar offers an interface scale setting (75–125% in 5% steps, also Ctrl + mouse wheel) that scales the launcher content, including dialogs, context menus and tooltips, live inside the current window and persisted across restarts.
