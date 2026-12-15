@@ -9,8 +9,6 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:storage="clr-namespace:AddinManager.Core.Storage;assembly=AddinManager.Core"
     Title=""
-    MinWidth="420"
-    MaxWidth="620"
     d:DataContext="{d:DesignInstance Type=design:DesignMoveCopyDialogViewModel,
                                      IsDesignTimeCreatable=True}"
     d:DesignHeight="620"
@@ -21,7 +19,11 @@
     <i:Interaction.Behaviors>
         <behaviors:DialogResultBehavior DialogResult="{Binding Result}" />
     </i:Interaction.Behaviors>
-    <Border Style="{StaticResource DialogCardStyle}">
+    <Border
+        LayoutTransform="{DynamicResource AppScaleTransform}"
+        MaxWidth="620"
+        MinWidth="420"
+        Style="{StaticResource DialogCardStyle}">
         <i:Interaction.Behaviors>
             <behaviors:WindowDragBehavior />
         </i:Interaction.Behaviors>

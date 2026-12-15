@@ -17,6 +17,23 @@ public sealed class DesignMainViewModel
     public string EditorOnlyTooltip { get; set; } = "Только редактор";
     public string ThemeButtonTooltip { get; set; } = "Тема: Тёмная";
     public string LanguageButtonTooltip { get; set; } = "Язык: Русский";
+    public string ScaleButtonLabel { get; set; } = "100%";
+    public string ScaleButtonTooltip { get; set; } = "Масштаб: 100%";
+    public IReadOnlyList<ScaleOptionViewModel> ScaleOptions { get; } =
+    [
+        new(75),
+        new(80),
+        new(85),
+        new(90),
+        new(95),
+        new(100),
+        new(105),
+        new(110),
+        new(115),
+        new(120),
+        new(125),
+    ];
+    public ICommand? SetScaleCommand { get; set; }
     public string RevitWarningText { get; set; } = "Revit запущен (2025) — изменения .addin применятся после его перезапуска.";
     public string DismissRevitWarningTooltip { get; set; } = "Скрыть";
     public string ToastMessage { get; set; } = "Тема: Тёмная";

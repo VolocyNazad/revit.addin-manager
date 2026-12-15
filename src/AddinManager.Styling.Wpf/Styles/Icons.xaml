@@ -1,7 +1,7 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="clr-namespace:AddinManager.Launcher.Controls">
+    xmlns:controls="clr-namespace:AddinManager.Styling.Wpf.Controls">
     <!--
         Иконка общего словаря: вид выбирает Kind (шаблон Icon.{Kind} ищется
         в Resources/Icons.xaml выше), цвет наследуется из Foreground носителя.

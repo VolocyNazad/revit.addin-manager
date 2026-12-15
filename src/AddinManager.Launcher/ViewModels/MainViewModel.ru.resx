@@ -82,6 +82,9 @@
   <data name="LanguageButtonTooltip" xml:space="preserve">
     <value>Язык: {0}</value>
   </data>
+  <data name="ScaleButtonTooltip" xml:space="preserve">
+    <value>Масштаб: {0}% (Ctrl + колесо мыши)</value>
+  </data>
   <data name="LanguageName_System" xml:space="preserve">
     <value>Система</value>
   </data>

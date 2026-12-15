@@ -32,10 +32,17 @@ This document records stable architectural rules. Implementation details belong 
 - Each theme composes shared chrome (`Themes/Chrome/`, no application ties) and app-specific parts (`Themes/App/`, AvalonEdit highlighting); key parity inside both pairs is enforced by `AddinManager.Theming.Wpf.Tests`.
 - The system theme is read from the registry. Missing or invalid settings fall back to `System`.
 
+## Interface scale
+
+- `AddinManager.Scaling` owns the UI-framework-agnostic `IAppScaleService` / `AppScaleService` (like `Localization` and `Theming`): it persists the chosen percentage (`scale.txt` under `%APPDATA%`), and a missing or invalid file falls back to 100 %. Scale is a multiplier on top of Windows per-monitor DPI, so the system DPI is not disabled or replaced; applying it to WPF stays in the launcher.
+- Scaling uses one frozen `ScaleTransform` resource (`AppScaleTransform`): `MainWindow` replaces it on change and updates the `WindowChrome` caption height; dialog roots, context menus and tooltips bind to it via `DynamicResource`. Separate visual trees (popups, dialogs) therefore follow the same live scale. Scale behaves like zoom: it changes the content inside the current window, not the window size the user chose. `Ctrl + mouse wheel` is handled in `MainWindow`'s `PreviewMouseWheel` before a pane's scroll viewer sees it.
+- Dialog `MinWidth`/`MaxWidth` live on the scaled root border rather than the window, so `SizeToContent` grows and shrinks with the scale instead of clamping the unscaled window.
+- `MainWindow` keeps the root's logical `Width`/`Height` equal to the client size divided by the scale on every `SizeChanged`, so live window resizing repaints the full area instead of leaving stale bands.
+
 ## Styles
 
-- Shared control styles live in `Styles/` (`Buttons.xaml`, `Toggles.xaml`, `Inputs.xaml`, `Tooltips.xaml`, `Menus.xaml`, `Notifications.xaml`, `Windows.xaml`, `Icons.xaml`, `Lists.xaml`, `ScrollBars.xaml`) and merge once in `App.xaml`; views must not duplicate them. View-specific behavior goes into a small local `BasedOn` style (`OptionToggleStyle`, `OptionButtonStyle`), never into a full copy. The monospace font is the shared `MonoFontFamily` resource.
-- `WarningCardStyle` in `Styles/Notifications.xaml` is the only warning/error card geometry; views set only their local `Margin`/`Padding`/`CornerRadius`/`Visibility`. Colours come from the theme tokens (`ErrorBrush`, `WarningIconBrush`, `CaptionCloseHoverBrush`, `WarningBackgroundBrush`, `WarningBorderBrush`).
+- `AddinManager.Styling.Wpf` owns the reusable WPF visual layer: control styles in `Styles/` (`Buttons.xaml`, `Toggles.xaml`, `Inputs.xaml`, `Tooltips.xaml`, `Menus.xaml`, `Notifications.xaml`, `Windows.xaml`, `Icons.xaml`, `Lists.xaml`, `ScrollBars.xaml`), icon templates in `Resources/Icons.xaml` and the `PackIcon` control. Launcher `App.xaml` merges those dictionaries once by pack URI; views must not duplicate them. View-specific behavior goes into a small local `BasedOn` style (`OptionToggleStyle`, `OptionButtonStyle`), never into a full copy. Style dictionaries consume theme tokens (`Theming.Wpf`) and `AppScaleTransform` via `DynamicResource`; they do not reference launcher types. The monospace font is the shared `MonoFontFamily` resource.
+- `WarningCardStyle` in `AddinManager.Styling.Wpf/Styles/Notifications.xaml` is the only warning/error card geometry; views set only their local `Margin`/`Padding`/`CornerRadius`/`Visibility`. Colours come from the theme tokens (`ErrorBrush`, `WarningIconBrush`, `CaptionCloseHoverBrush`, `WarningBackgroundBrush`, `WarningBorderBrush`).
 
 ## Localization
 
