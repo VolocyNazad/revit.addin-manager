@@ -8,7 +8,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures entry filtering and bulk-selection reads of the entries zone.</summary>
+/// <summary>Measures entry filtering in the entries zone.</summary>
 public class EntriesViewModelBenchmarks
 {
     private readonly string[] _queries = ["Assembly", "Command", "Vendor1", "zzz", "Vendor.Plugin42"];
@@ -47,7 +47,4 @@ public class EntriesViewModelBenchmarks
         _entries.SearchText = _queries[_index++ % _queries.Length];
         return _entries.EntriesView.Cast<AddinEntryRowViewModel>().Count();
     }
-
-    [Benchmark]
-    public string ReadSelectAllToggleLabel() => _entries.SelectAllToggleLabel;
 }

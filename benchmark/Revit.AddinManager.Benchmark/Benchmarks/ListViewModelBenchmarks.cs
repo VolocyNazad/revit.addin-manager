@@ -8,7 +8,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures list filtering, chip-count reads and bulk-selection work.</summary>
+/// <summary>Measures list filtering and bulk-selection work.</summary>
 public class ListViewModelBenchmarks
 {
     private readonly string[] _queries = ["Plugin", "Plugin2025", "2026", "Plugin2025-0", "zzz"];
@@ -45,18 +45,6 @@ public class ListViewModelBenchmarks
         _list.SearchText = _queries[_index++ % _queries.Length];
         return _list.FilesView.Cast<AddinFileRowViewModel>().Count();
     }
-
-    [Benchmark]
-    public int ReadChipLabels() =>
-        _list.ScopeAllChipLabel.Length
-        + _list.ScopeUserChipLabel.Length
-        + _list.ScopeMachineChipLabel.Length
-        + _list.EnabledAllChipLabel.Length
-        + _list.EnabledOnChipLabel.Length
-        + _list.EnabledOffChipLabel.Length;
-
-    [Benchmark]
-    public string ReadSelectAllToggleLabel() => _list.SelectAllToggleLabel;
 
     [Benchmark]
     public int ToggleSelectAll()
