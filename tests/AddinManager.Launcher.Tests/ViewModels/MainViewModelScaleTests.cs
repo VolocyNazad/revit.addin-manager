@@ -71,6 +71,18 @@ public sealed class MainViewModelScaleTests
         Assert.False(model.StepScale(0));
     }
 
+    [Fact]
+    public void StepScaleByCommand_MovesByStep()
+    {
+        var scale = new FakeAppScaleService();
+        var model = NewModel(scale);
+
+        model.StepScaleByCommand.Execute(1);
+
+        Assert.Equal(105, scale.ScalePercent);
+        Assert.Equal("105%", model.ScaleButtonLabel);
+    }
+
     private static MainViewModel NewModel(FakeAppScaleService scale) => new(
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
         new FakeLocalizationService(),

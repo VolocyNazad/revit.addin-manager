@@ -7,7 +7,7 @@ This document records stable architectural rules. Implementation details belong 
 - Views live in `Views/`, view models in `ViewModels/`; both mirror the UI zones with subfolders once a folder stops being readable (`Views/Dialogs/`, `ViewModels/Dialogs/`, and later List/Entries/Editor). Namespaces follow the folders, and resource files travel with their view model.
 - Zone view models are independent. Shared state is exposed through services, not root-model forwarding.
 - Zone selection and the file catalog cross zone boundaries through narrow contracts, not concrete neighbors: `IFileSelection`/`IEntrySelection` (single slots with change notifications) and `IAddinFileCatalog` (live rows plus rescan), exposed by the owning zones and resolved from the container; the list zone's catalog is the `FileCatalog` service. Selection flows one way, list → entries; zones never reference each other back.
-- Code-behind contains view mechanics only. Prefer bindings, converters and Blend behaviors for state and reusable mechanics.
+- Code-behind contains view mechanics only. Prefer bindings, converters and Blend behaviors for state and reusable mechanics. Inline list rename is owned by `InlineRenameBehavior` through the `IInlineRenameRow` contract; `ListView` has no event handlers in code-behind.
 - Filtering, sorting and grouping use one `ListCollectionView` over the source collection, owned by `FileListViewState` and driven by a `FileListQuery` snapshot; the zone builds the snapshot and keeps the chip labels/counters. Version chips are data-driven `FilterChipViewModel` collections built from the installed-version probe and `RevitVersionCatalog`, so the version list is not copied into XAML.
 - The active chip is a style trigger on `IsActive`, not a per-button opacity binding; chip labels and counters are built by the zone, not hard-coded in XAML.
 - View-model diagnostics are available through `ToString()`.
@@ -35,9 +35,9 @@ This document records stable architectural rules. Implementation details belong 
 ## Interface scale
 
 - `AddinManager.Scaling` owns the UI-framework-agnostic `IAppScaleService` / `AppScaleService` (like `Localization` and `Theming`): it persists the chosen percentage (`scale.txt` under `%APPDATA%`), and a missing or invalid file falls back to 100 %. Scale is a multiplier on top of Windows per-monitor DPI, so the system DPI is not disabled or replaced; applying it to WPF stays in the launcher.
-- Scaling uses one frozen `ScaleTransform` resource (`AppScaleTransform`): `MainWindow` replaces it on change and updates the `WindowChrome` caption height; dialog roots, context menus and tooltips bind to it via `DynamicResource`. Separate visual trees (popups, dialogs) therefore follow the same live scale. Scale behaves like zoom: it changes the content inside the current window, not the window size the user chose. `Ctrl + mouse wheel` is handled in `MainWindow`'s `PreviewMouseWheel` before a pane's scroll viewer sees it.
+- Scaling uses one frozen `ScaleTransform` resource (`AppScaleTransform`): the attached `WindowScaleBehavior` on `MainWindow` replaces it on change and updates the `WindowChrome` caption height; dialog roots, context menus and tooltips bind to it via `DynamicResource`. Separate visual trees (popups, dialogs) therefore follow the same live scale. Scale behaves like zoom: it changes the content inside the current window, not the window size the user chose. The same behavior handles `Ctrl + mouse wheel` in `PreviewMouseWheel` before a pane's scroll viewer sees it.
 - Dialog `MinWidth`/`MaxWidth` live on the scaled root border rather than the window, so `SizeToContent` grows and shrinks with the scale instead of clamping the unscaled window.
-- `MainWindow` keeps the root's logical `Width`/`Height` equal to the client size divided by the scale on every `SizeChanged`, so live window resizing repaints the full area instead of leaving stale bands.
+- `WindowScaleBehavior` keeps the root's logical `Width`/`Height` equal to the client size divided by the scale on every `SizeChanged`, so live window resizing repaints the full area instead of leaving stale bands.
 
 ## Styles
 

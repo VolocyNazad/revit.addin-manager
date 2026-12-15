@@ -211,9 +211,7 @@
                                         MinWidth="180"
                                         Padding="6,2"
                                         FontSize="13"
-                                        IsVisibleChanged="OnRenameBoxIsVisibleChanged"
-                                        KeyDown="OnRenameBoxKeyDown"
-                                        LostKeyboardFocus="OnRenameBoxLostFocus"
+                                        behaviors:InlineRenameBehavior.Enabled="True"
                                         Style="{StaticResource FieldTextBoxStyle}"
                                         Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
                                         Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVisibility}}" />
