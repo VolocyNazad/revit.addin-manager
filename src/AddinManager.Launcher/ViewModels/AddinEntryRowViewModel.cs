@@ -34,6 +34,11 @@ public sealed class AddinEntryRowViewModel(
     bool duplicateInFile = false,
     bool duplicateAcrossFiles = false) : INotifyPropertyChanged, IBulkSelectableRow
 {
+    private readonly string _addInIdText = entry.AddInId.ToString();
+    private readonly string? _vendorSubtitle = BuildVendorSubtitle(entry.VendorId, entry.VendorDescription);
+    private readonly string? _visibilityModesText = entry.VisibilityModes.Count > 0 ? string.Join(", ", entry.VisibilityModes) : null;
+    private readonly string? _disciplinesText = entry.Disciplines.Count > 0 ? string.Join(", ", entry.Disciplines) : null;
+    private readonly EntryWarningState _warnings = CollectWarnings(entry, duplicateInFile, duplicateAcrossFiles);
     private bool _isSelected;
 
     /// <summary>Исходная запись.</summary>
@@ -82,31 +87,23 @@ public sealed class AddinEntryRowViewModel(
     public string DescriptionLabel => localizer["EntryTooltip_DescriptionLabel"];
 
     /// <summary>Подзаголовок "Vendor • VendorDescription", если задан хотя бы один.</summary>
-    public string? VendorSubtitle
-    {
-        get
-        {
-            var parts = new[] { Entry.VendorId, Entry.VendorDescription }.Where(p => !string.IsNullOrWhiteSpace(p));
-            var joined = string.Join(" • ", parts);
-            return joined.Length == 0 ? null : joined;
-        }
-    }
+    public string? VendorSubtitle => _vendorSubtitle;
 
     /// <summary>Уникальный идентификатор записи, приглушённым моноширинным текстом в строке.</summary>
-    public string AddInIdText => Entry.AddInId.ToString();
+    public string AddInIdText => _addInIdText;
 
     /// <summary>Значения VisibilityMode через запятую — <see langword="null"/>, если ни одного не задано (для карточки-тултипа).</summary>
-    public string? VisibilityModesText => Entry.VisibilityModes.Count > 0 ? string.Join(", ", Entry.VisibilityModes) : null;
+    public string? VisibilityModesText => _visibilityModesText;
 
     /// <summary>Значения Discipline через запятую — <see langword="null"/>, если ни одного не задано (для карточки-тултипа).</summary>
-    public string? DisciplinesText => Entry.Disciplines.Count > 0 ? string.Join(", ", Entry.Disciplines) : null;
+    public string? DisciplinesText => _disciplinesText;
 
     /// <summary>
     /// В записи есть проблемы (пустые обязательные поля, неизвестный тип, дубль
     /// <c>AddInId</c> внутри файла или в других файлах той же версии) — вид показывает
     /// иконку предупреждения с <see cref="WarningMessage"/> в тултипе.
     /// </summary>
-    public bool HasWarning => WarningMessage is not null;
+    public bool HasWarning => _warnings != EntryWarningState.None;
 
     /// <summary>Заголовок карточки-тултипа иконки предупреждения.</summary>
     public string WarningTooltipTitle => localizer["WarningTooltipTitle"];
@@ -116,31 +113,68 @@ public sealed class AddinEntryRowViewModel(
     {
         get
         {
-            var reasons = new List<string>();
-            foreach (ManifestIssueKind kind in AddinManifestValidator.ValidateEntry(Entry)
-                         .Select(issue => issue.Kind)
-                         .Distinct())
-            {
-                switch (kind)
-                {
-                    case ManifestIssueKind.EmptyRequiredValue:
-                        reasons.Add(localizer["WarningEmptyFields"]);
-                        break;
-                    case ManifestIssueKind.UnknownEntryType:
-                        reasons.Add(localizer["WarningUnknownType"]);
-                        break;
-                }
-            }
+            if (_warnings == EntryWarningState.None)
+                return null;
 
-            if (duplicateInFile)
+            var reasons = new List<string>(capacity: 4);
+            if ((_warnings & EntryWarningState.EmptyRequiredValue) != 0)
+                reasons.Add(localizer["WarningEmptyFields"]);
+            if ((_warnings & EntryWarningState.UnknownEntryType) != 0)
+                reasons.Add(localizer["WarningUnknownType"]);
+            if ((_warnings & EntryWarningState.DuplicateInFile) != 0)
                 reasons.Add(localizer["WarningDuplicateInFile"]);
-            if (duplicateAcrossFiles)
+            if ((_warnings & EntryWarningState.DuplicateAcrossFiles) != 0)
                 reasons.Add(localizer["WarningDuplicateAcrossFiles"]);
 
-            return reasons.Count == 0 ? null : string.Join("; ", reasons);
+            return string.Join("; ", reasons);
         }
     }
 
     /// <inheritdoc />
     public override string ToString() => $"Entry({DisplayName}, {Type}, {AddInIdText})";
+
+    private static EntryWarningState CollectWarnings(
+        AddinEntry entry,
+        bool duplicateInFile,
+        bool duplicateAcrossFiles)
+    {
+        EntryWarningState flags = EntryWarningState.None;
+        if (duplicateInFile)
+            flags |= EntryWarningState.DuplicateInFile;
+        if (duplicateAcrossFiles)
+            flags |= EntryWarningState.DuplicateAcrossFiles;
+
+        foreach (ManifestIssue issue in AddinManifestValidator.ValidateEntry(entry))
+        {
+            flags |= issue.Kind switch
+            {
+                ManifestIssueKind.EmptyRequiredValue => EntryWarningState.EmptyRequiredValue,
+                ManifestIssueKind.UnknownEntryType => EntryWarningState.UnknownEntryType,
+                _ => EntryWarningState.None,
+            };
+        }
+
+        return flags;
+    }
+
+    private static string? BuildVendorSubtitle(string? vendorId, string? vendorDescription)
+    {
+        bool hasId = !string.IsNullOrWhiteSpace(vendorId);
+        bool hasDescription = !string.IsNullOrWhiteSpace(vendorDescription);
+        if (hasId && hasDescription)
+            return string.Concat(vendorId, " • ", vendorDescription);
+        if (hasId)
+            return vendorId;
+        return hasDescription ? vendorDescription : null;
+    }
+
+    [Flags]
+    private enum EntryWarningState
+    {
+        None = 0,
+        EmptyRequiredValue = 1,
+        UnknownEntryType = 2,
+        DuplicateInFile = 4,
+        DuplicateAcrossFiles = 8,
+    }
 }

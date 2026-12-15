@@ -19,6 +19,10 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
   test projects that need them (`TestCulture` pinning both UI cultures, `TestLocalization`,
   the structured `RecordingLogger`, `TempDirectorySet`, `TestManifestXml`), so a helper has
   one source
+- `benchmark/` — separate local solution (`Revit.AddinManager.Benchmark.slnx`) with its own
+  `Directory.Packages.props` and the BenchmarkDotNet project (`Revit.AddinManager.Benchmark`)
+  that references the product projects directly to measure hot paths; not part of the root
+  solution or CI
 - `installer/` — separate solution (`Revit.AddinManager.Installer.slnx`) with the
   WixSharp MSI generator: builds exactly one per-machine MSI for the launcher
 - `build/` — separate solution (`Revit.AddinManager.Build.slnx`) with the ModularPipelines
@@ -57,8 +61,11 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
   package)
 - Tests: **xunit.v3** in-process runner (test projects are `OutputType: Exe` executables, run
   through `scripts/Invoke-HeadlessTests.ps1`)
+- Benchmarks: **BenchmarkDotNet** in `benchmark/Revit.AddinManager.Benchmark` (its own
+  `benchmark/Directory.Packages.props`, pinned to the .NET 11-capable 0.16 preview line), run
+  locally in Release with `--filter`; results and `BenchmarkDotNet.Artifacts/` are not committed
 - `SonarAnalyzer.CSharp` wired globally; Central Package Management via `Directory.Packages.props`
-  (`installer/` and `build/` manage their own package versions separately)
+  (`benchmark/`, `installer/` and `build/` manage their own package versions separately)
 - `GenerateDocumentationFile` with `CS1591` as error (tests exempt)
 - Installer: **WixSharp** (`WixSharp.Core`/`WixSharp.Msi.Core`, `WixToolset.UI.wixext`)
   over the WiX 6 toolset (`dotnet tool install --global wix`); one MSI per product version

@@ -35,8 +35,19 @@ internal sealed class SearchMatchTransformer : DocumentColorizingTransformer
 
         var lineStart = line.Offset;
         var lineEnd = line.EndOffset;
-        foreach (var match in Matches)
+        var index = FindFirstMatchAtOrAfter(lineStart);
+        if (index > 0 && Matches[index - 1] is { } spanning && spanning.Offset + spanning.Length > lineStart)
         {
+            do
+            {
+                index--;
+            }
+            while (index > 0 && Matches[index - 1] is { } previous && previous.Offset + previous.Length > lineStart);
+        }
+
+        for (; index < Matches.Count; index++)
+        {
+            var match = Matches[index];
             if (match.Offset >= lineEnd)
                 break;
             if (match.Length <= 0)
@@ -54,6 +65,22 @@ internal sealed class SearchMatchTransformer : DocumentColorizingTransformer
                 : MatchBackground;
             ChangeLinePart(start, end, element => element.BackgroundBrush = brush);
         }
+    }
+
+    private int FindFirstMatchAtOrAfter(int offset)
+    {
+        int low = 0;
+        int high = Matches.Count;
+        while (low < high)
+        {
+            int middle = low + ((high - low) / 2);
+            if (Matches[middle].Offset < offset)
+                low = middle + 1;
+            else
+                high = middle;
+        }
+
+        return low;
     }
 
     private static SolidColorBrush CreateBrush(byte alpha)

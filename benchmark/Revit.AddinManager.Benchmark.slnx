@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/solutionItems/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="../src/AddinManager.Core/AddinManager.Core.csproj" />
+    <Project Path="../src/AddinManager.Launcher/AddinManager.Launcher.csproj" />
+    <Project Path="../src/AddinManager.Localization/AddinManager.Localization.csproj" />
+    <Project Path="../src/AddinManager.Scaling/AddinManager.Scaling.csproj" />
+    <Project Path="../src/AddinManager.Styling.Wpf/AddinManager.Styling.Wpf.csproj" />
+    <Project Path="../src/AddinManager.Theming/AddinManager.Theming.csproj" />
+    <Project Path="../src/AddinManager.Theming.Wpf/AddinManager.Theming.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/Benchmarks/">
+    <Project Path="Revit.AddinManager.Benchmark/Revit.AddinManager.Benchmark.csproj" />
+  </Folder>
+</Solution>

@@ -32,6 +32,7 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
     private readonly IRevitProcessGuard _guard;
     private AddinFile? _boundFile;
     private string? _savedXml;
+    private HashSet<Guid> _externalIds = [];
     private bool _loading;
 
     /// <inheritdoc />
@@ -116,7 +117,7 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
         _entrySelection = entrySelection;
         _fileCatalog = fileCatalog;
         _fileSelection.PropertyChanged += OnFileSelectionChanged;
-        _fileCatalog.Files.CollectionChanged += (_, _) => UpdateDiagnosticSpans();
+        _fileCatalog.Files.CollectionChanged += OnCatalogFilesChanged;
         _localizationService.LanguageChanged += (_, _) =>
         {
             RefreshSnapshot();
@@ -160,6 +161,7 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
 
         SelectedFile = row;
         _boundFile = row?.File;
+        RefreshExternalIds();
         SyncEditLock();
 
         _loading = true;
@@ -297,17 +299,26 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
     /// новое). Внешнее множество собирается здесь же, чтобы правка текста не требовала
     /// отдельного уведомления от списка.
     /// </summary>
+    private void OnCatalogFilesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        RefreshExternalIds();
+        UpdateDiagnosticSpans();
+    }
+
     private void UpdateDiagnosticSpans() =>
-        DiagnosticSpans = MarkupDiagnostics.FindDiagnosticSpans(RawXml, FindExternalIds());
+        DiagnosticSpans = MarkupDiagnostics.FindDiagnosticSpans(RawXml, _externalIds);
 
     /// <summary>
-    /// Идентификаторы других файлов той же версии, что выбранный (<c>null</c> — файл не выбран).
+    /// Идентификаторы других файлов той же версии, что выбранный. Пересчитываются при смене
+    /// выбранного файла или состава каталога, а не на каждое изменение текста разметки.
     /// Дубли считаются только внутри версии: Revit грузит версии независимо.
     /// </summary>
-    private HashSet<Guid> FindExternalIds() =>
-        _boundFile is { } bound
+    private void RefreshExternalIds()
+    {
+        _externalIds = _boundFile is { } bound
             ? AddinFileDuplicates.FindInOtherFiles(bound, _fileCatalog.Files.Select(row => row.File))
             : [];
+    }
 
     partial void OnErrorMessageChanged(string? value) => SaveCommand.NotifyCanExecuteChanged();
 

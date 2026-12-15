@@ -65,7 +65,7 @@ public sealed class FileCatalog(
         foreach (AddinFileRowViewModel row in Files)
         {
             duplicatedByVersion.TryGetValue(row.Version, out HashSet<Guid>? duplicated);
-            row.UpdateWarnings(duplicated ?? (IReadOnlySet<Guid>)new HashSet<Guid>());
+            row.UpdateWarnings(duplicated ?? AddinFileRowViewModel.NoDuplicates);
         }
     }
 }
