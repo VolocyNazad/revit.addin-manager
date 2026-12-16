@@ -62,6 +62,9 @@ public static class CompositionRoot
         // Масштаб интерфейса: дополнительный множитель поверх системного DPI.
         services.AddSingleton<IAppScaleService>(_ => new AppScaleService(
             Path.Combine(settingsDirectory, ProductIdentity.ScaleFileName)));
+        // Масштаб редактора разметки: множитель кегля AvalonEdit, независимый от интерфейса.
+        services.AddSingleton<IEditorScaleService>(_ => new EditorScaleService(
+            Path.Combine(settingsDirectory, ProductIdentity.EditorScaleFileName)));
         // Оси списка файлов: поиск, фильтры, сортировка и группировка между запусками.
         services.AddSingleton<IListFilterSettingsStore>(_ => new FileListFilterSettingsStore(
             Path.Combine(settingsDirectory, ProductIdentity.ListFiltersFileName)));

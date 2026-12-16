@@ -94,6 +94,13 @@ The user-chosen multiplier for the launcher interface (75–125 % in 5 % steps i
 applied on top of Windows display scaling; persisted as `scale.txt`.
 _Avoid_: zoom, UI scale, размер интерфейса.
 
+## Editor scale
+
+The markup editor's own text-size multiplier (75–200 % via the `Aa 100%` chip above the editor
+and Ctrl + mouse wheel over the code), independent of the interface scale; persisted as
+`editor-scale.txt`.
+_Avoid_: editor zoom, font zoom.
+
 ## Sandbox
 
 The `sandbox/AddinManager.Playground` WPF playground that previews a XAML fragment. Not part of the

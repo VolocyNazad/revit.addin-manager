@@ -36,12 +36,35 @@
             -->
             <Grid Margin="10,0,10,6" DockPanel.Dock="Top">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Grid Grid.Column="0" Margin="0,0,4,0">
+                <!--  Масштаб только редактора: отдельно от масштаба окна (кнопка в тулбаре).  -->
+                <Button
+                    x:Name="EditorScaleButton"
+                    Grid.Column="0"
+                    Margin="0,0,6,0"
+                    Click="OnEditorScaleButtonClick"
+                    Content="{Binding EditorScaleButtonLabel}"
+                    Style="{StaticResource ChipButtonStyle}"
+                    ToolTip="{Binding EditorScaleTooltip}">
+                    <Button.ContextMenu>
+                        <ContextMenu ItemsSource="{Binding EditorScaleOptions}">
+                            <ContextMenu.ItemContainerStyle>
+                                <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="MenuItem">
+                                    <Setter Property="Command" Value="{Binding DataContext.SetEditorScaleCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                    <Setter Property="CommandParameter" Value="{Binding Percent}" />
+                                    <Setter Property="Header" Value="{Binding Label}" />
+                                </Style>
+                            </ContextMenu.ItemContainerStyle>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+
+                <Grid Grid.Column="1" Margin="0,0,4,0">
                     <TextBox
                         x:Name="SearchQueryBox"
                         Style="{StaticResource SearchBoxStyle}"
@@ -65,7 +88,7 @@
                 </Grid>
 
                 <TextBlock
-                    Grid.Column="1"
+                    Grid.Column="2"
                     MinWidth="46"
                     Margin="4,0"
                     HorizontalAlignment="Right"
@@ -76,7 +99,7 @@
                     Visibility="{Binding Search.HasStatus, Converter={StaticResource BoolToVisibility}}" />
 
                 <StackPanel
-                    Grid.Column="2"
+                    Grid.Column="3"
                     Margin="4,0,0,0"
                     VerticalAlignment="Center"
                     Orientation="Horizontal">
@@ -126,11 +149,12 @@
                     x:Name="Editor"
                     Padding="12,12,22,22"
                     behaviors:AvalonEditMarkupBehavior.DiagnosticSpans="{Binding DiagnosticSpans}"
+                    behaviors:AvalonEditMarkupBehavior.EditorScaleStepCommand="{Binding StepEditorScaleByCommand}"
                     behaviors:AvalonEditMarkupBehavior.SelectedEntrySpan="{Binding SelectedEntrySpan}"
                     behaviors:AvalonEditMarkupBehavior.Text="{Binding RawXml, Mode=TwoWay}"
                     Background="{DynamicResource AppBackgroundBrush}"
                     FontFamily="{DynamicResource MonoFontFamily}"
-                    FontSize="10"
+                    FontSize="{Binding EditorFontSize}"
                     Foreground="{DynamicResource AppForegroundBrush}"
                     IsReadOnly="{Binding IsLocked}"
                     LineNumbersForeground="{DynamicResource AppForegroundBrush}"

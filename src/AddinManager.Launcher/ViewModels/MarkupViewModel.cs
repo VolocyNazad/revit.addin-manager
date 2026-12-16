@@ -8,6 +8,7 @@ using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Localization.Abstractions;
+using AddinManager.Scaling.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Localization;
@@ -25,6 +26,7 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
     private readonly IEntrySelection _entrySelection;
     private readonly IAddinFileCatalog _fileCatalog;
     private readonly IAddinMarkupService _markupService;
+    private readonly IEditorScaleService _editorScaleService;
     private readonly ILogger<MarkupViewModel> _logger;
     private readonly ILocalizationService _localizationService;
     private readonly IStringLocalizer<MarkupViewModel> _localizer;
@@ -55,6 +57,56 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
 
     /// <summary>Состояние поиска по тексту разметки (строка поиска над редактором).</summary>
     public MarkupSearchViewModel Search { get; }
+
+    /// <summary>Базовый кегль редактора разметки при масштабе 100 %.</summary>
+    public const double BaseEditorFontSize = 10;
+
+    /// <summary>Масштаб редактора разметки в процентах; не зависит от масштаба интерфейса.</summary>
+    public int EditorScalePercent
+    {
+        get => _editorScaleService.ScalePercent;
+        set
+        {
+            _editorScaleService.SetScalePercent(value);
+            OnPropertyChanged(nameof(EditorScalePercent));
+            OnPropertyChanged(nameof(EditorFontSize));
+            OnPropertyChanged(nameof(EditorScaleButtonLabel));
+            OnPropertyChanged(nameof(EditorScaleTooltip));
+        }
+    }
+
+    /// <summary>Кегль редактора: базовые 10 единиц, умноженные на масштаб редактора.</summary>
+    public double EditorFontSize => BaseEditorFontSize * EditorScalePercent / 100.0;
+
+    /// <summary>Подпись кнопки масштаба редактора: мнемоника размера и процент, например <c>Aa 100%</c>.</summary>
+    public string EditorScaleButtonLabel => $"Aa {EditorScalePercent}%";
+
+    /// <summary>Тултип кнопки масштаба редактора ("Масштаб редактора: ...").</summary>
+    public string EditorScaleTooltip =>
+        string.Format(_localizer["EditorScaleTooltip"], EditorScalePercent);
+
+    /// <summary>
+    /// Пресеты масштаба редактора: 100 % и шаги по 10 % вверх до 200 %, вниз до 80 % и
+    /// нижняя граница 75 %. Тот же список обходят шаги колесом, поэтому каждое значение
+    /// доступно и из меню, и колесом.
+    /// </summary>
+    public IReadOnlyList<ScaleOptionViewModel> EditorScaleOptions { get; } =
+    [
+        new(75),
+        new(80),
+        new(90),
+        new(100),
+        new(110),
+        new(120),
+        new(130),
+        new(140),
+        new(150),
+        new(160),
+        new(170),
+        new(180),
+        new(190),
+        new(200),
+    ];
 
     /// <summary>Revit запущен — редактор только для чтения, сохранение запрещено.</summary>
     [ObservableProperty]
@@ -94,6 +146,7 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
     /// что уже есть у <see cref="FormViewModel"/>.
     /// </param>
     /// <param name="fileCatalog">Каталог файлов — обновление после сохранений и кросс-файловые дубли.</param>
+    /// <param name="editorScaleService">Масштаб редактора разметки — отдельно от масштаба интерфейса.</param>
     public MarkupViewModel(
         IFileSelection fileSelection,
         MarkupSearchViewModel search,
@@ -104,7 +157,8 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
         IUiDispatcher dispatcher,
         IRevitProcessGuard guard,
         IEntrySelection entrySelection,
-        IAddinFileCatalog fileCatalog)
+        IAddinFileCatalog fileCatalog,
+        IEditorScaleService editorScaleService)
     {
         _fileSelection = fileSelection;
         Search = search;
@@ -116,6 +170,7 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
         _guard = guard;
         _entrySelection = entrySelection;
         _fileCatalog = fileCatalog;
+        _editorScaleService = editorScaleService;
         _fileSelection.PropertyChanged += OnFileSelectionChanged;
         _fileCatalog.Files.CollectionChanged += OnCatalogFilesChanged;
         _localizationService.LanguageChanged += (_, _) =>
@@ -205,6 +260,37 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
         IsDirty = value != _savedXml;
         ErrorMessage = value is null ? null : _markupService.Validate(value);
         UpdateDiagnosticSpans();
+    }
+
+    /// <summary>Выбрать масштаб редактора разметки.</summary>
+    /// <param name="percent">Новый масштаб в процентах.</param>
+    [RelayCommand]
+    public void SetEditorScale(int percent) => EditorScalePercent = percent;
+
+    /// <summary>Изменить масштаб редактора на шаг по направлению из колеса мыши.</summary>
+    /// <param name="direction">Направление шага: положительное — увеличить, отрицательное — уменьшить.</param>
+    [RelayCommand]
+    private void StepEditorScaleBy(int direction) => StepEditorScale(direction);
+
+    /// <summary>
+    /// Изменить масштаб редактора на соседний пресет вверх или вниз. Шаг идёт по
+    /// <see cref="EditorScaleOptions"/>, поэтому колесо и меню всегда дают одни и те же значения.
+    /// </summary>
+    /// <param name="direction">Направление: положительное — увеличить, отрицательное — уменьшить.</param>
+    /// <returns><see langword="true"/>, если масштаб изменился; на границе диапазона — <see langword="false"/>.</returns>
+    public bool StepEditorScale(int direction)
+    {
+        if (direction == 0)
+            return false;
+
+        int next = direction > 0
+            ? EditorScaleOptions.Select(option => option.Percent).FirstOrDefault(percent => percent > EditorScalePercent, int.MinValue)
+            : EditorScaleOptions.Select(option => option.Percent).LastOrDefault(percent => percent < EditorScalePercent, int.MinValue);
+        if (next == int.MinValue)
+            return false;
+
+        EditorScalePercent = next;
+        return true;
     }
 
     /// <summary>Можно сохранить: файл выбран, есть несохранённые изменения, текст валиден, Revit закрыт.</summary>

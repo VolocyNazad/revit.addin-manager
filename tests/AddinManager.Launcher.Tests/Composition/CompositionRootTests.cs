@@ -27,6 +27,7 @@ public sealed class CompositionRootTests
         Assert.IsType<LinqToXmlAddinManifestParser>(provider.GetRequiredService<IAddinManifestParser>());
         Assert.IsType<UndoService>(provider.GetRequiredService<IUndoService>());
         Assert.IsType<AppScaleService>(provider.GetRequiredService<IAppScaleService>());
+        Assert.IsType<EditorScaleService>(provider.GetRequiredService<IEditorScaleService>());
         Assert.IsType<FileCatalog>(provider.GetRequiredService<FileCatalog>());
         Assert.IsType<EditorDirtyState>(provider.GetRequiredService<IEditorDirtyState>());
         Assert.NotNull(provider.GetRequiredService<IFileRecycler>());
