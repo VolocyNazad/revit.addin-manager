@@ -46,7 +46,8 @@ public sealed class MarkupViewModelRefreshTests : IDisposable
             new RecordingUiDispatcher(),
             new FakeRevitProcessGuard(),
             NewEntries(list),
-            list)
+            list,
+            new FakeEditorScaleService())
         {
             RawXml = TestManifestXml.ValidAddin("Edited")
         };
@@ -79,7 +80,8 @@ public sealed class MarkupViewModelRefreshTests : IDisposable
             new RecordingUiDispatcher(),
             new FakeRevitProcessGuard(),
             NewEntries(list),
-            list)
+            list,
+            new FakeEditorScaleService())
         {
             RawXml = "not xml {{{"
         };
@@ -117,7 +119,8 @@ public sealed class MarkupViewModelRefreshTests : IDisposable
             new RecordingUiDispatcher(),
             new FakeRevitProcessGuard(),
             NewEntries(list),
-            list)
+            list,
+            new FakeEditorScaleService())
         {
             RawXml = TestManifestXml.ValidAddin("Edited")
         };
@@ -197,7 +200,8 @@ public sealed class MarkupViewModelRefreshTests : IDisposable
             new RecordingUiDispatcher(),
             new FakeRevitProcessGuard(),
             entries,
-            list);
+            list,
+            new FakeEditorScaleService());
 
         return (list, entries, markup);
     }

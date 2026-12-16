@@ -240,6 +240,28 @@ public sealed class DesignMarkupViewModel
     public DesignFileRow? SelectedFile { get; set; } = new();
     public bool IsLocked { get; set; }
     public DesignMarkupSearchViewModel Search { get; } = new();
+    public double EditorFontSize { get; set; } = 10;
+    public string EditorScaleButtonLabel { get; set; } = "Aa 100%";
+    public string EditorScaleTooltip { get; set; } = "Масштаб редактора: 100% (Ctrl + колесо мыши)";
+    public IReadOnlyList<ScaleOptionViewModel> EditorScaleOptions { get; } =
+    [
+        new(75),
+        new(80),
+        new(90),
+        new(100),
+        new(110),
+        new(120),
+        new(130),
+        new(140),
+        new(150),
+        new(160),
+        new(170),
+        new(180),
+        new(190),
+        new(200),
+    ];
+    public ICommand? SetEditorScaleCommand { get; set; }
+    public ICommand? StepEditorScaleByCommand { get; set; }
 }
 
 public sealed class DesignMarkupSearchViewModel

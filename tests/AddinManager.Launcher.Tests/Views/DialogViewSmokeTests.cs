@@ -2,14 +2,16 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using AddinManager.Launcher.Views;
 using AddinManager.Launcher.Views.Dialogs;
 
 namespace AddinManager.Launcher.Tests.Views;
 
 /// <summary>
-/// Дымовая проверка XAML: реальные диалоги создаются поверх ресурсов <see cref="App"/>.
-/// Компиляция XAML не ловит ошибки, которые WPF находит только при разборе BAML
-/// (например, неразрешимый <c>Setter.Property</c> в общем стиле окна).
+/// Дымовая проверка XAML: реальные диалоги и <see cref="MarkupView"/> создаются поверх ресурсов
+/// <see cref="App"/>. Компиляция XAML не ловит ошибки, которые WPF находит только при разборе BAML
+/// (например, неразрешимый <c>Setter.Property</c> в общем стиле окна или отсутствующий
+/// <c>StaticResource</c>).
 /// </summary>
 public sealed class DialogViewSmokeTests
 {
@@ -32,6 +34,10 @@ public sealed class DialogViewSmokeTests
                 AddEntryDialogView addEntry = new();
                 UpdateDialogView update = new();
                 MoveCopyDialogView moveCopy = new();
+                MarkupView markup = new();
+
+                Assert.NotNull(markup.FindName("EditorScaleButton"));
+                Assert.NotNull(markup.FindName("Editor"));
 
                 Border[] roots =
                 [

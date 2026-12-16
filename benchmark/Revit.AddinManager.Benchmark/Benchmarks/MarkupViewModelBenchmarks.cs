@@ -73,5 +73,6 @@ public class MarkupViewModelBenchmarks
             new RecordingUiDispatcher(),
             new FakeRevitProcessGuard(),
             new FakeEntrySelection(),
-            list);
+            list,
+            new FakeEditorScaleService());
 }

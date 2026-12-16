@@ -13,6 +13,7 @@ using AddinManager.Launcher.Services;
 using AddinManager.Launcher.ViewModels;
 using AddinManager.Localization;
 using AddinManager.Localization.Abstractions;
+using AddinManager.Scaling.Abstractions;
 
 namespace Revit.AddinManager.Benchmark.Support;
 
@@ -241,6 +242,17 @@ internal sealed class FakeEntrySelection : IEntrySelection
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+internal sealed class FakeEditorScaleService : IEditorScaleService
+{
+    public int ScalePercent => 100;
+
+    public double ScaleFactor => 1.0;
+
+    public void SetScalePercent(int percent)
+    {
+    }
 }
 
 internal sealed class FakeMarkupService(IAddinManifestParser parser, string rawXml) : IAddinMarkupService

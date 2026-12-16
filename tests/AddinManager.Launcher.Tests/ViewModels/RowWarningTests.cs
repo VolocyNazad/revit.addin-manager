@@ -197,7 +197,8 @@ public sealed class RowWarningTests : IDisposable
             new RecordingUiDispatcher(),
             new FakeRevitProcessGuard(),
             entries,
-            list);
+            list,
+            new FakeEditorScaleService());
 
         return (list, entries, markup);
     }

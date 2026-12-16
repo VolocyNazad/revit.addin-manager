@@ -2,8 +2,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Shell;
 using AddinManager.Scaling;
+using ICSharpCode.AvalonEdit;
 using VolocyNazad.Wpf.DependencyProperties;
 
 namespace AddinManager.Launcher.Behaviors;
@@ -71,6 +73,26 @@ public static partial class WindowScaleBehavior
         return true;
     }
 
+    /// <summary>
+    /// Источник события колеса лежит внутри AvalonEdit-редактора — такое колесо уходит
+    /// редактору, а не масштабу окна.
+    /// </summary>
+    internal static bool IsInsideTextEditor(DependencyObject? source)
+    {
+        for (DependencyObject? current = source; current is not null;)
+        {
+            if (current is TextEditor)
+                return true;
+
+            DependencyObject? visualParent = current is Visual or Visual3D
+                ? VisualTreeHelper.GetParent(current)
+                : null;
+            current = visualParent ?? LogicalTreeHelper.GetParent(current);
+        }
+
+        return false;
+    }
+
     private sealed class WindowScaleState
     {
         private readonly Window _window;
@@ -122,6 +144,11 @@ public static partial class WindowScaleBehavior
 
         private void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
+            // Над редактором разметки Ctrl + колесо масштабирует сам редактор
+            // (AvalonEditMarkupBehavior), а не всё окно.
+            if (IsInsideTextEditor(e.OriginalSource as DependencyObject))
+                return;
+
             if (TryStepScale(_window, e.Delta, Keyboard.Modifiers))
                 e.Handled = true;
         }
