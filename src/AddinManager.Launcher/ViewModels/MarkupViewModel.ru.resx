@@ -70,4 +70,7 @@
   <data name="MarkupError_ReadFailed" xml:space="preserve">
     <value>Не удалось прочитать файл: {0}.</value>
   </data>
+  <data name="EditorScaleTooltip" xml:space="preserve">
+    <value>Масштаб редактора: {0}% (Ctrl + колесо мыши)</value>
+  </data>
 </root>

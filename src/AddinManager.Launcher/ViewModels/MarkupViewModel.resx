@@ -70,4 +70,7 @@
   <data name="MarkupError_ReadFailed" xml:space="preserve">
     <value>Could not read file: {0}.</value>
   </data>
+  <data name="EditorScaleTooltip" xml:space="preserve">
+    <value>Editor scale: {0}% (Ctrl + mouse wheel)</value>
+  </data>
 </root>

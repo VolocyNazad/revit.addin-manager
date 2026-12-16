@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.IO;
 using AddinManager.Scaling.Abstractions;
 
 namespace AddinManager.Scaling;
@@ -24,7 +22,8 @@ public sealed class AppScaleService(string storagePath) : IAppScaleService
     private int? _cached;
 
     /// <inheritdoc />
-    public int ScalePercent => _cached ??= Load();
+    public int ScalePercent =>
+        _cached ??= PercentSettingFile.Read(storagePath, DefaultPercent, MinimumPercent, MaximumPercent);
 
     /// <inheritdoc />
     public double ScaleFactor => ScalePercent / 100.0;
@@ -33,47 +32,6 @@ public sealed class AppScaleService(string storagePath) : IAppScaleService
     public void SetScalePercent(int percent)
     {
         _cached = Math.Clamp(percent, MinimumPercent, MaximumPercent);
-
-        try
-        {
-            string? directory = Path.GetDirectoryName(storagePath);
-            if (directory is not null)
-                Directory.CreateDirectory(directory);
-
-            File.WriteAllText(storagePath, _cached.Value.ToString(CultureInfo.InvariantCulture));
-        }
-        catch (IOException)
-        {
-            // Настройки — удобство, а не данные: без записи масштаб просто не запомнится.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Нет прав на запись — масштаб остаётся выбранным до конца сеанса.
-        }
-    }
-
-    private int Load()
-    {
-        try
-        {
-            if (File.Exists(storagePath)
-                && int.TryParse(
-                    File.ReadAllText(storagePath).Trim(),
-                    NumberStyles.Integer,
-                    CultureInfo.InvariantCulture,
-                    out int percent)
-                && percent is >= MinimumPercent and <= MaximumPercent)
-                return percent;
-        }
-        catch (IOException)
-        {
-            // Битый или недоступный файл выбора — откатываемся к 100 % ниже.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Нет прав на чтение — откатываемся к 100 % ниже.
-        }
-
-        return DefaultPercent;
+        PercentSettingFile.Write(storagePath, _cached.Value);
     }
 }

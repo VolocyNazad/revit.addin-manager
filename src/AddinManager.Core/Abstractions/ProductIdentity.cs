@@ -54,6 +54,9 @@ public static class ProductIdentity
     /// <summary>Gets the interface scale preference file name below the product settings folder.</summary>
     public const string ScaleFileName = "scale.txt";
 
+    /// <summary>Gets the markup editor scale preference file name below the product settings folder.</summary>
+    public const string EditorScaleFileName = "editor-scale.txt";
+
     /// <summary>Gets the list filter, sort and grouping file name below the product settings folder.</summary>
     public const string ListFiltersFileName = "list-filters.json";
 

@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using AddinManager.Core.Diagnostics;
 using AddinManager.Launcher.Views.Highlighting;
@@ -32,6 +33,12 @@ namespace AddinManager.Launcher.Behaviors;
     XmlDocumentation = "Срезы диагностики для волнистого подчёркивания.",
     GetterXmlDocumentation = "<summary>Читает срезы диагностики.</summary>",
     SetterXmlDocumentation = "<summary>Задаёт срезы диагностики.</summary>")]
+[GenerateAttachedDependencyProperty<ICommand>(
+    "EditorScaleStepCommand",
+    IsNullable = true,
+    XmlDocumentation = "Команда шага масштаба редактора для Ctrl + колесо мыши; параметр — направление (±1).",
+    GetterXmlDocumentation = "<summary>Читает команду шага масштаба редактора.</summary>",
+    SetterXmlDocumentation = "<summary>Задаёт команду шага масштаба редактора.</summary>")]
 public static partial class AvalonEditMarkupBehavior
 {
     /// <summary>
@@ -105,6 +112,12 @@ public static partial class AvalonEditMarkupBehavior
         }
     }
 
+    private static void OnEditorScaleStepCommandChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
+    {
+        if (dependencyObject is TextEditor editor)
+            _ = EnsureState(editor);
+    }
+
     private static EditorState EnsureState(TextEditor editor)
     {
         if (editor.GetValue(StateProperty) is EditorState existing)
@@ -117,7 +130,28 @@ public static partial class AvalonEditMarkupBehavior
         editor.TextChanged += state.OnEditorTextChanged;
         editor.Loaded += state.OnLoaded;
         editor.IsVisibleChanged += state.OnIsVisibleChanged;
+        editor.PreviewMouseWheel += state.OnPreviewMouseWheel;
         return state;
+    }
+
+    /// <summary>
+    /// Обрабатывает колесо мыши с Ctrl над редактором: шагает масштаб редактора через
+    /// привязанную команду и сообщает, нужно ли пометить событие обработанным, чтобы текст
+    /// не прокрутился.
+    /// </summary>
+    internal static bool TryStepEditorScale(TextEditor editor, int delta, ModifierKeys modifiers)
+    {
+        if ((modifiers & ModifierKeys.Control) == 0 || delta == 0)
+            return false;
+
+        if (GetEditorScaleStepCommand(editor) is { } command)
+        {
+            int direction = delta > 0 ? 1 : -1;
+            if (command.CanExecute(direction))
+                command.Execute(direction);
+        }
+
+        return true;
     }
 
     private static void ConfigureEditor(TextEditor editor)
@@ -182,6 +216,19 @@ public static partial class AvalonEditMarkupBehavior
                 return;
 
             editor.SetCurrentValue(TextProperty, editor.Text);
+        }
+
+        /// <summary>
+        /// Ctrl + колесо над редактором меняет масштаб самого редактора, а не окна: окно
+        /// (<c>WindowScaleBehavior</c>) такой источник пропускает, а колесо не прокручивает
+        /// текст, потому что событие помечается обработанным.
+        /// </summary>
+        internal void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (!TryStepEditorScale(editor, e.Delta, Keyboard.Modifiers))
+                return;
+
+            e.Handled = true;
         }
 
         internal void OnLoaded(object sender, RoutedEventArgs e)
