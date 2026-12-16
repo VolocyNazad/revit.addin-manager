@@ -80,5 +80,6 @@
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
+    <File Path="social-preview-1280x640.png" />
   </Folder>
 </Solution>
