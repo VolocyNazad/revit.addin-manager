@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The markup editor has its own scale setting (75–200% via the `Aa 100%` chip left of the find bar or Ctrl + mouse wheel over the code), independent of the interface scale and persisted across restarts.
+
 ## [1.7.0] - 2026-12-16
 
 ### Added
