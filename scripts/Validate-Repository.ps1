@@ -22,7 +22,7 @@ function Require-Link([string]$Document, [string]$Target) {
   'docs/policies/commits.md', 'docs/policies/pull-requests.md', 'docs/policies/changelog.md',
   'docs/policies/releases.md', 'docs/policies/testing.md', 'docs/policies/benchmarks.md',
   'docs/policies/logging.md', 'docs/policies/wiki.md',
-  'scripts/Invoke-HeadlessTests.ps1', 'scripts/Update-Changelog.ps1', 'scripts/Validate-Repository.ps1', 'scripts/Verify-Release.ps1') | ForEach-Object { Require-File $_ }
+  'scripts/Invoke-HeadlessTests.ps1', 'scripts/Prepare-Wiki.ps1', 'scripts/Update-Changelog.ps1', 'scripts/Validate-Repository.ps1', 'scripts/Verify-Release.ps1') | ForEach-Object { Require-File $_ }
 
 # Every policy except the index declares when it must be read; the policy index requires it.
 $policyDirectory = Join-Path $root 'docs/policies'
@@ -68,7 +68,7 @@ Get-ChildItem -LiteralPath $root -File | Where-Object {
     $_.Name.ToLowerInvariant() -in $rootNames -or
     $_.Extension.ToLowerInvariant() -in @('.md', '.props', '.targets', '.ps1', '.cmd', '.bat', '.sh', '.ruleset', '.runsettings')
 } | ForEach-Object { [void]$managed.Add($_.Name) }
-foreach ($folder in @('docs', '.github', 'scripts')) {
+foreach ($folder in @('docs', 'wiki', '.github', 'scripts')) {
     $folderPath = Join-Path $root $folder
     if (Test-Path -LiteralPath $folderPath -PathType Container) {
         Get-ChildItem -LiteralPath $folderPath -File -Recurse | Where-Object {

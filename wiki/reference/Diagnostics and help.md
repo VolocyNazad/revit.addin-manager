@@ -1,0 +1,37 @@
+---
+lang: en
+---
+
+> [[Documentation|Documentation index]] · Language: **English** · [[Диагностика и помощь|Русский]]
+
+## Logs
+
+Logs are in `%LOCALAPPDATA%\Volocy\Revit.AddinManager\logs\`. A new file starts daily or when the current one reaches 20 MB; the newest 14 files are kept.
+
+To report a problem, attach the current log and include the app version, Revit version and the path to the problem file. Remove any secrets first.
+
+## Saved settings
+
+Theme, language, interface and editor scales and list settings are stored in `%APPDATA%\Volocy\Revit.AddinManager\`:
+
+- `theme.txt`
+- `language.txt`
+- `scale.txt`
+- `editor-scale.txt`
+- `list-filters.json`
+
+If a file is missing or corrupt, the app uses the default value.
+
+## Updates and support
+
+`Ctrl+U` checks the latest GitHub release. If a new version exists, a dialog offers to download it; "Download" opens the release page in the browser. When the app is up to date, a toast confirms it; a failed check shows a toast with the reason.
+
+The same check runs at startup: a new release opens the same dialog above the main window, while an up-to-date version or offline start stays silent. The support button opens [GitHub Issues](https://github.com/VolocyNazad/revit.addin-manager/issues), and Sponsor opens the author's GitHub Sponsors page.
+
+## Not implemented yet
+
+Plugin groups and group-based switching are not implemented yet. There is no Launch Revit button: Revit Addin Manager works before Revit starts.
+
+Developer docs: [repository guide](https://github.com/VolocyNazad/revit.addin-manager/blob/main/docs/repository.md), [feature list](https://github.com/VolocyNazad/revit.addin-manager/blob/main/docs/FEATURES.md).
+
+[[Русский|← Home]]

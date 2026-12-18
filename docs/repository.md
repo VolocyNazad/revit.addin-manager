@@ -28,7 +28,10 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 - `build/` — separate solution (`Revit.AddinManager.Build.slnx`) with the ModularPipelines
   release pipeline (compile the launcher, pack the MSI, publish the GitHub release)
 - `docs/` — contributor documentation and policies
+- `wiki/` — user documentation published to GitHub Wiki; open this folder as an Obsidian vault
+  (`Home.md` is the entry point)
 - `scripts/` — maintenance scripts (`Validate-Repository.ps1` checks the repository policy,
+  `Prepare-Wiki.ps1` validates the Obsidian wiki sources and prepares the publication copy,
   `Invoke-HeadlessTests.ps1` runs the headless test executables, `Update-Changelog.ps1` verifies and
   composes changelog fragments, `Verify-Release.ps1` checks the changelog structure and the release
   tag, `Clear-BuildOutput.ps1` removes `bin`/`obj` directories without touching sources)
@@ -92,32 +95,49 @@ build at Information.
 - `docs/policies/development.md` is the entry point; the other policies own one subject each.
 - `docs/repository.md` describes the project, repository structure, and technology stack.
 - `docs/FEATURES.md` describes the implemented user-facing features and current scope.
-- `docs/WIKI.md` is the Russian end-user guide.
+- `docs/wiki/README.md` is the wiki writing guide: page names, links, images and the finishing checklist.
+- `wiki/Home.md` is the entry point for user documentation: the language selector for
+  `wiki/English.md` and `wiki/ru/Русский.md`. Wiki pages use Obsidian-compatible links and are
+  published to GitHub Wiki by `.github/workflows/publish-wiki.yml`.
+- `wiki/getting-started/` (and `wiki/ru/Начало работы/`) contains installation, the plugin list and
+  the manifest editor.
+- `wiki/reference/` (and `wiki/ru/Справочник/`) contains keyboard shortcuts, safety restrictions,
+  appearance and diagnostics pages.
+- `wiki/assets/` contains wiki screenshots, with an English and a Russian file when the interface is
+  localized. Pages link them as `assets/<file>`, and `scripts/Prepare-Wiki.ps1` writes the absolute
+  URL into the published page; the [wiki policy](policies/wiki.md) defines the names and the rule
+  to retake them when the interface changes.
 - `docs/architecture.md` records the fundamental decisions (MVVM, DI, themes, parser).
 - `GLOSSARY.md` fixes the shared product vocabulary.
 - `TODO.md` lists agreed future work.
 - `changelog.d/<category>/<slug>.md` holds one changelog fragment per user-visible change; the
   pending fragments are verified by `scripts/Update-Changelog.ps1 -Verify`.
 
-The root solution exposes contributor documentation under `docs` and maintenance files under
-matching subfolders, preserving their directory hierarchy. When adding documentation files,
-also add them as solution items; solution folders do not automatically include new files.
+Local Obsidian settings under `wiki/.obsidian/` are ignored; keep shared content and navigation in
+Markdown.
+
+The root solution exposes contributor documentation under `docs`, user documentation under `wiki`
+and maintenance files under matching subfolders, preserving their directory hierarchy. When adding
+documentation files, add them as solution items; solution folders do not automatically include new
+files.
 
 The root `global.json` selects stable .NET SDK 11.0 (minimum `11.0.100`, `rollForward: latestFeature`).
 See the [SDK selection policy](policies/build.md#sdk-selection).
 
 ## Solution items
 
-The root solution exposes repository-level documents and configuration under `solutionItems`, GitHub files and maintenance scripts in matching subfolders, and documentation under `docs/`. The list is explicit, not a filesystem glob; keep links up to date when files change. See the [solution items policy](policies/repository-maintenance.md#solution-items).
+The root solution exposes repository-level documents and configuration under `solutionItems`, GitHub files and maintenance scripts in matching subfolders, contributor documentation under `docs/`, and user documentation under `wiki/`. The list is explicit, not a filesystem glob; keep links up to date when files change. See the [solution items policy](policies/repository-maintenance.md#solution-items).
 
 ## Repository validation
 
 `scripts/Validate-Repository.ps1` enforces the required repository documents, the navigation links
 between them, every relative Markdown link and its anchor, complete and valid Solution Items,
 workflow actions pinned to a full version tag, no tracked `bin`/`obj` content, valid UTF-8 in tracked
-text files, and neutral/Russian resource-key parity. The `.github/workflows/repository-policy.yml`
-workflow runs it together with `scripts/Update-Changelog.ps1 -Verify` and `scripts/Verify-Release.ps1`
-for pushes to `main` and `dev` and for pull requests. See the
+text files, and neutral/Russian resource-key parity. `scripts/Prepare-Wiki.ps1` validates the
+Obsidian wiki sources under `wiki/` (unique page names, `[[...]]` links, image paths and table
+escapes). The `.github/workflows/repository-policy.yml` workflow runs both together with
+`scripts/Update-Changelog.ps1 -Verify` and `scripts/Verify-Release.ps1` for pushes to `main` and `dev`
+and for pull requests. See the
 [repository maintenance policy](policies/repository-maintenance.md#repository-validation).
 
 ## Formatting
@@ -137,32 +157,33 @@ The CI workflow builds Debug and Release on push to `main` and `dev` and on pull
 `-warnaserror`, so compiler/analyzer warnings fail the build, then runs the headless tests through
 the repository script. It also builds the release pipeline, the installer generator and the sandbox
 solution in Release. A `CI gate` job aggregates those jobs and is the required check: a pull
-request that only touches `docs/`, `changelog.d/` or Markdown files skips the Windows jobs, since it
-cannot change the compiled product. The repository-policy workflow validates the documents, links,
-Solution Items, action pins, tracked generated files, encoding and resource-key parity, verifies the
-pending changelog fragments and checks the `CHANGELOG.md` structure. Dependabot opens grouped weekly
+request that only touches `docs/`, `wiki/`, `changelog.d/` or Markdown files skips the Windows jobs,
+since it cannot change the compiled product. The repository-policy workflow validates the documents,
+wiki sources, links, Solution Items, action pins, tracked generated files, encoding and resource-key
+parity, verifies the pending changelog fragments and checks the `CHANGELOG.md` structure. Dependabot opens grouped weekly
 updates against `dev`; CodeQL (`build-mode: none`) and dependency review report findings but are not
 required checks. The publish-release workflow (manual dispatch) verifies the stable tag, the changelog
 and that `HEAD` is an ancestor of `main`, then delegates the whole release to the `build/` pipeline.
 
 ## Wiki publication
 
-`.github/workflows/publish-wiki.yml` synchronizes `docs/WIKI.md` to `Home.md` in
-the repository's GitHub Wiki after changes reach `main`, or on manual dispatch
-from `main`. It reads the latest `main`, fixes the guide's repository links,
-preserves other wiki pages, and commits only when the content changes.
+`.github/workflows/publish-wiki.yml` publishes `wiki/` to the repository's GitHub Wiki after changes
+reach `main`, or on manual dispatch from `main`. It runs `scripts/Prepare-Wiki.ps1`, which validates
+the Obsidian links and images, copies `wiki/` to `.wiki-publish/`, converts `[[Label|Target]]` links
+to GitHub Wiki's order and replaces `assets/<file>` paths with absolute URLs on `main`. The
+`Andrew-Chen-Wang/github-wiki-action` action then mirrors `.wiki-publish/` to the `.wiki.git`
+repository, committing only when content changes.
 
-One-time setup: enable Wiki in repository settings and save an initial page in
-the GitHub interface so the `.wiki.git` repository exists. Add an Actions secret
-named `WIKI_TOKEN` containing a personal access token with wiki write access
-(classic token: `public_repo` for a public repository, `repo` for a private one).
-The token owner must have write access; authorize organization SSO if required.
-Renew the secret when its token expires. The checkout uses the built-in token
-with read permissions; publication uses only `WIKI_TOKEN`.
+The workflow needs the job permission `contents: write` so the default `github.token` can push to
+the wiki repository; no personal access token is required for this repository. One-time setup:
+enable Wiki in repository settings and save an initial page in the GitHub interface so the
+`.wiki.git` repository exists.
 
-Edit `docs/WIKI.md` rather than the generated Wiki Home page. Commit and push
-the workflow and source, then run **Publish wiki** from Actions for the initial
-publication. If cloning fails, check initial page creation and token access.
+Edit the pages under `wiki/` rather than the generated GitHub Wiki pages, and open `wiki/` as an
+Obsidian vault when editing locally. Commit and push the workflow and sources, then run **Publish
+wiki** from Actions for the initial publication. If cloning fails, check the initial page creation
+and the job's `contents: write` permission. The [wiki writing guide](wiki/README.md) is the checklist
+for page conventions, links and screenshots.
 
 ## Versioning and release tags
 
