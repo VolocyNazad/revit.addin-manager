@@ -4,8 +4,37 @@ Pre-launch manager for Autodesk Revit `.addin` manifests (Revit 2021–2027):
 browse every installed plugin across versions and scopes, toggle `.addin` files
 on/off, and edit their manifests (structured form or raw XML) — all before Revit starts.
 
-- Features and current scope: [docs/FEATURES.md](docs/FEATURES.md).
-- User guide: [docs/WIKI.md](docs/WIKI.md).
+![Revit.AddinManager main window: plugin list on the left and the structured manifest form on the right](wiki/assets/main-window-en.png)
+
+## Highlights
+
+- **Plugin list** — every `.addin` file of Revit 2021–2027 in the `User` and `Machine`
+  scopes, with search, version/scope/state chips, sorting, grouping, hover details and
+  warning badges for broken entries or duplicate `AddInId`. Toggling moves the file to
+  `disabled/`; external changes on disk are picked up automatically.
+- **Safe file operations** — bulk selection, inline rename, move/copy between versions and
+  scopes, Windows Recycle Bin deletion with confirmation, and `Ctrl+Z` undo for the last
+  move, copy, delete or rename.
+- **Manifest editor** — manifest entries, a structured form with inline validation, raw
+  XML with syntax highlighting and find bar, and `ManifestSettings` (Revit 2026+). Saves are
+  atomic and keep a `.bak` backup.
+- **Guard rails** — all edits are blocked while any `Revit.exe` runs; `Machine`-scope files
+  are read-only without administrator rights; duplicate `AddInId`, empty required fields and
+  invalid XML are highlighted before saving.
+- **Looks and language** — `System`/`Light`/`Dark` themes, `System`/`Russian`/`English`
+  interface language, separate interface and markup editor scale.
+
+![Raw XML markup editor with search highlighting Assembly matches](wiki/assets/markup-search-en.png)
+
+![Dark theme with the markup editor and search](wiki/assets/dark-theme-en.png)
+
+## Installation
+
+Download the latest `RevitAddinManager-<version>.msi` from the
+[GitHub Releases](https://github.com/VolocyNazad/revit.addin-manager/releases) page and run
+the installer. The app requires Windows and the .NET 11 Desktop Runtime. The complete user
+guide is in [English](wiki/English.md) and [Russian](wiki/ru/Русский.md); the `wiki/` folder is an
+Obsidian vault and the source of the published GitHub Wiki.
 
 ## Quick start
 
@@ -19,8 +48,11 @@ dotnet run --project src/AddinManager.Launcher -c Release
 
 Single MSI and releases: [build/README.md](build/README.md).
 
-## Development documentation
+## Documentation
 
+- [Features and current scope](docs/FEATURES.md)
+- [User guide (English)](wiki/English.md) · [(Russian)](wiki/ru/Русский.md)
+- [Wiki writing guide](docs/wiki/README.md)
 - [Repository policies](docs/policies/README.md) — the index of the policies a change must follow
 - [Repository guide and technology stack](docs/repository.md)
 - [Architecture decisions](docs/architecture.md)

@@ -15,6 +15,12 @@ BenchmarkDotNet.Artifacts/
 *.suo
 TestResults/
 
+# Local Obsidian vault settings
+/wiki/.obsidian/
+
+# Wiki publication staging
+.wiki-publish/
+
 # OS
 .DS_Store
 Thumbs.db

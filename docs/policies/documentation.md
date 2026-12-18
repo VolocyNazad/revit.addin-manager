@@ -16,7 +16,7 @@ links to it instead of restating it.
 | [Architecture decisions](../architecture.md) | Decisions | Which stable module boundaries and design rules the product keeps |
 | [Product scope](../FEATURES.md) | Product contract | Which scope and compatibility contract the current release promises |
 | [TODO.md](../../TODO.md) | Plan | Agreed future work that is not implemented |
-| `docs/WIKI.md` | User documentation | What a user does, step by step, and what the product offers |
+| `wiki/` | User documentation | What a user does, step by step, and what the product offers |
 | [GLOSSARY.md](../../GLOSSARY.md) | Vocabulary | Which terms the code, documents and tests share |
 | [AGENTS.md](../../AGENTS.md) | Entry point | Which documents a change must read |
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | Contributor workflow | How a change is prepared, checked and submitted |
@@ -41,11 +41,11 @@ policy rule.
   or a new convention updates the relevant policy and the [repository guide](../repository.md) in the
   same change, never as a later follow-up.
 - A change that alters product behaviour updates the [product scope](../FEATURES.md) and the affected
-  user guide in the same change, as the [wiki policy](wiki.md) requires.
+  Wiki pages in both languages in the same change.
 - A change that introduces or revises a fundamental architectural decision updates
   [architecture decisions](../architecture.md) in the same change.
 - A change that adds or removes a user-visible string updates the localized resources and the
-  affected user guide page.
+  affected Wiki page in both languages.
 - A change covered by the [changelog policy](changelog.md) adds its fragment in `changelog.d/` in the
   way that policy requires.
 - A new documentation file is added as a solution item together with the file; the
@@ -67,20 +67,32 @@ policy rule.
 ## Documentation language
 
 - Policies and contributor guides are written in English.
-- The user guide `docs/WIKI.md` is written in Russian; it is the only published user documentation.
+- User documentation is bilingual: English pages live under `wiki/` and their Russian counterparts
+  under `wiki/ru/`, and both copies change together.
+- The [wiki writing guide](../wiki/README.md) owns the page workflow; the [wiki policy](wiki.md) owns
+  the page, link and publication rules.
 - Identifiers follow the naming rules of the [development policy](development.md); documentation uses
   the terms recorded in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Links and anchors
 
 - Link between repository documents with relative Markdown links. Do not use absolute repository URLs
-  in repository documents; the [wiki policy](wiki.md) defines how the published page links back to
-  repository files.
+  in repository documents; the [wiki policy](wiki.md) defines how wiki pages link back to repository
+  files.
 - An anchor must point at a heading that exists.
 - Do not leave a broken or ambiguous link. If a target no longer exists, update the text instead of
   deleting only the link.
-- `scripts/Validate-Repository.ps1` checks every relative link and anchor; the
-  [repository maintenance policy](repository-maintenance.md) defines when it must run.
+- `scripts/Validate-Repository.ps1` checks every relative link and anchor in repository documents;
+  `scripts/Prepare-Wiki.ps1` checks Obsidian links and image paths in `wiki/`. The
+  [repository maintenance policy](repository-maintenance.md) defines when they must run.
+
+## Wiki
+
+User documentation is written in the `wiki/` Obsidian vault and published according to the
+[wiki policy](wiki.md). That policy owns the page conventions and publication workflow, the
+[wiki writing guide](../wiki/README.md) owns the checklist, and the [repository guide](../repository.md)
+records the folder layout. A change that alters user-visible behaviour or text updates the affected
+Wiki sources in both languages in the same change.
 
 ## Glossary
 

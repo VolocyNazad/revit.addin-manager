@@ -50,7 +50,7 @@ jobs:
             }
             # A change that only touches documentation, the changelog or Markdown files cannot change
             # the compiled product, so the Windows jobs are skipped for it.
-            $code = if (@($changed | Where-Object { $_ -notmatch '^(docs/|changelog\.d/|.*\.md$)' }).Count -gt 0) { 'true' } else { 'false' }
+            $code = if (@($changed | Where-Object { $_ -notmatch '^(docs/|wiki/|changelog\.d/|.*\.md$)' }).Count -gt 0) { 'true' } else { 'false' }
           }
           "code=$code" >> $env:GITHUB_OUTPUT
 

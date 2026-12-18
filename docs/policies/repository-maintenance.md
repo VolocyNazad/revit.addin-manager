@@ -13,15 +13,17 @@ changes are validated, and the formatting baseline.
 - Keep the root solution listing the existing repository-level documentation, the license, Git and
   editor settings, SDK, NuGet and versioning files, shared MSBuild configuration, and root
   maintenance scripts.
-- Place root files under the `/solutionItems/` folder, `.github/` and `scripts/` files in matching
-  subfolders, and documentation under `/docs/` with its directory hierarchy.
+- Place root files under the `/solutionItems/` folder, `.github/`, `scripts/` and `wiki/` files in
+  matching subfolders, and documentation under `/docs/` with its directory hierarchy.
 - Add, rename and remove solution links in the same change as the corresponding files. A solution
   folder does not pick up new files by itself.
 - Include only files that exist, each exactly once. Exclude local settings, secrets and generated
   output; build output is never a solution item.
 - Keep the list explicit, not a filesystem glob.
-- Treat every file under `docs/`, `.github/` and `scripts/` as managed. A new policy file is
-  therefore also a solution item in the `/docs/policies/` folder; add the link together with the file.
+- Treat every file under `docs/`, `wiki/`, `.github/` and `scripts/` as managed, except local
+  Obsidian settings under `wiki/.obsidian/`. A new policy file is therefore also a solution item in
+  the `/docs/policies/` folder, and a new wiki page or image is a solution item under `/wiki/`; add
+  the link together with the file.
 
 ## Required root files
 
@@ -46,6 +48,9 @@ changes are validated, and the formatting baseline.
   the completeness, uniqueness and validity of solution items. It also fails when Git tracks `bin/`
   or `obj/` content, when a workflow action is not pinned to a full version tag, when a tracked text
   file is not valid UTF-8, and when the neutral and Russian resource keys differ.
+- `scripts/Prepare-Wiki.ps1` validates the Obsidian wiki sources under `wiki/`: unique page names,
+  `[[...]]` links, image paths and table escapes. The repository-policy workflow runs it on every
+  push and pull request and removes its `.wiki-publish/` staging directory afterwards.
 - Update the solution together with added, renamed or removed managed files; the validator compares
   the managed set against the solution list and names what is missing.
 - Do not silence a validator failure by deleting a required file or link. Fix the cause, and when the
@@ -72,8 +77,8 @@ changes are validated, and the formatting baseline.
 
 ## When to run the validator
 
-- Run it after any change to a root repository-level file, a file under `docs/`, `.github/` or
-  `scripts/`, the solution item list, or a required document's links.
+- Run it after any change to a root repository-level file, a file under `docs/`, `wiki/`, `.github/`
+  or `scripts/`, the solution item list, or a required document's links.
 - Run it after resolving a merge conflict that touched any of those files, before the change is
   reviewed.
 - Run it as the last step before opening a pull request, once the files and the solution are final;

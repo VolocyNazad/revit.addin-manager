@@ -34,7 +34,7 @@ vocabulary in [GLOSSARY.md](../../GLOSSARY.md), and future work in [TODO.md](../
 | [Testing policy](testing.md) | Test kinds, what needs a test, determinism, running the tests, manual smoke checks | `.github/workflows/build-and-test.yml` and `scripts/Invoke-HeadlessTests.ps1` |
 | [Benchmark policy](benchmarks.md) | Benchmark kinds, when to measure, reporting | Review; benchmarks deliberately do not run in CI |
 | [Logging policy](logging.md) | Log levels, one log per failure, structured messages, privacy | Review |
-| [Wiki policy](wiki.md) | Wiki as a mirror of `docs/WIKI.md`, publication rules | `.github/workflows/publish-wiki.yml` |
+| [Wiki policy](wiki.md) | Page-per-file Obsidian wiki under `wiki/`, links, images and publication rules | `scripts/Prepare-Wiki.ps1`; `.github/workflows/repository-policy.yml` and `.github/workflows/publish-wiki.yml` |
 
 ## Adding or changing a policy
 
