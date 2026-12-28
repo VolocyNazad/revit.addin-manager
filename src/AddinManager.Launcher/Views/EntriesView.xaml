@@ -353,6 +353,7 @@
                 Padding="0,0,12,0"
                 behaviors:PlainClickSelectionBehavior.Enabled="True"
                 behaviors:RightClickSelectionBehavior.Enabled="True"
+                behaviors:SelectionSyncBehavior.Enabled="True"
                 Background="Transparent"
                 BorderThickness="0"
                 ItemTemplate="{StaticResource EntryRowTemplate}"
@@ -375,9 +376,7 @@
                         Modifiers="Control" />
                 </ListBox.InputBindings>
                 <ListBox.ItemContainerStyle>
-                    <Style BasedOn="{StaticResource RowContainerStyle}" TargetType="ListBoxItem">
-                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
-                    </Style>
+                    <Style BasedOn="{StaticResource RowContainerStyle}" TargetType="ListBoxItem" />
                 </ListBox.ItemContainerStyle>
             </ListBox>
         </DockPanel>
