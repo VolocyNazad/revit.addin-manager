@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -16,123 +17,139 @@ namespace AddinManager.Launcher.Tests.Views;
 /// (например, неразрешимый <c>Setter.Property</c> в общем стиле окна или отсутствующий
 /// <c>StaticResource</c>). Здесь же проверяется выбор строк настоящего списка файлов.
 /// </summary>
-public sealed class DialogViewSmokeTests(WpfApplicationFixture application) : IClassFixture<WpfApplicationFixture>
+public sealed class DialogViewSmokeTests
 {
     [Fact]
-    public void DialogViews_CanBeConstructed_WithApplicationResources()
+    public void Views_Construct_AndListSelectionStaysConsistent()
     {
-        application.Run(() =>
+        Exception? failure = null;
+        var thread = new Thread(() =>
         {
             try
             {
-                var current = Application.Current!;
-                var initialScale = Assert.IsType<ScaleTransform>(current.Resources["AppScaleTransform"]);
-                Assert.True(initialScale.IsFrozen);
-
-                ConfirmDialogView confirm = new();
-                AddFileDialogView addFile = new();
-                AddEntryDialogView addEntry = new();
-                UpdateDialogView update = new();
-                MoveCopyDialogView moveCopy = new();
-                MarkupView markup = new();
-
-                Assert.NotNull(markup.FindName("EditorScaleButton"));
-                Assert.NotNull(markup.FindName("Editor"));
-
-                Border[] roots =
-                [
-                    Assert.IsType<Border>(confirm.Content),
-                    Assert.IsType<Border>(addFile.Content),
-                    Assert.IsType<Border>(addEntry.Content),
-                    Assert.IsType<Border>(update.Content),
-                    Assert.IsType<Border>(moveCopy.Content),
-                ];
-                Assert.All(roots, root => Assert.Same(initialScale, root.LayoutTransform));
-
-                var scaled = new ScaleTransform(1.5, 1.5);
-                scaled.Freeze();
-                current.Resources["AppScaleTransform"] = scaled;
-                Assert.All(roots, root => Assert.Same(scaled, root.LayoutTransform));
+                var application = new App();
+                application.InitializeComponent();
+                AssertDialogs(application);
+                AssertListViewSelection();
             }
             catch (System.Windows.Markup.XamlParseException exception)
             {
-                throw new InvalidOperationException(
+                failure = new InvalidOperationException(
                     $"{exception.BaseUri} line {exception.LineNumber}:{exception.LinePosition}: {exception.Message}",
                     exception);
             }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
         });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (failure is not null)
+            throw new InvalidOperationException("Проверка WPF упала на STA-потоке.", failure);
     }
 
-    [Fact]
-    public void ListView_PlainClickThenCheckingAnotherRow_DoesNotRestoreInitialRowMark()
+    private static void AssertDialogs(App application)
     {
-        application.Run(() =>
+        var initialScale = Assert.IsType<ScaleTransform>(application.Resources["AppScaleTransform"]);
+        Assert.True(initialScale.IsFrozen);
+
+        ConfirmDialogView confirm = new();
+        AddFileDialogView addFile = new();
+        AddEntryDialogView addEntry = new();
+        UpdateDialogView update = new();
+        MoveCopyDialogView moveCopy = new();
+        MarkupView markup = new();
+
+        Assert.NotNull(markup.FindName("EditorScaleButton"));
+        Assert.NotNull(markup.FindName("Editor"));
+
+        Border[] roots =
+        [
+            Assert.IsType<Border>(confirm.Content),
+            Assert.IsType<Border>(addFile.Content),
+            Assert.IsType<Border>(addEntry.Content),
+            Assert.IsType<Border>(update.Content),
+            Assert.IsType<Border>(moveCopy.Content),
+        ];
+        Assert.All(roots, root => Assert.Same(initialScale, root.LayoutTransform));
+
+        var scaled = new ScaleTransform(1.5, 1.5);
+        scaled.Freeze();
+        application.Resources["AppScaleTransform"] = scaled;
+        Assert.All(roots, root => Assert.Same(scaled, root.LayoutTransform));
+        application.Resources["AppScaleTransform"] = initialScale;
+    }
+
+    private static void AssertListViewSelection()
+    {
+        var store = new FakeAddinStore();
+        store.SetFiles("2025", NewFile("A.addin"), NewFile("B.addin"), NewFile("C.addin"));
+        var list = ListViewModelFixture.Create(store, dispatcher: new WpfDispatcher());
+        var view = new AddinManager.Launcher.Views.ListView { DataContext = list };
+        var window = new Window
         {
-            var store = new FakeAddinStore();
-            store.SetFiles("2025", NewFile("A.addin"), NewFile("B.addin"), NewFile("C.addin"));
-            var list = ListViewModelFixture.Create(store, dispatcher: new WpfDispatcher());
-            var view = new AddinManager.Launcher.Views.ListView { DataContext = list };
-            var window = new Window
-            {
-                Content = view,
-                Width = 500,
-                Height = 500,
-                ShowInTaskbar = false,
-            };
+            Content = view,
+            Width = 500,
+            Height = 500,
+            ShowInTaskbar = false,
+        };
 
-            try
-            {
-                window.Show();
-                DoEvents();
-                var listBox = FindChild<ListBox>(view) ?? throw new InvalidOperationException("В виде нет списка.");
-                Assert.Equal(1, list.SelectedCount);
-                Assert.True(list.Files[0].IsSelected);
-                Assert.Single(listBox.SelectedItems);
+        try
+        {
+            window.Show();
+            DoEvents();
+            var listBox = FindChild<ListBox>(view) ?? throw new InvalidOperationException("В виде нет списка.");
+            Assert.Equal(1, list.SelectedCount);
+            Assert.True(list.Files[0].IsSelected);
+            Assert.Single(listBox.SelectedItems);
 
-                listBox.SelectedItems.Remove(list.Files[0]);
-                listBox.SelectedItems.Add(list.Files[1]);
-                DoEvents();
-                Assert.Single(listBox.SelectedItems);
-                Assert.Equal(1, list.SelectedCount);
-                Assert.False(list.Files[0].IsSelected);
-                Assert.True(list.Files[1].IsSelected);
+            listBox.SelectedItems.Remove(list.Files[0]);
+            listBox.SelectedItems.Add(list.Files[1]);
+            DoEvents();
+            Assert.Single(listBox.SelectedItems);
+            Assert.Equal(1, list.SelectedCount);
+            Assert.False(list.Files[0].IsSelected);
+            Assert.True(list.Files[1].IsSelected);
 
-                var containerC = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromItem(list.Files[2]);
-                var checkboxC = FindChild<CheckBox>(containerC) ?? throw new InvalidOperationException("У строки нет чекбокса.");
-                checkboxC.IsChecked = true;
-                DoEvents();
-                Assert.Equal(2, list.SelectedCount);
-                Assert.Equal(2, listBox.SelectedItems.Count);
-                Assert.False(list.Files[0].IsSelected);
-                Assert.True(list.Files[1].IsSelected);
-                Assert.True(list.Files[2].IsSelected);
+            var containerC = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromItem(list.Files[2]);
+            var checkboxC = FindChild<CheckBox>(containerC) ?? throw new InvalidOperationException("У строки нет чекбокса.");
+            checkboxC.IsChecked = true;
+            DoEvents();
+            Assert.Equal(2, list.SelectedCount);
+            Assert.Equal(2, listBox.SelectedItems.Count);
+            Assert.False(list.Files[0].IsSelected);
+            Assert.True(list.Files[1].IsSelected);
+            Assert.True(list.Files[2].IsSelected);
 
-                list.SearchText = "A.addin";
-                DoEvents();
-                Assert.Equal(2, list.SelectedCount);
-                Assert.True(list.Files[1].IsSelected);
-                Assert.True(list.Files[2].IsSelected);
-                Assert.Equal("B.addin", list.SelectedFile?.FileName);
+            list.SearchText = "A.addin";
+            DoEvents();
+            Assert.Equal(2, list.SelectedCount);
+            Assert.True(list.Files[1].IsSelected);
+            Assert.True(list.Files[2].IsSelected);
+            Assert.Equal("B.addin", list.SelectedFile?.FileName);
 
-                list.SearchText = null;
-                DoEvents();
-                Assert.Equal(2, list.SelectedCount);
-                Assert.Equal(2, listBox.SelectedItems.Count);
+            list.SearchText = null;
+            DoEvents();
+            Assert.Equal(2, list.SelectedCount);
+            Assert.Equal(2, listBox.SelectedItems.Count);
 
-                list.Refresh();
-                DoEvents();
-                Assert.Equal(2, list.SelectedCount);
-                Assert.Equal(2, listBox.SelectedItems.Count);
-                Assert.Equal("B.addin", list.SelectedFile?.FileName);
-                Assert.False(list.Files.Single(file => file.FileName == "A.addin").IsSelected);
-                Assert.True(list.Files.Single(file => file.FileName == "B.addin").IsSelected);
-                Assert.True(list.Files.Single(file => file.FileName == "C.addin").IsSelected);
-            }
-            finally
-            {
-                window.Close();
-            }
-        });
+            list.Refresh();
+            DoEvents();
+            Assert.Equal(2, list.SelectedCount);
+            Assert.Equal(2, listBox.SelectedItems.Count);
+            Assert.Equal("B.addin", list.SelectedFile?.FileName);
+            Assert.False(list.Files.Single(file => file.FileName == "A.addin").IsSelected);
+            Assert.True(list.Files.Single(file => file.FileName == "B.addin").IsSelected);
+            Assert.True(list.Files.Single(file => file.FileName == "C.addin").IsSelected);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static void DoEvents()
