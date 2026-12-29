@@ -5,10 +5,10 @@ Paths mentioned in this policy are relative to the repository root unless a Mark
 Read when: creating a branch, merging it, tagging a release, or changing branch protection.
 
 The repository follows [Git Flow](https://nvie.com/posts/a-successful-git-branching-model/).
-`main` always reflects a released state, `dev` integrates the changes for the next
-release, and every other branch is short-lived. Branch names, base branches and merge
-targets are a contract: the publish workflows, the tag-based versioning and the
-changelog policy depend on them.
+`main` always reflects the released product state and any immediately published repository
+maintenance, `dev` integrates the changes for the next release, and every other branch is
+short-lived. Branch names, base branches and merge targets are a contract: the publish
+workflows, the tag-based versioning and the changelog policy depend on them.
 
 Where a repository still names its main branch `master`, read `main` as that branch.
 The integration branch is always `dev`.
@@ -17,11 +17,11 @@ The integration branch is always `dev`.
 
 | Branch | Created from | Merged into | Lifetime | Purpose |
 | --- | --- | --- | --- | --- |
-| `main` | - | - | permanent | Released state; every commit is a release and carries a version tag. |
+| `main` | - | - | permanent | Released product state plus immediately published repository maintenance; product releases are tagged on their merge commits. |
 | `dev` | `main` | - | permanent | Integration branch: the state of the next release. |
 | `feature/<ticket>-<slug>` | `dev` | `dev` | days | New behaviour. |
 | `fix/<ticket>-<slug>` | `dev` | `dev` | days | Defect that is not urgent in production. |
-| `chore/<slug>` | `dev` | `dev` | days | Maintenance that changes neither behaviour nor user-visible text: tooling, CI, documentation, dependency bumps. |
+| `chore/<slug>` | `dev` (or `main` for a repository-wide process or documentation change that must reach `main` first) | `dev` (or `main`, then back into `dev`) | days | Maintenance that changes neither product behaviour nor in-app text: tooling, CI, documentation, wiki, policy and dependency bumps. |
 | `release/<version>` | `dev` | `main` and `dev` | hours | Release preparation: changelog, final fixes. |
 | `hotfix/<version>` | `main` | `main` and `dev` | hours | Urgent production defect. |
 
@@ -30,6 +30,19 @@ otherwise. `<slug>` is a short lowercase kebab-case description, for example
 `feature/123-parameter-dependency-creator`, `fix/207-null-selection` or
 `chore/ci-action-pins`. No other prefixes (`bugfix/`, `topic/`, `wip/`): review and
 tooling expect the seven branch kinds above.
+
+A documentation-only change — `README.md`, a policy or guide under `docs/`, or a page in
+`wiki/` — is repository maintenance and normally uses a `chore/<slug>` branch cut from
+`dev` and merged into `dev`. Its commits use the `docs` type as the
+[commit message policy](commits.md) requires.
+
+A repository-wide process or documentation change that must reach `main` before the next
+release — for example a policy, pull-request template, branch contract, release workflow or
+wiki publication — is a `chore/<slug>` branch cut from `main`. It is merged into `main` by
+a pull request with a merge commit, then back-merged into `dev` with a pull request from
+`main`, so both permanent branches carry the change and newer `dev` rules are not rolled
+back. It is not a release: it carries no release tag and no changelog fragment unless it
+changes user-visible product behaviour.
 
 `main` and `dev` are permanent; every other branch is deleted after it is merged,
 locally and on the remote.
@@ -69,7 +82,23 @@ git branch -d feature/123-parameter-dependency-creator
 git push origin --delete feature/123-parameter-dependency-creator
 ```
 
-`fix/` and `chore/` branches work the same way and differ only in intent.
+`fix/` and `chore/` branches targeted at `dev` work the same way and differ only in intent.
+
+## Main-based maintenance branches
+
+A repository-wide process or documentation change that must reach `main` before the next
+release uses a `chore/<slug>` branch cut from `main`:
+
+1. Create `chore/<slug>` from `main`.
+2. Make the policy, template, workflow, documentation or wiki change. Do not add a product
+   changelog fragment unless the change affects user-visible product behaviour.
+3. Open a pull request into `main` and merge it with a merge commit. Do not create a release
+   tag for this merge; a push to `main` still triggers the wiki publication when the change
+   touches `wiki/`.
+4. Back-merge `main` into `dev` with a pull request from `main` (template
+   `main-to-dev.md`), resolving conflicts in favour of newer `dev` text where it supersedes
+   `main`. Without this step the next release would roll the change back.
+5. Delete the branch.
 
 ## Release branches
 
@@ -88,8 +117,9 @@ A release branch is cut when `dev` contains everything that should ship.
 
 ## Hotfix branches
 
-A hotfix is the only way to change `main` outside a release. The branch lives minutes,
-but it keeps the fix traceable, revertable and present in the next release.
+Besides a main-based maintenance branch, a hotfix is the only way to change `main` outside
+a release. The branch lives minutes, but it keeps the fix traceable, revertable and present
+in the next release.
 
 1. Create `hotfix/<version>` from `main`.
 2. Fix the defect and compose the changelog entry.
@@ -112,7 +142,8 @@ reaches `dev` when the release is finished.
 - only maintainers merge into `main`.
 
 Release and hotfix pull requests keep the same checks but may use a single reviewer, so
-the urgent path stays short.
+the urgent path stays short. Main-based maintenance pull requests into `main` keep the
+same checks and also use the pull request into `dev` to align the permanent branches.
 
 ## Adopting the policy
 

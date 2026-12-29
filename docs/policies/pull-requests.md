@@ -16,23 +16,30 @@ workflow.
 | --- | --- | --- |
 | `feature/<ticket>-<slug>` | `dev` | `dev` |
 | `fix/<ticket>-<slug>` | `dev` | `dev` |
-| `chore/<slug>` | `dev` | `dev` |
+| `chore/<slug>` | `dev` (or `main` for a repository-wide process or documentation change) | `dev` (or `main` first) |
 | `release/<version>` | `dev` | `main` |
 | `hotfix/<version>` | `main` | `main` |
+| `main` (back-merge) | `main` | `dev` |
 
 - Branch names, base branches and lifetimes are defined in the [branching policy](branching.md); the
   table is the pull request view of that contract.
-- A hotfix is also merged back into `dev`, or into the open release branch when one exists.
-- Never push directly to `main` or `dev`. Every change, including a release or hotfix preparation,
-  arrives through a pull request that passes review and CI.
+- A documentation-only change normally uses a `chore/<slug>` branch cut from `dev` and targets `dev`.
+  A repository-wide process or documentation change that must reach `main` before the next release
+  uses a `chore/<slug>` branch cut from `main`, targets `main`, and is then back-merged into `dev`
+  with a `main` pull request.
+- A `hotfix` is also merged back into `dev`, or into the open release branch when one exists.
+- A `main` back-merge pull request carries a merged process or documentation change from `main` back
+  into `dev`; it does not create a release or a changelog fragment of its own.
+- Never push directly to `main` or `dev`. Every change, including a release, hotfix or main-based
+  maintenance preparation, arrives through a pull request that passes review and CI.
 
 ## Required checks
 
 - `CI gate` must pass. It aggregates the `build-and-test` matrix and the `build-tooling` job: Debug
   and Release of the root solution are built with warnings as errors and tested through
   `scripts/Invoke-HeadlessTests.ps1`, and `build/`, `installer/` and `sandbox/` are compiled. A
-  documentation-only pull request whose files are all under `docs/`, `changelog.d/` or are Markdown
-  skips the Windows jobs; the gate stays green.
+  documentation-only pull request whose files are all under `docs/`, `wiki/`, `changelog.d/` or are
+  Markdown skips the Windows jobs; the gate stays green.
 - `repository-policy` must pass. It runs `./scripts/Validate-Repository.ps1` for the required files,
   links, anchors, Solution Items, action pins and encoding, `./scripts/Update-Changelog.ps1 -Verify`
   for the pending changelog fragments, and `./scripts/Verify-Release.ps1` for the `CHANGELOG.md`
@@ -70,15 +77,22 @@ Before opening a pull request, check every item that applies to the change:
   solution.
 - Write commit messages as the [commit message policy](commits.md) requires.
 
-## Release and hotfix pull requests
+## Release, hotfix and main-based maintenance pull requests
 
 - A `release/<version>` pull request targets `main` and carries only fixes; new features wait for the
   next release. Compose, edit and finalize the release section with `./scripts/Update-Changelog.ps1`
   in the release branch before the tag, as the [changelog policy](changelog.md) requires.
 - A `hotfix/<version>` pull request targets `main`. Merge the same branch back into `dev`, or into
   the open release branch when there is one.
-- The tag is created on the merge commit on `main` after the pull request is merged; the branch and
-  tag steps are in the [branching policy](branching.md) and the publishing steps in the
+- A main-based `chore/<slug>` pull request targets `main`, carries a repository-wide process or
+  documentation change and is merged with a merge commit. It creates no release tag; a push to
+  `main` publishes the wiki when the change touches `wiki/`. Then open a `main` back-merge pull
+  request into `dev` using `main-to-dev.md`.
+- A `main` back-merge pull request targets `dev`; it carries the main-based change back into the
+  integration branch, preserves newer `dev` rules in conflicts, and creates no changelog fragment of
+  its own.
+- The tag is created on the merge commit on `main` after the release pull request is merged; the
+  branch and tag steps are in the [branching policy](branching.md) and the publishing steps in the
   [release policy](releases.md).
 - Before publishing, confirm CI succeeds and inspect the release build, the installer and the
   published artifacts when the release pipeline completes.
@@ -86,16 +100,17 @@ Before opening a pull request, check every item that applies to the change:
 ## Template
 
 Every pull request starts from a template under `.github/`. GitHub fills the body from the default
-file `.github/pull_request_template.md`; the four files in `.github/PULL_REQUEST_TEMPLATE/` cover the
-release and hotfix pull requests:
+file `.github/pull_request_template.md`; the five files in `.github/PULL_REQUEST_TEMPLATE/` cover
+the release, hotfix and back-merge pull requests:
 
 | Pull request | Template file |
 | --- | --- |
-| `feature/`, `fix/` or `chore/` into `dev` | `pull_request_template.md`, applied automatically |
+| `feature/`, `fix/` or `chore/` into `dev`, or a main-based `chore/` into `main` | `pull_request_template.md`, applied automatically |
 | `release/<version>` into `main` | `PULL_REQUEST_TEMPLATE/release-to-main.md` |
 | `release/<version>` back into `dev` | `PULL_REQUEST_TEMPLATE/release-to-dev.md` |
 | `hotfix/<version>` into `main` | `PULL_REQUEST_TEMPLATE/hotfix-to-main.md` |
 | `hotfix/<version>` back into `dev` | `PULL_REQUEST_TEMPLATE/hotfix-to-dev.md` |
+| `main` back into `dev` after a release, hotfix or main-based maintenance change | `PULL_REQUEST_TEMPLATE/main-to-dev.md` |
 
 GitHub offers no picker for the others: select one with the `template` query parameter on the
 comparison URL, which replaces the body GitHub filled in.
@@ -110,16 +125,18 @@ fills the body from the template that exists on the branch the pull request targ
 files once the template set is merged, `main` after the next release or hotfix merge. Until `main`
 has them, paste the matching template into the body by hand.
 
-Every template keeps the same three sections; a release or hotfix template adds one section of its
-own before the checklist:
+Every template keeps the same three sections; a release, hotfix or back-merge template adds one
+section of its own before the checklist:
 
 - **Summary** — what changed and why; link the issue when there is one.
 - **Branch** — the source branch, its base and target, and confirmation that `main` and `dev` are
   not changed by a direct push.
-- **Release** or **Merge** — the one extra section of a release or hotfix template. `Release`, in
-  the template into `main`, carries the changelog composition and finalize, the Debug and Release
-  build before the tag, the tag on the merge commit and the follow-up merges. `Merge`, in the
-  template back into `dev`, carries what that merge takes over.
+- **Release** or **Merge** — the one extra section of a release, hotfix or back-merge template.
+  `Release`, in the template into `main`, carries the changelog composition and finalize, the Debug
+  and Release build before the tag, the tag on the merge commit and the follow-up merges. `Merge`,
+  in the template back into `dev`, carries what that merge takes over; for `main-to-dev.md` it
+  names the process or documentation change that landed on `main` and confirms newer `dev` rules
+  are not rolled back.
 - **Checklist** — the build and test result for the affected projects,
   `./scripts/Validate-Repository.ps1`, `./scripts/Verify-Release.ps1` after a changelog change, and
   the changelog fragment when the change is user-visible. A merge back into `dev` carries the

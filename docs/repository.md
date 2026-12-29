@@ -168,7 +168,8 @@ and that `HEAD` is an ancestor of `main`, then delegates the whole release to th
 ## Wiki publication
 
 `.github/workflows/publish-wiki.yml` publishes `wiki/` to the repository's GitHub Wiki after changes
-reach `main`, or on manual dispatch from `main`. It runs `scripts/Prepare-Wiki.ps1`, which validates
+reach `main` - through a release, a main-based `chore` branch for immediate documentation
+publication, or a back-merge - or on manual dispatch from `main`. It runs `scripts/Prepare-Wiki.ps1`, which validates
 the Obsidian links and images, copies `wiki/` to `.wiki-publish/`, converts `[[Label|Target]]` links
 to GitHub Wiki's order and replaces `assets/<file>` paths with absolute URLs on `main`. The
 `Andrew-Chen-Wang/github-wiki-action` action then mirrors `.wiki-publish/` to the `.wiki.git`
