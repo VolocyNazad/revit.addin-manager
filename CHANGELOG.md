@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
 ### Added
 
 - The launcher remembers the window layout, editor mode, splitter positions, window size and maximized state between launches. Settings are stored in the first writable folder (`%APPDATA%`, then `%LOCALAPPDATA%`, the executable `settings` folder and its `temp\settings` fallback); existing settings files migrate without overwriting newer values, and a failed write keeps language, theme and scale choices active until the app closes.
