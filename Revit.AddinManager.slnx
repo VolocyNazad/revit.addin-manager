@@ -107,6 +107,7 @@
   <Folder Name="/.github/PULL_REQUEST_TEMPLATE/">
     <File Path=".github/PULL_REQUEST_TEMPLATE/hotfix-to-dev.md" />
     <File Path=".github/PULL_REQUEST_TEMPLATE/hotfix-to-main.md" />
+    <File Path=".github/PULL_REQUEST_TEMPLATE/main-to-dev.md" />
     <File Path=".github/PULL_REQUEST_TEMPLATE/release-to-dev.md" />
     <File Path=".github/PULL_REQUEST_TEMPLATE/release-to-main.md" />
   </Folder>

@@ -1,5 +1,6 @@
-<!-- Default template: a feature, fix or chore branch into dev. A release or hotfix pull request uses
-     the matching template from .github/PULL_REQUEST_TEMPLATE/; the pull request policy lists them. -->
+<!-- Default template: a feature, fix or chore branch into dev, or a main-based chore into main.
+     Release, hotfix and main back-merge pull requests use the matching template from
+     .github/PULL_REQUEST_TEMPLATE/; the pull request policy lists them. -->
 
 ## Summary
 
@@ -8,9 +9,12 @@
 ## Branch
 
 - [ ] The source branch follows the [branching policy](../docs/policies/branching.md):
-  `feature/<ticket>-<slug>`, `fix/<ticket>-<slug>` or `chore/<slug>`, cut from `dev`.
-- [ ] The pull request targets `dev`. A `release/<version>` or `hotfix/<version>` pull request is
-  opened with its own template instead of this one.
+  `feature/<ticket>-<slug>`, `fix/<ticket>-<slug>` or `chore/<slug>`, cut from `dev`; a
+  repository-wide process or documentation change that must reach `main` before the next release
+  is a `chore/<slug>` branch cut from `main`.
+- [ ] The pull request targets `dev`, or `main` for a main-based `chore` branch. A
+  `release/<version>`, `hotfix/<version>` or `main → dev` pull request is opened with its own
+  template instead of this one.
 - [ ] `main` and `dev` are not changed by a direct push.
 
 ## Checklist
