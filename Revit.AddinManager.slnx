@@ -80,6 +80,8 @@
     <File Path="wiki/assets/move-dialog-ru.png" />
     <File Path="wiki/assets/new-file-dialog-en.png" />
     <File Path="wiki/assets/new-file-dialog-ru.png" />
+    <File Path="wiki/assets/plugin-list-en.png" />
+    <File Path="wiki/assets/plugin-list-ru.png" />
     <File Path="wiki/assets/revit-running-en.png" />
     <File Path="wiki/assets/revit-running-ru.png" />
     <File Path="wiki/assets/settings-en.png" />
@@ -107,6 +109,7 @@
   <Folder Name="/.github/PULL_REQUEST_TEMPLATE/">
     <File Path=".github/PULL_REQUEST_TEMPLATE/hotfix-to-dev.md" />
     <File Path=".github/PULL_REQUEST_TEMPLATE/hotfix-to-main.md" />
+    <File Path=".github/PULL_REQUEST_TEMPLATE/main-to-dev.md" />
     <File Path=".github/PULL_REQUEST_TEMPLATE/release-to-dev.md" />
     <File Path=".github/PULL_REQUEST_TEMPLATE/release-to-main.md" />
   </Folder>

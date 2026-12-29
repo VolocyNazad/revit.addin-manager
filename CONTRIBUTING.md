@@ -5,11 +5,13 @@ Before making a change, read the [development policy](docs/policies/development.
 The [repository guide](docs/repository.md) is a reference: read the section for that area, not the whole file.
 
 Branches follow the [branching policy](docs/policies/branching.md): `main` holds
-the released state, `dev` integrates the next release, and every change arrives
-through a short-lived `feature/`, `fix/`, `chore/`, `release/` or `hotfix/` branch and a
-pull request. The [pull request policy](docs/policies/pull-requests.md) defines what a pull
-request must contain and which of the [templates](docs/policies/pull-requests.md#template)
-matches the branch.
+the released product state and immediately published repository maintenance, `dev`
+integrates the next release, and every change arrives through a short-lived `feature/`,
+`fix/`, `chore/`, `release/` or `hotfix/` branch and a pull request. A repository-wide process
+or documentation change that must reach `main` before the next release uses a `chore/` branch
+cut from `main` and is then back-merged into `dev`. The
+[pull request policy](docs/policies/pull-requests.md) defines what a pull request must contain
+and which of the [templates](docs/policies/pull-requests.md#template) matches the branch.
 
 Commit messages follow the [commit message policy](docs/policies/commits.md).
 

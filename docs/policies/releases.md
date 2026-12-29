@@ -7,8 +7,8 @@ Read when: preparing a release tag, version or MSI.
 A release turns a tagged commit into a GitHub release with an installer. The workflow is
 `.github/workflows/publish-release.yml` and the publish modules are under `build/`; the pipeline
 consumes the tag and the release section of `CHANGELOG.md`. The [changelog policy](changelog.md) owns
-that section's format, the [branching policy](branching.md) owns release and hotfix branches, and the
-[testing policy](testing.md) owns what must be green before the tag.
+that section's format, the [branching policy](branching.md) owns release, hotfix and main-based
+maintenance branches, and the [testing policy](testing.md) owns what must be green before the tag.
 
 ## Release channels
 
@@ -34,7 +34,8 @@ that section's format, the [branching policy](branching.md) owns release and hot
 
 - The tag is created only on a merge commit on `main`, after the release pull request is merged. The
   publish workflow requires exactly one stable tag on the selected commit and that the commit is an
-  ancestor of `main`; it refuses otherwise.
+  ancestor of `main`; it refuses otherwise. Main-based maintenance commits merged between releases
+  are not releases and carry no tag.
 - Never delete, move or force-push a pushed release tag. A pushed tag is immutable; publish the next
   version instead. If a mistake is found before the tag is pushed and no release was published, fix
   the commit, move the local tag and push it once.

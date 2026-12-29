@@ -26,8 +26,9 @@ conflict over `CHANGELOG.md`.
 - No file lives outside a category directory.
 
 One fragment per change: write for the consumer of the release, keep what a consumer can observe, and
-leave out fixes for behaviour that was never released. `CHANGELOG.md` and `## [Unreleased]` stay
-untouched during regular development.
+leave out fixes for behaviour that was never released. Documentation, policy, wiki and repository
+maintenance changes carry no fragment unless they change user-visible product behaviour.
+`CHANGELOG.md` and `## [Unreleased]` stay untouched during regular development.
 
 ## Tool
 

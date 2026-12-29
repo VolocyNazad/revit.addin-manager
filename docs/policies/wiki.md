@@ -20,9 +20,12 @@ This repository uses **page per file**: every `wiki/**/*.md` becomes a wiki page
 
 - Only `main` publishes. The workflow triggers on a push to `main` and on manual dispatch, and
   refuses any other ref; `dev` and feature branches never write to the wiki.
-- A wiki change starts in the source file on a feature branch, is reviewed and merged to `dev`,
-  and reaches the wiki only when it lands in `main` - through a release or a back-merge. The
-  wiki follows `main`, not `dev`.
+- A wiki change starts in the source file on a branch: by default a feature or `chore` branch is
+  reviewed and merged to `dev`, and reaches `main` through a release or back-merge. A wiki or
+  documentation change that must be published before the next release uses a `chore/<slug>` branch
+  cut from `main`, merged into `main` by a pull request, and then back-merged into `dev` with a
+  `main` pull request, as the [branching policy](branching.md) requires. The wiki follows `main`,
+  not `dev`; a push to `main` with `wiki/` changes triggers the publication workflow.
 - Do not edit the wiki in the browser. A manual page is overwritten at the next publish.
 - The publish workflow is the only writer and commits as `github-actions[bot]`.
 - Links to repository files are absolute `blob/main` URLs.
