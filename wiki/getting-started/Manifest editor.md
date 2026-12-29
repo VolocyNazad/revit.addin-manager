@@ -6,7 +6,7 @@ lang: en
 
 Select a file in the list to edit it here. The editor bar has four modes: **Entries** (`Alt+1`), **Form** (`Alt+2`), **Markup** (`Alt+3`) and **Settings** (`Alt+4`). Two combined views, **Entries and form** and **Entries and markup**, sit next to them; they are mouse-only.
 
-All modes share one header: file name, meta line, the "unsaved" badge, "Discard (Esc)", "Save (Ctrl+S)" and the error of the visible pane. The "unsaved" badge disappears when the fields match the saved file. Drag the divider between panes to resize them; the border between the list and editor can also be dragged or changed with the layout buttons (`Ctrl+1`, `Ctrl+2`, `Ctrl+3`).
+All modes share one header: file name, meta line, the "unsaved" badge, "Discard (Esc)", "Save (Ctrl+S)" and the error of the visible pane. The "unsaved" badge disappears when the fields match the saved file. Drag the divider between panes to resize them; the border between the list and editor can also be dragged or changed with the layout buttons (`Ctrl+1`, `Ctrl+2`, `Ctrl+3`). The layout, editor mode, splitter positions, window size and maximized state are restored on the next launch.
 
 ## Entries
 

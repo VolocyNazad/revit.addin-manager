@@ -1,0 +1,1 @@
+The launcher now remembers the layout, editor mode, split fractions, window bounds and maximized state between launches, falls back to LocalAppData and executable settings folders when AppData is unavailable, migrates known settings files, and keeps language, theme and scale choices in memory when the settings file cannot be written.

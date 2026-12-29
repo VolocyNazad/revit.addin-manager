@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using AddinManager.Launcher.Abstractions.Services;
+using AddinManager.Launcher.Behaviors;
 using AddinManager.Launcher.Composition;
 using AddinManager.Launcher.Interop;
 using AddinManager.Launcher.ViewModels;
@@ -40,15 +42,18 @@ public partial class MainWindow
     /// <summary>Создает окно. Дочерние виды (шапка, список, редактор) подставляются в XAML через <see cref="ViewModelLocator"/>.</summary>
     /// <param name="viewModel">Модель раскладки.</param>
     /// <param name="themeService">Сервис темы.</param>
+    /// <param name="windowSettings">Window settings restored and saved by <see cref="WindowSettingsBehavior"/>.</param>
     [ActivatorUtilitiesConstructor]
     public MainWindow(
         MainViewModel viewModel,
-        IThemeService themeService)
+        IThemeService themeService,
+        IWindowSettings windowSettings)
     {
         _viewModel = viewModel;
         _themeService = themeService;
         InitializeComponent();
         DataContext = _viewModel;
+        WindowSettingsBehavior.SetSettings(this, windowSettings);
         ApplyTheme();
         SyncLayout(_viewModel);
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;

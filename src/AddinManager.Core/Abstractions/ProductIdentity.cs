@@ -60,6 +60,9 @@ public static class ProductIdentity
     /// <summary>Gets the list filter, sort and grouping file name below the product settings folder.</summary>
     public const string ListFiltersFileName = "list-filters.json";
 
+    /// <summary>Gets the window and layout settings file name below the product settings folder.</summary>
+    public const string WindowSettingsFileName = "window-settings.json";
+
     /// <summary>Gets the MSI release asset file name prefix.</summary>
     public const string MsiAssetPrefix = "RevitAddinManager-";
 

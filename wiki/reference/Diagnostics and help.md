@@ -12,15 +12,18 @@ To report a problem, attach the current log and include the app version, Revit v
 
 ## Saved settings
 
-Theme, language, interface and editor scales and list settings are stored in `%APPDATA%\Volocy\Revit.AddinManager\`:
+Settings are stored in the first folder the app can write to: `%APPDATA%\Volocy\Revit.AddinManager\` first, then `%LOCALAPPDATA%\Volocy\Revit.AddinManager\`, the `settings` folder next to the executable and its `temp\settings` fallback. Existing settings files are copied to the new folder without overwriting newer values.
+
+The files are:
 
 - `theme.txt`
 - `language.txt`
 - `scale.txt`
 - `editor-scale.txt`
 - `list-filters.json`
+- `window-settings.json`
 
-If a file is missing or corrupt, the app uses the default value.
+The launcher remembers the layout, editor mode, splitter positions, window size and maximized state between launches. If a file is missing, corrupt or holds an out-of-range value, the app uses the default value. If a settings file cannot be written, the choice stays active until the app closes.
 
 ## Updates and support
 

@@ -23,6 +23,7 @@ public sealed class FileListFilterSettingsStore(string storagePath) : IListFilte
     /// <inheritdoc />
     public FileListQuery Load()
     {
+        if (string.IsNullOrWhiteSpace(storagePath)) return FileListQuery.Default;
         try
         {
             if (!File.Exists(storagePath))
@@ -33,7 +34,7 @@ public sealed class FileListFilterSettingsStore(string storagePath) : IListFilte
                 SerializerOptions);
             return saved is null ? FileListQuery.Default : Normalize(saved);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
         {
             // Битые настройки — те же умолчания, что при первом запуске.
             return FileListQuery.Default;
@@ -43,6 +44,7 @@ public sealed class FileListFilterSettingsStore(string storagePath) : IListFilte
     /// <inheritdoc />
     public void Save(FileListQuery query)
     {
+        if (string.IsNullOrWhiteSpace(storagePath)) return;
         try
         {
             string? directory = Path.GetDirectoryName(storagePath);
@@ -51,7 +53,7 @@ public sealed class FileListFilterSettingsStore(string storagePath) : IListFilte
 
             File.WriteAllText(storagePath, JsonSerializer.Serialize(query, SerializerOptions));
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
             // Настройки — удобство, а не данные: без прав на запись оси просто не запомнятся.
         }

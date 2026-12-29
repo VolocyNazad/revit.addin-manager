@@ -92,6 +92,17 @@ public sealed class LocalizationServiceTests
         }
     }
 
+    [Fact]
+    public void SetLanguage_WithoutStorage_ChangesLanguageInMemory()
+    {
+        var service = new LocalizationService(() => new CultureInfo("en"), null);
+
+        service.SetLanguage(AppLanguage.Russian);
+
+        Assert.Equal(AppLanguage.Russian, service.Language);
+        Assert.Equal("ru", service.Culture.TwoLetterISOLanguageName);
+    }
+
     private static string StoragePath() =>
         Path.Combine(Path.GetTempPath(), Path.GetRandomFileName(), "language.txt");
 }

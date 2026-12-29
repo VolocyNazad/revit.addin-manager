@@ -111,6 +111,16 @@ public sealed class FileListFilterSettingsStoreTests : IDisposable
         Assert.Null(new FileListFilterSettingsStore(path).Load().SearchText);
     }
 
+    [Fact]
+    public void EmptyPath_KeepsDefaultsAndDoesNotThrow()
+    {
+        var store = new FileListFilterSettingsStore(string.Empty);
+
+        store.Save(FileListQuery.Default with { SearchText = "query" });
+
+        Assert.Equal(FileListQuery.Default, store.Load());
+    }
+
     private string NewPath()
     {
         string directory = _tempDirectories.Create();

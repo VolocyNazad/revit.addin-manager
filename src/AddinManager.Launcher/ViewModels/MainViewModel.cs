@@ -31,14 +31,15 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IDialogService _dialogService;
     private readonly IUpdateChecker _updateChecker;
     private readonly IUrlOpener _urlOpener;
+    private readonly IWindowSettings? _windowSettings;
     private CancellationTokenSource? _toastLifetime;
     private int _toastGeneration;
 
     [ObservableProperty]
-    private MainLayout _mainLayout = MainLayout.Split;
+    private MainLayout _mainLayout;
 
     [ObservableProperty]
-    private double _listFraction = 0.30;
+    private double _listFraction;
 
     [ObservableProperty]
     private string? _toastMessage;
@@ -65,6 +66,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <param name="dialogService">Диалог "доступно обновление".</param>
     /// <param name="updateChecker">Проверка новой версии.</param>
     /// <param name="urlOpener">Открытие ссылок поддержки/скачивания в браузере.</param>
+    /// <param name="windowSettings">Persists the layout, editor mode and window bounds.</param>
     public MainViewModel(
         IThemeService themeService,
         ILocalizationService localizationService,
@@ -75,8 +77,12 @@ public sealed partial class MainViewModel : ObservableObject
         IToastService toastService,
         IDialogService dialogService,
         IUpdateChecker updateChecker,
-        IUrlOpener urlOpener)
+        IUrlOpener urlOpener,
+        IWindowSettings? windowSettings = null)
     {
+        _windowSettings = windowSettings;
+        _mainLayout = _windowSettings?.MainLayout ?? MainLayout.Split;
+        _listFraction = _windowSettings?.ListFraction ?? 0.30;
         _themeService = themeService;
         _localizationService = localizationService;
         _appScaleService = appScaleService;
@@ -363,11 +369,18 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenSponsor() => _urlOpener.Open(ProductIdentity.SponsorUrl);
 
+    partial void OnMainLayoutChanged(MainLayout value) => _windowSettings?.MainLayout = value;
+
     partial void OnListFractionChanged(double value)
     {
-        var clamped = double.IsNaN(value) ? 0.6 : Math.Clamp(value, 0.1, 0.9);
+        var clamped = double.IsNaN(value) ? 0.30 : Math.Clamp(value, 0.1, 0.9);
         if (Math.Abs(clamped - value) > 0.0001 || double.IsNaN(value))
+        {
             ListFraction = clamped;
+            return;
+        }
+
+        _windowSettings?.ListFraction = value;
     }
 
     partial void OnIsRevitRunningChanged(bool value) => RefreshSnapshot();
