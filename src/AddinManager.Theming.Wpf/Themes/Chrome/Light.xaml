@@ -4,6 +4,15 @@
         Ключи один в один с Themes/Chrome/Dark.xaml.
     -->
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FAFAFA" />
+    <SolidColorBrush x:Key="DialogSurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DialogBorderBrush" Color="#D0D0D0" />
+    <DropShadowEffect
+        x:Key="DialogShadowEffect"
+        BlurRadius="24"
+        Color="#000000"
+        Direction="270"
+        Opacity="0.22"
+        ShadowDepth="6" />
     <SolidColorBrush x:Key="EditorAccentBrush" Color="White" />
     <SolidColorBrush x:Key="CaptionHoverBrush" Color="#E5E5E5" />
     <SolidColorBrush x:Key="CaptionCloseHoverBrush" Color="#C42B1C" />
