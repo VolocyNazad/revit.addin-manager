@@ -53,6 +53,7 @@
                             <TextBlock
                                 FontSize="13"
                                 FontWeight="SemiBold"
+                                Foreground="{DynamicResource AppForegroundBrush}"
                                 Text="{Binding DisplayName}"
                                 TextWrapping="Wrap" />
 

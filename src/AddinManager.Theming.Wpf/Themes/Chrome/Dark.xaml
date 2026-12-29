@@ -7,6 +7,15 @@
         его надёжнее брать через FindResource — см. ThemeDictionaries.Apply.
     -->
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#202020" />
+    <SolidColorBrush x:Key="DialogSurfaceBrush" Color="#252526" />
+    <SolidColorBrush x:Key="DialogBorderBrush" Color="#3F3F3F" />
+    <DropShadowEffect
+        x:Key="DialogShadowEffect"
+        BlurRadius="24"
+        Color="#000000"
+        Direction="270"
+        Opacity="0.45"
+        ShadowDepth="6" />
     <SolidColorBrush x:Key="EditorAccentBrush" Color="#454545" />
     <SolidColorBrush x:Key="CaptionHoverBrush" Color="#2D2D2D" />
     <SolidColorBrush x:Key="CaptionCloseHoverBrush" Color="#C42B1C" />
