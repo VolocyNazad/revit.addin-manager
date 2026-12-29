@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
+### Added
+
+- The launcher remembers the window layout, editor mode, splitter positions, window size and maximized state between launches. Settings are stored in the first writable folder (`%APPDATA%`, then `%LOCALAPPDATA%`, the executable `settings` folder and its `temp\settings` fallback); existing settings files migrate without overwriting newer values, and a failed write keeps language, theme and scale choices active until the app closes.
+
+### Changed
+
+- Dialogs use a framed card surface with a border and shadow in both themes, and tooltips and file/entry titles follow the active theme's text color.
+
+### Fixed
+
+- A plain click on another row followed by checking a third row no longer restores the initial row's check mark in the file list and entries list.
+- Choosing the System language again now follows the Windows display language instead of keeping the previously selected language.
+
 ## [1.8.0] - 2026-12-16
 
 ### Added
