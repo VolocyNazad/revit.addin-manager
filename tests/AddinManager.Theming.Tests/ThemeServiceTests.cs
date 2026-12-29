@@ -46,5 +46,16 @@ public sealed class ThemeServiceTests
         Assert.Equal(expected, service.IsDark);
     }
 
+    [Fact]
+    public void SetTheme_UnavailableStorage_KeepsChoiceInMemory()
+    {
+        var service = new ThemeService(() => false, string.Empty);
+
+        service.SetTheme(AppTheme.Dark);
+
+        Assert.Equal(AppTheme.Dark, service.Theme);
+        Assert.True(service.IsDark);
+    }
+
     private static string TempPath() => Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".txt");
 }

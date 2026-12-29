@@ -20,13 +20,14 @@ public sealed partial class EditorViewModel : ObservableObject
     private readonly IFileSelection _fileSelection;
     private readonly Func<EditorMode, ISavablePane?> _activePane;
     private readonly IEditorDirtyState? _dirtyState;
+    private readonly IWindowSettings? _windowSettings;
     private ISavablePane? _subscribedPane;
 
     [ObservableProperty]
-    private EditorMode _mode = EditorMode.Form;
+    private EditorMode _mode;
 
     [ObservableProperty]
-    private double _entriesFraction = 0.35;
+    private double _entriesFraction;
 
     /// <summary>Создает зону.</summary>
     /// <param name="localizationService">Сервис языка — смена языка перечитывает тултипы режимов и заголовок.</param>
@@ -34,13 +35,18 @@ public sealed partial class EditorViewModel : ObservableObject
     /// <param name="fileSelection">Выбор файла — источник имени и мета-строки в заголовке.</param>
     /// <param name="activePane">Видимая панель с сохранением для режима (см. корень композиции).</param>
     /// <param name="dirtyState">Общее состояние правок для списка перед переносом файла.</param>
+    /// <param name="windowSettings">Persists the editor mode and split fraction.</param>
     public EditorViewModel(
         ILocalizationService localizationService,
         IStringLocalizer<EditorViewModel> localizer,
         IFileSelection fileSelection,
         Func<EditorMode, ISavablePane?> activePane,
-        IEditorDirtyState? dirtyState = null)
+        IEditorDirtyState? dirtyState = null,
+        IWindowSettings? windowSettings = null)
     {
+        _windowSettings = windowSettings;
+        _mode = _windowSettings?.EditorMode ?? EditorMode.Form;
+        _entriesFraction = _windowSettings?.EntriesFraction ?? 0.35;
         _localizationService = localizationService;
         _localizer = localizer;
         _fileSelection = fileSelection;
@@ -79,13 +85,21 @@ public sealed partial class EditorViewModel : ObservableObject
 
     partial void OnEntriesFractionChanged(double value)
     {
-        var clamped = double.IsNaN(value) ? 0.5 : Math.Clamp(value, 0.1, 0.9);
+        var clamped = double.IsNaN(value)
+            ? 0.35
+            : Math.Clamp(value, 0.1, 0.9);
         if (Math.Abs(clamped - value) > 0.0001 || double.IsNaN(value))
+        {
             EntriesFraction = clamped;
+            return;
+        }
+
+        _windowSettings?.EntriesFraction = value;
     }
 
     partial void OnModeChanged(EditorMode value)
     {
+        _windowSettings?.EditorMode = value;
         AttachActivePane();
         OnPropertyChanged((string?)null);
     }

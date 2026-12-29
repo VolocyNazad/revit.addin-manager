@@ -154,7 +154,8 @@ files and edit their manifests — everything happens before Revit starts.
 - Themes `System`/`Light`/`Dark` (toolbar button cycles them), persisted across restarts;
   the whole UI including the XML highlighting follows the choice.
 - Interface languages `System`/`Russian`/`English` (toolbar globe button cycles them),
-  switched live without restart, persisted across restarts. Field names stay English in
+  switched live without restart, persisted across restarts. `System` follows the Windows display
+  language: Russian for Russian Windows and English otherwise. Field names stay English in
   both languages because they mirror manifest tag names; everything else translates.
 - Interface scale: the toolbar percentage button opens a menu from `75%` to `125%` in 5 %
   steps; `Ctrl + mouse wheel` steps the scale in the same 5 % increments over the window
@@ -191,8 +192,13 @@ files and edit their manifests — everything happens before Revit starts.
 ## Diagnostics and settings storage
 
 - Structured log: daily and 20 MB rolling files under `%LOCALAPPDATA%\Volocy\Revit.AddinManager\logs\`, retaining the newest 14 files.
-- Choices persist under `%APPDATA%\Volocy\Revit.AddinManager\` (`theme.txt`, `language.txt`,
-  `scale.txt`, `editor-scale.txt`); a missing or corrupt file falls back to the default value.
+- Choices persist in the first writable settings folder: `%APPDATA%\Volocy\Revit.AddinManager\`
+  first, then `%LOCALAPPDATA%`, the executable `settings` folder and its `temp\settings` fallback;
+  known files migrate to the chosen folder without overwriting newer values. Files are
+  `theme.txt`, `language.txt`, `scale.txt`, `editor-scale.txt`, `list-filters.json` and
+  `window-settings.json`; a missing, corrupt or out-of-range value falls back to the default value,
+  and a failed write keeps the in-memory choice. Layout, editor mode, split fractions, window bounds
+  and maximized state are restored between launches.
 
 ## Not yet
 

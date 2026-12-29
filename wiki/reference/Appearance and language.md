@@ -6,7 +6,7 @@ lang: en
 
 ## Theme and language
 
-The toolbar buttons cycle the theme (`System` → `Light` → `Dark`) and interface language (`System` → `Russian` → `English`). Changes apply immediately without a restart and show a toast. Settings are saved between launches.
+The toolbar buttons cycle the theme (`System` → `Light` → `Dark`) and interface language (`System` → `Russian` → `English`). Changes apply immediately without a restart and show a toast. Settings are saved between launches. The `System` language follows the Windows display language: Russian for Russian Windows and English otherwise.
 
 The theme covers the whole interface, including XML highlighting in the markup editor. XML field names stay English in both languages because they must match manifest tags.
 
