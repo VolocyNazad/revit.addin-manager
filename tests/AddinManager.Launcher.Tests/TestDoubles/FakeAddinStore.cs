@@ -7,7 +7,7 @@ namespace AddinManager.Launcher.Tests.TestDoubles;
 
 /// <summary>
 /// В памяти, без диска: тесты ViewModel'ей не должны зависеть от реального
-/// <see cref="System.IO.FileSystemWatcher"/>/файловой системы, чтобы проверить именно логику
+/// <see cref="FileSystemWatcher"/>/файловой системы, чтобы проверить именно логику
 /// ViewModel'я (кто кого дергает), а не поведение диска — то уже покрыто
 /// <c>AddinManager.Core.Tests</c> (другая сборка, отсюда без <c>cref</c>).
 /// Правило имени <c>.addin</c> берётся из общего <see cref="AddinFileNames"/>, а не копируется;

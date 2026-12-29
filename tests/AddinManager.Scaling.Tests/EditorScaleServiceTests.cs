@@ -1,5 +1,3 @@
-using System.IO;
-using AddinManager.Scaling;
 using AddinManager.Testing;
 using Xunit;
 
@@ -55,6 +53,17 @@ public sealed class EditorScaleServiceTests : IDisposable
         service.SetScalePercent(requested);
 
         Assert.Equal(expected, service.ScalePercent);
+    }
+
+    [Fact]
+    public void EmptyPath_KeepsChoiceInMemory()
+    {
+        var service = new EditorScaleService(string.Empty);
+
+        service.SetScalePercent(150);
+
+        Assert.Equal(150, service.ScalePercent);
+        Assert.Equal(1.5, service.ScaleFactor, precision: 6);
     }
 
     private string NewPath()

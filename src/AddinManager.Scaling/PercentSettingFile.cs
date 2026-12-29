@@ -13,6 +13,7 @@ internal static class PercentSettingFile
     /// <summary>Читает процент из файла или возвращает значение по умолчанию вне диапазона.</summary>
     internal static int Read(string storagePath, int defaultPercent, int minimumPercent, int maximumPercent)
     {
+        if (string.IsNullOrWhiteSpace(storagePath)) return defaultPercent;
         try
         {
             if (File.Exists(storagePath)
@@ -25,13 +26,9 @@ internal static class PercentSettingFile
                 && percent <= maximumPercent)
                 return percent;
         }
-        catch (IOException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            // Битый или недоступный файл выбора — откатываемся к значению по умолчанию.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Нет прав на чтение — откатываемся к значению по умолчанию.
+            // A missing or unwritable settings file keeps the previous value.
         }
 
         return defaultPercent;
@@ -40,6 +37,7 @@ internal static class PercentSettingFile
     /// <summary>Пишет процент в файл, создавая каталог настроек при необходимости.</summary>
     internal static void Write(string storagePath, int percent)
     {
+        if (string.IsNullOrWhiteSpace(storagePath)) return;
         try
         {
             string? directory = Path.GetDirectoryName(storagePath);
@@ -48,13 +46,9 @@ internal static class PercentSettingFile
 
             File.WriteAllText(storagePath, percent.ToString(CultureInfo.InvariantCulture));
         }
-        catch (IOException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            // Настройки — удобство, а не данные: без записи выбор просто не запомнится.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Нет прав на запись — выбор остаётся до конца сеанса.
+            // A missing or unwritable settings file keeps the previous value.
         }
     }
 }

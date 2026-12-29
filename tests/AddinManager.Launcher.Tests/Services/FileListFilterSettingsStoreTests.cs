@@ -1,7 +1,5 @@
 using System.IO;
 using AddinManager.Launcher.Services;
-using AddinManager.Launcher.Tests.TestDoubles;
-using AddinManager.Launcher.ViewModels;
 
 namespace AddinManager.Launcher.Tests.Services;
 
@@ -33,24 +31,15 @@ public sealed class FileListFilterSettingsStoreTests : IDisposable
         Assert.Equal(saved, loaded);
     }
 
-    [Fact]
-    public void Load_MissingFile_ReturnsDefaults() =>
-        Assert.Equal(FileListQuery.Default, new FileListFilterSettingsStore(NewPath()).Load());
-
-    [Fact]
-    public void Load_CorruptFile_ReturnsDefaults()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ not json")]
+    [InlineData("""{ "Scope": "Galaxy", "Enabled": "All", "SortOrder": "Name" }""")]
+    public void Load_MissingCorruptOrUnknownFile_ReturnsDefaults(string? content)
     {
         string path = NewPath();
-        File.WriteAllText(path, "{ not json");
-
-        Assert.Equal(FileListQuery.Default, new FileListFilterSettingsStore(path).Load());
-    }
-
-    [Fact]
-    public void Load_UnknownEnumName_ReturnsDefaults()
-    {
-        string path = NewPath();
-        File.WriteAllText(path, """{ "Scope": "Galaxy", "Enabled": "All", "SortOrder": "Name" }""");
+        if (content is not null)
+            File.WriteAllText(path, content);
 
         Assert.Equal(FileListQuery.Default, new FileListFilterSettingsStore(path).Load());
     }
@@ -109,6 +98,16 @@ public sealed class FileListFilterSettingsStoreTests : IDisposable
         File.WriteAllText(path, """{ "SearchText": "   " }""");
 
         Assert.Null(new FileListFilterSettingsStore(path).Load().SearchText);
+    }
+
+    [Fact]
+    public void EmptyPath_KeepsDefaultsAndDoesNotThrow()
+    {
+        var store = new FileListFilterSettingsStore(string.Empty);
+
+        store.Save(FileListQuery.Default with { SearchText = "query" });
+
+        Assert.Equal(FileListQuery.Default, store.Load());
     }
 
     private string NewPath()

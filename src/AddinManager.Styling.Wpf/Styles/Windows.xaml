@@ -11,12 +11,27 @@
         <Setter Property="ShowInTaskbar" Value="False" />
         <Setter Property="SizeToContent" Value="WidthAndHeight" />
         <Setter Property="WindowStyle" Value="None" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <Grid Margin="22">
+                        <Border
+                            Background="{DynamicResource DialogSurfaceBrush}"
+                            BorderBrush="{DynamicResource DialogBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Effect="{DynamicResource DialogShadowEffect}" />
+                        <ContentPresenter />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="DialogCardStyle" TargetType="Border">
         <Setter Property="Padding" Value="20,16" />
-        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CaptionHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DialogSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DialogBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="10" />
     </Style>

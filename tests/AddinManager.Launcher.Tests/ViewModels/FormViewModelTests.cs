@@ -4,6 +4,7 @@ using AddinManager.Core.Abstractions.Parsing;
 using AddinManager.Core.Manifests;
 using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
+using AddinManager.Launcher.Abstractions.Composition;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -202,7 +203,7 @@ public sealed class FormViewModelTests : IDisposable
 
     /// <summary>
     /// Пункты мульти-наборов обязан создавать контейнер через фабрику: форму собирает
-    /// <see cref="Launcher.Abstractions.Composition.ISelectableOptionViewModelFactory"/>
+    /// <see cref="ISelectableOptionViewModelFactory"/>
     /// (прямого <c>new</c> в прод-коде нет). Command-запись — единственная со значениями
     /// VisibilityMode/Discipline, на Application проверять нечего.
     /// </summary>

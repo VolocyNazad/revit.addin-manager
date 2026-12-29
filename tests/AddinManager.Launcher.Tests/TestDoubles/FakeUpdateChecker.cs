@@ -5,7 +5,7 @@ namespace AddinManager.Launcher.Tests.TestDoubles;
 
 /// <summary>
 /// Возвращает заданный результат проверки обновлений, не трогая сеть: тест проверяет поведение
-/// <see cref="Launcher.ViewModels.MainViewModel"/>, а не сам чекер.
+/// <see cref="MainViewModel"/>, а не сам чекер.
 /// </summary>
 public sealed class FakeUpdateChecker : IUpdateChecker
 {

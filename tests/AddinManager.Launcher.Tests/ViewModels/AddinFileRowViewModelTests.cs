@@ -1,5 +1,6 @@
 using System.IO;
 using AddinManager.Core.Abstractions.Parsing;
+using AddinManager.Core.Abstractions.Storage;
 using AddinManager.Core.Guard;
 using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
@@ -9,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace AddinManager.Launcher.Tests.ViewModels;
 
 /// <summary>
-/// Проверяет, что неудачный <see cref="AddinManager.Core.Abstractions.Storage.IAddinStore.SetEnabled"/> (например,
+/// Проверяет, что неудачный <see cref="IAddinStore.SetEnabled"/> (например,
 /// <see cref="UnauthorizedAccessException"/> для файла в области Machine — реальный случай,
 /// когда приложение запущено без прав администратора) не оставляет чекбокс строки в состоянии,
 /// которого на самом деле нет на диске, и что пользователь видит понятную причину, а не падает

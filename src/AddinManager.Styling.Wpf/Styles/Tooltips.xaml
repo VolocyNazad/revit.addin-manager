@@ -4,6 +4,7 @@
         <Setter Property="LayoutTransform" Value="{DynamicResource AppScaleTransform}" />
     </Style>
     <Style x:Key="CardToolTipStyle" TargetType="ToolTip">
+        <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}" />
         <Setter Property="HasDropShadow" Value="True" />
         <Setter Property="LayoutTransform" Value="{DynamicResource AppScaleTransform}" />
         <Setter Property="Placement" Value="Right" />
@@ -18,13 +19,14 @@
                         BorderThickness="1"
                         CornerRadius="10"
                         TextElement.Foreground="{DynamicResource AppForegroundBrush}">
-                        <ContentPresenter />
+                        <ContentPresenter TextElement.Foreground="{DynamicResource AppForegroundBrush}" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
     <Style x:Key="WarningCardToolTipStyle" TargetType="ToolTip">
+        <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}" />
         <Setter Property="HasDropShadow" Value="True" />
         <Setter Property="LayoutTransform" Value="{DynamicResource AppScaleTransform}" />
         <Setter Property="Placement" Value="Right" />
@@ -39,7 +41,7 @@
                         BorderThickness="1"
                         CornerRadius="10"
                         TextElement.Foreground="{DynamicResource AppForegroundBrush}">
-                        <ContentPresenter />
+                        <ContentPresenter TextElement.Foreground="{DynamicResource AppForegroundBrush}" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

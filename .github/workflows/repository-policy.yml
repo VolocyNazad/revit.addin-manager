@@ -26,6 +26,12 @@ jobs:
         shell: pwsh
         run: ./scripts/Validate-Repository.ps1
 
+      - name: Validate wiki sources
+        shell: pwsh
+        run: |
+          ./scripts/Prepare-Wiki.ps1
+          Remove-Item -LiteralPath .wiki-publish -Recurse -Force
+
       - name: Verify the pending changelog fragments
         shell: pwsh
         run: ./scripts/Update-Changelog.ps1 -Verify

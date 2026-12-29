@@ -1,4 +1,5 @@
 using AddinManager.Core.Abstractions.Parsing;
+using AddinManager.Core.Abstractions.Storage;
 using AddinManager.Core.Guard;
 using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
@@ -288,7 +289,7 @@ public sealed class FileSystemAddinStoreTests : IDisposable
 
     /// <summary>
     /// Документирует сам баг: если вызывающий код игнорирует возвращённую запись и продолжает
-    /// дергать <see cref="AddinManager.Core.Abstractions.Storage.IAddinStore.SetEnabled"/> со старой (см. контракт в IAddinStore),
+    /// дергать <see cref="IAddinStore.SetEnabled"/> со старой (см. контракт в IAddinStore),
     /// второй вызов молча ничего не делает (state кажется уже нужным), а третий падает —
     /// реальный файл к этому моменту лежит не там, где думает вызывающий код.
     /// </summary>

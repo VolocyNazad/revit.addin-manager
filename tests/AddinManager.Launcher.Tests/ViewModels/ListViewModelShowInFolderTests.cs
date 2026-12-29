@@ -1,3 +1,4 @@
+using AddinManager.Core.Manifests;
 using AddinManager.Core.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -75,5 +76,5 @@ public sealed class ListViewModelShowInFolderTests
         new(fileName, scope, version, enabled,
             FullPath: $@"C:\fake\{version}\{fileName}",
             VersionRootDirectory: $@"C:\fake\{version}",
-            Manifest: new AddinManager.Core.Manifests.AddinManifest([], null, null, null, null, [], [], []));
+            Manifest: new AddinManifest([], null, null, null, null, [], [], []));
 }

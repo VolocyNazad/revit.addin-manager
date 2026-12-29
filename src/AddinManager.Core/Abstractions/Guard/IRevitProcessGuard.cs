@@ -1,10 +1,11 @@
+using AddinManager.Core.Abstractions.Storage;
+
 namespace AddinManager.Core.Abstractions.Guard;
 
 /// <summary>
 /// Сторож запущенного Revit: пока жив процесс, окно показывает предупреждение (план,
 /// раздел 5). Реализации заменяемы через DI. Событие может прийти не из потока UI —
-/// та же оговорка, что у <see cref="Storage.IAddinChangeWatcher"/> (другая часть того же
-/// слоя, отсюда без <c>cref</c>): потребители маршалят сами.
+/// та же оговорка, что у <see cref="IAddinChangeWatcher"/>: потребители маршалят сами.
 /// </summary>
 public interface IRevitProcessGuard : IDisposable
 {

@@ -1,5 +1,8 @@
 using System.Reflection;
 using AddinManager.Core.Composition;
+using Mapping.ViewModels;
+using Mapping.Views;
+using SamePlace;
 
 namespace Mapping.Views
 {
@@ -39,24 +42,24 @@ namespace AddinManager.Core.Tests.Composition
 {
     public sealed class ViewModelNameMapperTests
     {
-        private static readonly Assembly Cases = typeof(Mapping.Views.CardView).Assembly;
+        private static readonly Assembly Cases = typeof(CardView).Assembly;
 
         [Fact]
         public void ViewsNamespace_MapsToViewModelsNamespace()
         {
-            Assert.Same(typeof(Mapping.ViewModels.CardViewModel), ViewModelNameMapper.ResolveViewModelType(typeof(Mapping.Views.CardView), Cases));
+            Assert.Same(typeof(CardViewModel), ViewModelNameMapper.ResolveViewModelType(typeof(CardView), Cases));
         }
 
         [Fact]
         public void SameNamespace_MapsByName()
         {
-            Assert.Same(typeof(SamePlace.BoxViewModel), ViewModelNameMapper.ResolveViewModelType(typeof(SamePlace.BoxView), Cases));
+            Assert.Same(typeof(BoxViewModel), ViewModelNameMapper.ResolveViewModelType(typeof(BoxView), Cases));
         }
 
         [Fact]
         public void MissingViewModel_ReturnsNull()
         {
-            Assert.Null(ViewModelNameMapper.ResolveViewModelType(typeof(Mapping.Views.OrphanView), Cases));
+            Assert.Null(ViewModelNameMapper.ResolveViewModelType(typeof(OrphanView), Cases));
         }
 
         [Fact]

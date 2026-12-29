@@ -1,10 +1,11 @@
+using AddinManager.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AddinManager.Launcher.ViewModels;
 
 /// <summary>
 /// Чипс-фильтр: подпись, значение и признак выбора. Коллекцию чипсов строит владелец
-/// (список или диалог) из <see cref="Core.RevitVersionCatalog"/>, поэтому список версий
+/// (список или диалог) из <see cref="RevitVersionCatalog"/>, поэтому список версий
 /// не дублируется в XAML и в моделях.
 /// </summary>
 public sealed partial class FilterChipViewModel : ObservableObject

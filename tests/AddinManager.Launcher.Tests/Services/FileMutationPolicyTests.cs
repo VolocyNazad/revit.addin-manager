@@ -10,20 +10,14 @@ namespace AddinManager.Launcher.Tests.Services;
 /// </summary>
 public sealed class FileMutationPolicyTests
 {
-    [Fact]
-    public void MachineScope_NotElevated_IsReadOnly()
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void MachineScope_IsReadOnlyWhenNotElevated(bool isElevated, bool expectedReadOnly)
     {
-        var policy = new FileMutationPolicy(isElevated: false);
+        var policy = new FileMutationPolicy(isElevated);
 
-        Assert.True(policy.IsReadOnly(NewFile(AddinScope.Machine)));
-    }
-
-    [Fact]
-    public void MachineScope_Elevated_IsWritable()
-    {
-        var policy = new FileMutationPolicy(isElevated: true);
-
-        Assert.False(policy.IsReadOnly(NewFile(AddinScope.Machine)));
+        Assert.Equal(expectedReadOnly, policy.IsReadOnly(NewFile(AddinScope.Machine)));
     }
 
     [Theory]

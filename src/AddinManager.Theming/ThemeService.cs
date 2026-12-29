@@ -1,14 +1,12 @@
+using System.IO;
 using AddinManager.Theming.Abstractions;
 
 namespace AddinManager.Theming;
 
-/// <summary>
-/// Управление темой: выбор хранится в файле, системная резолвится делегатом.
-/// Чистая логика без UI-зависимостей.
-/// </summary>
-/// <param name="isSystemDark">Делегат: темная ли сейчас системная тема.</param>
-/// <param name="storagePath">Файл выбора темы; путь собирает композиция.</param>
-public sealed class ThemeService(Func<bool> isSystemDark, string storagePath) : IThemeService
+/// <summary>Stores the theme choice and resolves it together with the system theme flag.</summary>
+/// <param name="isSystemDark">Returns whether Windows itself is dark right now.</param>
+/// <param name="storagePath">The theme preference file, or <see langword="null"/>.</param>
+public sealed class ThemeService(Func<bool> isSystemDark, string? storagePath) : IThemeService
 {
     private AppTheme? _cached;
 
@@ -34,27 +32,31 @@ public sealed class ThemeService(Func<bool> isSystemDark, string storagePath) : 
     public void SetTheme(AppTheme theme)
     {
         _cached = theme;
-        var directory = Path.GetDirectoryName(storagePath);
-        if (directory is not null)
-            Directory.CreateDirectory(directory);
-        File.WriteAllText(storagePath, theme.ToString());
+        if (string.IsNullOrWhiteSpace(storagePath)) return;
+        try
+        {
+            string? directory = Path.GetDirectoryName(storagePath);
+            if (directory is not null) Directory.CreateDirectory(directory);
+            File.WriteAllText(storagePath, theme.ToString());
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            // Settings are a convenience; the choice stays in memory.
+        }
     }
 
     private AppTheme Load()
     {
+        if (string.IsNullOrWhiteSpace(storagePath)) return AppTheme.System;
         try
         {
             if (File.Exists(storagePath)
-                && Enum.TryParse<AppTheme>(File.ReadAllText(storagePath).Trim(), out var theme))
+                && Enum.TryParse(File.ReadAllText(storagePath).Trim(), out AppTheme theme))
                 return theme;
         }
-        catch (IOException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            // Битый или недоступный файл выбора — откатываемся к System ниже.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Нет прав на чтение — откатываемся к System ниже.
+            // A missing or unreadable setting falls back to the system theme.
         }
 
         return AppTheme.System;

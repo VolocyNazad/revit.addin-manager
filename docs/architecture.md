@@ -27,14 +27,14 @@ This document records stable architectural rules. Implementation details belong 
 
 ## Themes
 
-- `ThemeService` persists `System`, `Light` or `Dark` under `%APPDATA%`; `IThemeService` exposes the chosen `Theme` and the effective `IsDark`. `MainWindow` applies the matching dictionary and re-applies it when the window reports a system theme change.
+- `ThemeService` persists `System`, `Light` or `Dark` in the resolved settings folder; a failed write keeps the in-memory choice. `IThemeService` exposes the chosen `Theme` and the effective `IsDark`. `MainWindow` applies the matching dictionary and re-applies it when the window reports a system theme change.
 - WPF dictionaries define the same keys for light and dark themes. Consumers use `DynamicResource`.
 - Each theme composes shared chrome (`Themes/Chrome/`, no application ties) and app-specific parts (`Themes/App/`, AvalonEdit highlighting); key parity inside both pairs is enforced by `AddinManager.Theming.Wpf.Tests`.
 - The system theme is read from the registry. Missing or invalid settings fall back to `System`.
 
 ## Interface scale
 
-- `AddinManager.Scaling` owns the UI-framework-agnostic `IAppScaleService` / `AppScaleService` (like `Localization` and `Theming`): it persists the chosen percentage (`scale.txt` under `%APPDATA%`), and a missing or invalid file falls back to 100 %. The same project owns `IEditorScaleService` / `EditorScaleService` for the markup editor's own scale (`editor-scale.txt`, 75–200 %): both services share the one-number `PercentSettingFile` helper. Scale is a multiplier on top of Windows per-monitor DPI, so the system DPI is not disabled or replaced; applying it to WPF stays in the launcher.
+- `AddinManager.Scaling` owns the UI-framework-agnostic `IAppScaleService` / `AppScaleService` (like `Localization` and `Theming`): it persists the chosen percentage (`scale.txt` in the resolved settings folder), and a missing, invalid or unwritable file falls back to 100 % or keeps the in-memory choice. The same project owns `IEditorScaleService` / `EditorScaleService` for the markup editor's own scale (`editor-scale.txt`, 75–200 %): both services share the one-number `PercentSettingFile` helper. Scale is a multiplier on top of Windows per-monitor DPI, so the system DPI is not disabled or replaced; applying it to WPF stays in the launcher.
 - Scaling uses one frozen `ScaleTransform` resource (`AppScaleTransform`): the attached `WindowScaleBehavior` on `MainWindow` replaces it on change and updates the `WindowChrome` caption height; dialog roots, context menus and tooltips bind to it via `DynamicResource`. Separate visual trees (popups, dialogs) therefore follow the same live scale. Scale behaves like zoom: it changes the content inside the current window, not the window size the user chose. The same behavior handles `Ctrl + mouse wheel` in `PreviewMouseWheel` before a pane's scroll viewer sees it, except when the wheel source is inside an AvalonEdit `TextEditor`.
 - The markup editor's scale is a separate multiplier on the `FontSize` AvalonEdit binds to `MarkupViewModel.EditorFontSize` (base 10 units at 100 %), so it composes with the window scale instead of replacing it. `AvalonEditMarkupBehavior` handles `Ctrl + mouse wheel` over the editor and steps the same presets as the percentage chip left of the find bar; `WindowScaleBehavior` skips sources inside a `TextEditor` so the wheel reaches the editor instead of scaling the window.
 - Dialog `MinWidth`/`MaxWidth` live on the scaled root border rather than the window, so `SizeToContent` grows and shrinks with the scale instead of clamping the unscaled window.
@@ -47,7 +47,7 @@ This document records stable architectural rules. Implementation details belong 
 
 ## Localization
 
-- `LocalizationService` persists `System`, `Russian` or `English` and applies `CurrentUICulture` and `DefaultThreadCurrentUICulture`.
+- `LocalizationService` persists `System`, `Russian` or `English` and applies `CurrentUICulture` and `DefaultThreadCurrentUICulture`. The system choice resolves to `ru` for Russian Windows and `en` for every other system language; a failed write keeps the in-memory choice.
 - UI strings come from `IStringLocalizer<T>` resources next to their owning types. Neutral resources are English; Russian resources are satellites.
 - Language changes are live. View models refresh their displayed values; list rows are recreated when necessary.
 - Manifest field and tag names remain English in both languages.
@@ -67,6 +67,7 @@ This document records stable architectural rules. Implementation details belong 
 
 - `EditorView` exposes independent Form, Markup and Settings modes.
 - The editor zone renders one shared header for every mode, including the combined entries+form and entries+markup modes: file name, meta line, unsaved badge, Save/Discard routed to the visible pane and that pane's error. Sub-panes do not repeat the header; `EditorViewModel` receives the pane state through `ISavablePane` and the file through `IFileSelection`.
+- Layout, editor mode and split fractions are persisted through `IWindowSettings` (`WindowSettingsService`, `window-settings.json`) injected into the view models; `WindowSettingsBehavior` restores and saves window bounds and maximized state. Values are normalized and invalid files fall back to defaults; the view's code-behind only attaches the behavior.
 - The Markup mode uses AvalonEdit and reparses text for diagnostics. Saves go through the same parser and atomic markup service as structured editing.
 - AvalonEdit mechanics live in attached behaviors (`AvalonEditMarkupBehavior` for text/selection/diagnostic sync and the syntax palette, `AvalonEditSearchBehavior` for the find bar and its keyboard bindings); the view's code-behind only composes view and model.
 - Markup diagnostic spans (empty required fields, unknown entry type, duplicate `AddInId` inside the file or across files of one version, the selected entry's block) come from the headless `MarkupDiagnostics` in Core (`MarkupSpan`); the view model only hands them to AvalonEdit rendering.

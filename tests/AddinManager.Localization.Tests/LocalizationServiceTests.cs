@@ -10,39 +10,31 @@ namespace AddinManager.Localization.Tests;
 /// </summary>
 public sealed class LocalizationServiceTests
 {
-    [Fact]
-    public void MissingFile_DefaultsToSystem()
-    {
-        var service = new LocalizationService(() => new CultureInfo("en"), StoragePath());
-
-        Assert.Equal(AppLanguage.System, service.Language);
-    }
-
-    [Fact]
-    public void CorruptFile_DefaultsToSystem()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("not-a-language")]
+    public void MissingOrCorruptFile_DefaultsToSystem(string? content)
     {
         var path = StoragePath();
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, "not-a-language");
+        if (content is not null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, content);
+        }
         var service = new LocalizationService(() => new CultureInfo("en"), path);
 
         Assert.Equal(AppLanguage.System, service.Language);
     }
 
-    [Fact]
-    public void System_RussianOperatingSystem_ResolvesRussian()
+    [Theory]
+    [InlineData("ru-RU", "ru")]
+    [InlineData("en-US", "en")]
+    [InlineData("de-DE", "en")]
+    public void System_ResolvesCultureFromOperatingSystem(string cultureName, string expectedLanguage)
     {
-        var service = new LocalizationService(() => new CultureInfo("ru-RU"), StoragePath());
+        var service = new LocalizationService(() => new CultureInfo(cultureName), StoragePath());
 
-        Assert.Equal("ru", service.Culture.TwoLetterISOLanguageName);
-    }
-
-    [Fact]
-    public void System_NonRussianOperatingSystem_ResolvesEnglish()
-    {
-        var service = new LocalizationService(() => new CultureInfo("en-US"), StoragePath());
-
-        Assert.Equal("en", service.Culture.TwoLetterISOLanguageName);
+        Assert.Equal(expectedLanguage, service.Culture.TwoLetterISOLanguageName);
     }
 
     [Fact]
@@ -90,6 +82,17 @@ public sealed class LocalizationServiceTests
             CultureInfo.CurrentUICulture = previousUiCulture;
             CultureInfo.DefaultThreadCurrentUICulture = previousDefaultCulture;
         }
+    }
+
+    [Fact]
+    public void SetLanguage_WithoutStorage_ChangesLanguageInMemory()
+    {
+        var service = new LocalizationService(() => new CultureInfo("en"), null);
+
+        service.SetLanguage(AppLanguage.Russian);
+
+        Assert.Equal(AppLanguage.Russian, service.Language);
+        Assert.Equal("ru", service.Culture.TwoLetterISOLanguageName);
     }
 
     private static string StoragePath() =>

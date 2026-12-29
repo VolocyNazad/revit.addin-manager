@@ -25,23 +25,18 @@ public sealed class AddinManifestValidatorTests
         Assert.Empty(issues);
     }
 
-    [Fact]
-    public void Validate_EmptyAssembly_ReportsEmptyRequiredValueForTheEntry()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Validate_EmptyRequiredField_ReportsEmptyRequiredValueForTheEntry(bool fullClassName)
     {
-        IReadOnlyList<ManifestIssue> issues = AddinManifestValidator.Validate(
-            NewManifest(NewEntry(FirstId, assembly: string.Empty)));
+        AddinEntry entry = fullClassName
+            ? NewEntry(FirstId, fullClassName: string.Empty)
+            : NewEntry(FirstId, assembly: string.Empty);
+        IReadOnlyList<ManifestIssue> issues = AddinManifestValidator.Validate(NewManifest(entry));
 
         ManifestIssue issue = Assert.Single(issues, item => item.Kind == ManifestIssueKind.EmptyRequiredValue);
         Assert.Equal(FirstId, issue.AddInId);
-    }
-
-    [Fact]
-    public void Validate_EmptyFullClassName_ReportsEmptyRequiredValue()
-    {
-        IReadOnlyList<ManifestIssue> issues = AddinManifestValidator.Validate(
-            NewManifest(NewEntry(FirstId, fullClassName: string.Empty)));
-
-        Assert.Single(issues, item => item.Kind == ManifestIssueKind.EmptyRequiredValue);
     }
 
     [Fact]

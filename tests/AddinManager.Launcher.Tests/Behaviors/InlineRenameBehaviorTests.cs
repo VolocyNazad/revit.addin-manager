@@ -14,34 +14,17 @@ public sealed class InlineRenameBehaviorTests
 {
     private static readonly XNamespace BehaviorsNamespace = "clr-namespace:AddinManager.Launcher.Behaviors";
 
-    [Fact]
-    public void TryHandleKey_Enter_CommitsRename()
+    [Theory]
+    [InlineData(Key.Enter, true, 1, 0)]
+    [InlineData(Key.Escape, true, 0, 1)]
+    [InlineData(Key.A, false, 0, 0)]
+    public void TryHandleKey_HandlesOnlyRenameKeys(Key key, bool expectedHandled, int expectedCommits, int expectedCancels)
     {
         var row = new TestRow();
 
-        Assert.True(InlineRenameBehavior.TryHandleKey(row, Key.Enter));
-        Assert.Equal(1, row.CommitCount);
-        Assert.Equal(0, row.CancelCount);
-    }
-
-    [Fact]
-    public void TryHandleKey_Escape_CancelsRename()
-    {
-        var row = new TestRow();
-
-        Assert.True(InlineRenameBehavior.TryHandleKey(row, Key.Escape));
-        Assert.Equal(0, row.CommitCount);
-        Assert.Equal(1, row.CancelCount);
-    }
-
-    [Fact]
-    public void TryHandleKey_OtherKey_IsIgnored()
-    {
-        var row = new TestRow();
-
-        Assert.False(InlineRenameBehavior.TryHandleKey(row, Key.A));
-        Assert.Equal(0, row.CommitCount);
-        Assert.Equal(0, row.CancelCount);
+        Assert.Equal(expectedHandled, InlineRenameBehavior.TryHandleKey(row, key));
+        Assert.Equal(expectedCommits, row.CommitCount);
+        Assert.Equal(expectedCancels, row.CancelCount);
     }
 
     [Fact]

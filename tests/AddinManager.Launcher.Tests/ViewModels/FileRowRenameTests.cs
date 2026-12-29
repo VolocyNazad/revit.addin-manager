@@ -1,4 +1,5 @@
 using System.IO;
+using AddinManager.Core.Abstractions.Storage;
 using AddinManager.Core.Manifests;
 using AddinManager.Core.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -7,7 +8,7 @@ namespace AddinManager.Launcher.Tests.ViewModels;
 
 /// <summary>
 /// Встроенное переименование строки списка: F2/меню включают поле с текущим именем, Enter
-/// сохраняет через <see cref="AddinManager.Core.Abstractions.Storage.IAddinStore.Rename"/>,
+/// сохраняет через <see cref="IAddinStore.Rename"/>,
 /// Esc отменяет, ошибка сервиса показывается в строке и не меняет имя.
 /// </summary>
 public sealed class FileRowRenameTests

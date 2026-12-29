@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO;
+using System.Windows.Input;
 using AddinManager.Core.Abstractions.Guard;
 using AddinManager.Core.Abstractions.Manifests;
 using AddinManager.Core.Abstractions.Parsing;
@@ -8,6 +9,7 @@ using AddinManager.Core.Guard;
 using AddinManager.Core.Manifests;
 using AddinManager.Core.Parsing;
 using AddinManager.Launcher.Abstractions.Services;
+using AddinManager.Launcher.Converters;
 using AddinManager.Localization.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -41,10 +43,10 @@ public sealed partial class ManifestSettingsViewModel : ObservableObject, ISavab
     private bool _loading;
 
     /// <inheritdoc />
-    System.Windows.Input.ICommand ISavablePane.SaveCommand => SaveCommand;
+    ICommand ISavablePane.SaveCommand => SaveCommand;
 
     /// <inheritdoc />
-    System.Windows.Input.ICommand ISavablePane.DiscardCommand => DiscardCommand;
+    ICommand ISavablePane.DiscardCommand => DiscardCommand;
 
     /// <summary>Создает подпанель и сразу читает блок настроек уже выбранного файла.</summary>
     /// <param name="fileSelection">Выбор файла — источник подпанели.</param>
@@ -154,7 +156,7 @@ public sealed partial class ManifestSettingsViewModel : ObservableObject, ISavab
     /// <summary>
     /// Переключает <see cref="UseRevitContext"/> чипами "Не задано"/"Да"/"Нет" — теми же
     /// маркерами (<c>"Unset"</c>/<c>"True"</c>/<c>"False"</c>), что читает
-    /// <see cref="Converters.NullableBoolStateToOpacityConverter"/> для подсветки активного.
+    /// <see cref="NullableBoolStateToOpacityConverter"/> для подсветки активного.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
     private void SetUseRevitContext(string state) =>

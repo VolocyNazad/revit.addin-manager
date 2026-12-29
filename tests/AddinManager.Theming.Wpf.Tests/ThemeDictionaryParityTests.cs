@@ -10,16 +10,12 @@ namespace AddinManager.Theming.Wpf.Tests;
 /// </summary>
 public sealed class ThemeDictionaryParityTests
 {
-    [Fact]
-    public void ChromeDictionaries_DefineSameKeys()
+    [Theory]
+    [InlineData("Chrome")]
+    [InlineData("App")]
+    public void LightAndDarkDictionaries_DefineSameKeys(string family)
     {
-        Assert.Equal(ReadKeys("Chrome/Light.xaml"), ReadKeys("Chrome/Dark.xaml"));
-    }
-
-    [Fact]
-    public void AppDictionaries_DefineSameKeys()
-    {
-        Assert.Equal(ReadKeys("App/Light.xaml"), ReadKeys("App/Dark.xaml"));
+        Assert.Equal(ReadKeys($"{family}/Light.xaml"), ReadKeys($"{family}/Dark.xaml"));
     }
 
     private static List<string> ReadKeys(string relativePath)

@@ -21,7 +21,6 @@
     <File Path="docs/architecture.md" />
     <File Path="docs/FEATURES.md" />
     <File Path="docs/repository.md" />
-    <File Path="docs/WIKI.md" />
   </Folder>
   <Folder Name="/docs/policies/">
     <File Path="docs/policies/README.md" />
@@ -39,12 +38,67 @@
     <File Path="docs/policies/logging.md" />
     <File Path="docs/policies/wiki.md" />
   </Folder>
+  <Folder Name="/docs/wiki/">
+    <File Path="docs/wiki/README.md" />
+  </Folder>
   <Folder Name="/scripts/">
     <File Path="scripts/Clear-BuildOutput.ps1" />
     <File Path="scripts/Invoke-HeadlessTests.ps1" />
+    <File Path="scripts/Prepare-Wiki.ps1" />
     <File Path="scripts/Update-Changelog.ps1" />
     <File Path="scripts/Validate-Repository.ps1" />
     <File Path="scripts/Verify-Release.ps1" />
+  </Folder>
+  <Folder Name="/wiki/">
+    <File Path="wiki/Documentation.md" />
+    <File Path="wiki/English.md" />
+    <File Path="wiki/Home.md" />
+  </Folder>
+  <Folder Name="/wiki/getting-started/">
+    <File Path="wiki/getting-started/Installation.md" />
+    <File Path="wiki/getting-started/Manifest editor.md" />
+    <File Path="wiki/getting-started/Plugin list.md" />
+  </Folder>
+  <Folder Name="/wiki/reference/">
+    <File Path="wiki/reference/Appearance and language.md" />
+    <File Path="wiki/reference/Diagnostics and help.md" />
+    <File Path="wiki/reference/Keyboard shortcuts.md" />
+    <File Path="wiki/reference/Safety restrictions.md" />
+  </Folder>
+  <Folder Name="/wiki/assets/">
+    <File Path="wiki/assets/add-entry-dialog-en.png" />
+    <File Path="wiki/assets/add-entry-dialog-ru.png" />
+    <File Path="wiki/assets/conflict-warning-en.png" />
+    <File Path="wiki/assets/conflict-warning-ru.png" />
+    <File Path="wiki/assets/dark-theme-en.png" />
+    <File Path="wiki/assets/dark-theme-ru.png" />
+    <File Path="wiki/assets/main-window-en.png" />
+    <File Path="wiki/assets/main-window-ru.png" />
+    <File Path="wiki/assets/markup-search-en.png" />
+    <File Path="wiki/assets/markup-search-ru.png" />
+    <File Path="wiki/assets/move-dialog-en.png" />
+    <File Path="wiki/assets/move-dialog-ru.png" />
+    <File Path="wiki/assets/new-file-dialog-en.png" />
+    <File Path="wiki/assets/new-file-dialog-ru.png" />
+    <File Path="wiki/assets/revit-running-en.png" />
+    <File Path="wiki/assets/revit-running-ru.png" />
+    <File Path="wiki/assets/settings-en.png" />
+    <File Path="wiki/assets/settings-ru.png" />
+  </Folder>
+  <Folder Name="/wiki/ru/">
+    <File Path="wiki/ru/Документация.md" />
+    <File Path="wiki/ru/Русский.md" />
+  </Folder>
+  <Folder Name="/wiki/ru/Начало работы/">
+    <File Path="wiki/ru/Начало работы/Редактор манифеста.md" />
+    <File Path="wiki/ru/Начало работы/Список плагинов.md" />
+    <File Path="wiki/ru/Начало работы/Установка.md" />
+  </Folder>
+  <Folder Name="/wiki/ru/Справочник/">
+    <File Path="wiki/ru/Справочник/Внешний вид и язык.md" />
+    <File Path="wiki/ru/Справочник/Горячие клавиши.md" />
+    <File Path="wiki/ru/Справочник/Диагностика и помощь.md" />
+    <File Path="wiki/ru/Справочник/Ограничения безопасности.md" />
   </Folder>
   <Folder Name="/.github/">
     <File Path=".github/dependabot.yml" />

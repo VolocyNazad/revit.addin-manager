@@ -36,8 +36,9 @@ Before submitting a pull request, check the items that apply to the change:
   when user-visible behaviour or text changes.
 - Review logging for significant operations, refusals and failures when behaviour
   changes; follow the [logging policy](docs/policies/logging.md).
-- Update the user guide and its repository links when user documentation changes, as the
-  [wiki policy](docs/policies/wiki.md) requires.
+- Update the affected English page under `wiki/` and its `wiki/ru/` mirror when user documentation
+  changes, following the [wiki writing guide](docs/wiki/README.md) and the
+  [wiki policy](docs/policies/wiki.md).
 - Add the changelog fragment when the change is user-visible.
 - Confirm relevant CI checks pass before merging.
 
@@ -67,6 +68,8 @@ workflow or the changelog:
 
 ```powershell
 ./scripts/Validate-Repository.ps1
+pwsh ./scripts/Prepare-Wiki.ps1
+Remove-Item .wiki-publish -Recurse -Force
 ./scripts/Update-Changelog.ps1 -Verify
 ./scripts/Verify-Release.ps1
 ```

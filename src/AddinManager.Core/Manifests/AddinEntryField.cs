@@ -1,10 +1,12 @@
+using AddinManager.Core.Abstractions.Manifests;
+
 namespace AddinManager.Core.Manifests;
 
 /// <summary>
 /// Опциональное поле записи AddIn, чья видимость в форме зависит от <see cref="AddinEntryType"/>
 /// (план, раздел 6 — "Foreign-Type fields are fully hidden"). <c>Assembly</c>/<c>AddInId</c>/
 /// <c>FullClassName</c> сюда не входят — они обязательны и показываются для любого типа, см.
-/// <see cref="AddinManager.Core.Abstractions.Manifests.IManifestSchema"/>.
+/// <see cref="IManifestSchema"/>.
 /// </summary>
 public enum AddinEntryField
 {

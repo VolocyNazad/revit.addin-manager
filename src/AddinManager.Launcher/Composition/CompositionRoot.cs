@@ -46,12 +46,26 @@ public static class CompositionRoot
         // remark: resx лежат рядом с классами: пустой ResourcesPath оставляет базовым именем
         // полное имя типа — IStringLocalizer{Class} резолвится без соглашений.
         services.AddLocalization(options => options.ResourcesPath = string.Empty);
-        string settingsDirectory = Path.Combine(
+        string roamingSettings = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             ProductIdentity.CompanyDirectoryName,
             ProductIdentity.ProductDirectoryName);
+        string localSettings = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            ProductIdentity.CompanyDirectoryName,
+            ProductIdentity.ProductDirectoryName);
+        string settingsDirectory = SettingsLocator.Resolve(
+        [
+            roamingSettings,
+            localSettings,
+            Path.Combine(AppContext.BaseDirectory, "settings"),
+            Path.Combine(AppContext.BaseDirectory, "temp", "settings"),
+        ]);
+        SettingsLocator.Migrate(roamingSettings, settingsDirectory);
+        if (!string.Equals(settingsDirectory, localSettings, StringComparison.OrdinalIgnoreCase))
+            SettingsLocator.Migrate(localSettings, settingsDirectory);
         var localizationService = new LocalizationService(
-            () => CultureInfo.CurrentUICulture,
+            () => CultureInfo.InstalledUICulture,
             Path.Combine(settingsDirectory, ProductIdentity.LanguageFileName));
         localizationService.ApplyCurrentCulture();
         services.AddSingleton<ILocalizationService>(localizationService);
@@ -68,6 +82,8 @@ public static class CompositionRoot
         // Оси списка файлов: поиск, фильтры, сортировка и группировка между запусками.
         services.AddSingleton<IListFilterSettingsStore>(_ => new FileListFilterSettingsStore(
             Path.Combine(settingsDirectory, ProductIdentity.ListFiltersFileName)));
+        services.AddSingleton<IWindowSettings>(_ => new WindowSettingsService(
+            Path.Combine(settingsDirectory, ProductIdentity.WindowSettingsFileName)));
         services.AddSingleton<IAddinManifestParser, LinqToXmlAddinManifestParser>();
         services.AddSingleton<IFileRecycler, ShellFileRecycler>();
         services.AddSingleton<IAddinStore, FileSystemAddinStore>();

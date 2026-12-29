@@ -17,44 +17,18 @@ public sealed class EntriesViewModelSearchTests : IDisposable
     private readonly IAddinManifestParser _parser =
         new LinqToXmlAddinManifestParser(TestLocalization.For<LinqToXmlAddinManifestParser>());
 
-    [Fact]
-    public void SearchText_MatchesDisplayName()
+    [Theory]
+    [InlineData("first", "First")]
+    [InlineData("command", "Second")]
+    [InlineData("b.dll", "Second")]
+    [InlineData("a.first", "First")]
+    public void SearchText_MatchesAnyEntryField(string query, string expectedDisplayName)
     {
         var entries = NewEntries();
 
-        entries.SearchText = "first";
+        entries.SearchText = query;
 
-        Assert.Equal("First", entries.EntriesView.Cast<AddinEntryRowViewModel>().Single().DisplayName);
-    }
-
-    [Fact]
-    public void SearchText_MatchesType()
-    {
-        var entries = NewEntries();
-
-        entries.SearchText = "command";
-
-        Assert.Equal("Second", entries.EntriesView.Cast<AddinEntryRowViewModel>().Single().DisplayName);
-    }
-
-    [Fact]
-    public void SearchText_MatchesAssemblyPath()
-    {
-        var entries = NewEntries();
-
-        entries.SearchText = "b.dll";
-
-        Assert.Equal("Second", entries.EntriesView.Cast<AddinEntryRowViewModel>().Single().DisplayName);
-    }
-
-    [Fact]
-    public void SearchText_MatchesFullClassName()
-    {
-        var entries = NewEntries();
-
-        entries.SearchText = "a.first";
-
-        Assert.Equal("First", entries.EntriesView.Cast<AddinEntryRowViewModel>().Single().DisplayName);
+        Assert.Equal(expectedDisplayName, entries.EntriesView.Cast<AddinEntryRowViewModel>().Single().DisplayName);
     }
 
     [Fact]

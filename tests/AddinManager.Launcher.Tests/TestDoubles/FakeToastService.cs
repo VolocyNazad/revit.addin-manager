@@ -5,7 +5,7 @@ namespace AddinManager.Launcher.Tests.TestDoubles;
 
 /// <summary>
 /// Пишет просьбы в список вместо рассылки: тест убеждается, что зона просит тост, а
-/// <see cref="Launcher.ViewModels.MainViewModel"/> — что чужую просьбу показывает.
+/// <see cref="MainViewModel"/> — что чужую просьбу показывает.
 /// </summary>
 public sealed class FakeToastService : IToastService
 {

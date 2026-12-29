@@ -11,6 +11,7 @@
     <PackageReference Include="ModularPipelines.DotNet" />
     <PackageReference Include="ModularPipelines.Git" />
     <PackageReference Include="Shouldly" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\src\AddinManager.Core\Abstractions\ProductIdentity.cs" Link="ProductIdentity.cs" />
