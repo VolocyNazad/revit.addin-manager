@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using AddinManager.Core.Abstractions;
 using WixSharp;
+using File = System.IO.File;
 
 // Stable product family id: never change, otherwise MajorUpgrade stops replacing old installs.
 const string UpgradeCode = "e71ca8ca-d5e5-4a8a-a692-06a1fb708156";
@@ -93,7 +94,7 @@ static void CopyRuntimeFiles(string sourceDirectory, string targetDirectory)
 
         string destination = Path.Combine(targetDirectory, Path.GetRelativePath(sourceDirectory, file));
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-        System.IO.File.Copy(file, destination);
+        File.Copy(file, destination);
     }
 }
 

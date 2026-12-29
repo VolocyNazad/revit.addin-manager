@@ -7,25 +7,17 @@ namespace AddinManager.Launcher.Tests.ViewModels;
 /// </summary>
 public sealed class ConfirmDialogViewModelTests
 {
-    [Fact]
-    public void Yes_SetsTrue()
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void ChoiceCommand_SetsResult(bool confirm, bool expectedResult)
     {
         var model = new ConfirmDialogViewModel(TestLocalization.For<ConfirmDialogViewModel>());
         Assert.Null(model.Result);
 
-        model.YesCommand.Execute(null);
+        (confirm ? model.YesCommand : model.NoCommand).Execute(null);
 
-        Assert.True(model.Result);
-    }
-
-    [Fact]
-    public void No_SetsFalse()
-    {
-        var model = new ConfirmDialogViewModel(TestLocalization.For<ConfirmDialogViewModel>());
-
-        model.NoCommand.Execute(null);
-
-        Assert.False(model.Result);
+        Assert.Equal(expectedResult, model.Result);
     }
 
     [Fact]

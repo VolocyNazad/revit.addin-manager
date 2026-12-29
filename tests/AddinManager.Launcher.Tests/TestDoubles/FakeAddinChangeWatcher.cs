@@ -1,10 +1,11 @@
+using System.IO;
 using AddinManager.Core.Abstractions.Storage;
 
 namespace AddinManager.Launcher.Tests.TestDoubles;
 
 /// <summary>
 /// Слежение не запускается по-настоящему — <see cref="Raise"/> позволяет тесту сымитировать
-/// "диск изменился" синхронно, без реального <see cref="System.IO.FileSystemWatcher"/> и без
+/// "диск изменился" синхронно, без реального <see cref="FileSystemWatcher"/> и без
 /// ожидания дебаунса.
 /// </summary>
 public sealed class FakeAddinChangeWatcher : IAddinChangeWatcher

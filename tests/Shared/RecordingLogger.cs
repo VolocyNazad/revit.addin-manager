@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AddinManager.Testing;
 
 /// <summary>
 /// Записывает каждый вызов <see cref="ILogger"/> вместо того, чтобы никуда не писать (в отличие
-/// от <see cref="Microsoft.Extensions.Logging.Abstractions.NullLogger{T}"/>, который тесты берут
+/// от <see cref="NullLogger{T}"/>, который тесты берут
 /// по умолчанию) — нужен там, где сам факт и уровень логирования конкретного события — часть
 /// проверяемого поведения ("это обязано быть залогировано"), а не просто побочный эффект.
 /// Хранит и шаблон, и структурированные поля, поэтому проверка не ломается от формулировки или

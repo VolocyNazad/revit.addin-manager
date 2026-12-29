@@ -21,41 +21,26 @@ public sealed class PollingRevitProcessGuardTests
         Assert.Equal(Versions("2024"), guard.RunningVersions);
     }
 
-    [Fact]
-    public void CheckNow_Transition_RaisesChangedOnce()
+    [Theory]
+    [InlineData(null, "2024")]
+    [InlineData("2024", "2025")]
+    public void CheckNow_VersionChange_RaisesChangedOnce(string? initialVersion, string nextVersion)
     {
-        var versions = Versions();
+        var versions = initialVersion is null ? Versions() : Versions(initialVersion);
         using var guard = new PollingRevitProcessGuard(() => versions, TimeSpan.FromHours(1));
         guard.Start();
         var raised = 0;
         guard.Changed += (_, _) => raised++;
 
-        versions = Versions("2024");
+        versions = Versions(nextVersion);
         guard.CheckNow();
 
         Assert.True(guard.IsRunning);
-        Assert.Equal(Versions("2024"), guard.RunningVersions);
+        Assert.Equal(Versions(nextVersion), guard.RunningVersions);
         Assert.Equal(1, raised);
 
         guard.CheckNow();
 
-        Assert.Equal(1, raised);
-    }
-
-    [Fact]
-    public void CheckNow_VersionSwapWhileRunning_RaisesChanged()
-    {
-        var versions = Versions("2024");
-        using var guard = new PollingRevitProcessGuard(() => versions, TimeSpan.FromHours(1));
-        guard.Start();
-        var raised = 0;
-        guard.Changed += (_, _) => raised++;
-
-        versions = Versions("2025");
-        guard.CheckNow();
-
-        Assert.True(guard.IsRunning);
-        Assert.Equal(Versions("2025"), guard.RunningVersions);
         Assert.Equal(1, raised);
     }
 

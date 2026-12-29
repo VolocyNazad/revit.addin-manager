@@ -1,5 +1,4 @@
 using System.IO;
-using AddinManager.Launcher.Services;
 using AddinManager.Theming;
 
 namespace AddinManager.Launcher.Tests.ViewModels;

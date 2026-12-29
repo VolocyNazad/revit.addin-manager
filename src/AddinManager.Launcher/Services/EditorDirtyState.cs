@@ -1,10 +1,13 @@
+using AddinManager.Launcher.Abstractions.Services;
+using AddinManager.Launcher.ViewModels;
+
 namespace AddinManager.Launcher.Services;
 
 /// <summary>
-/// Изменяемое состояние грязного редактора: <see cref="ViewModels.EditorViewModel"/> обновляет
-/// его при смене панели/правок, а <see cref="ViewModels.ListViewModel"/> читает перед переносом.
+/// Изменяемое состояние грязного редактора: <see cref="EditorViewModel"/> обновляет
+/// его при смене панели/правок, а <see cref="ListViewModel"/> читает перед переносом.
 /// </summary>
-public sealed class EditorDirtyState : Abstractions.Services.IEditorDirtyState
+public sealed class EditorDirtyState : IEditorDirtyState
 {
     private Func<bool>? _save;
 

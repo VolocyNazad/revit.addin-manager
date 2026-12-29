@@ -1,5 +1,7 @@
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
+using System.Windows.Input;
 using AddinManager.Core.Abstractions.Guard;
 using AddinManager.Core.Abstractions.Storage;
 using AddinManager.Core.Diagnostics;
@@ -38,10 +40,10 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
     private bool _loading;
 
     /// <inheritdoc />
-    System.Windows.Input.ICommand ISavablePane.SaveCommand => SaveCommand;
+    ICommand ISavablePane.SaveCommand => SaveCommand;
 
     /// <inheritdoc />
-    System.Windows.Input.ICommand ISavablePane.DiscardCommand => DiscardCommand;
+    ICommand ISavablePane.DiscardCommand => DiscardCommand;
 
     [ObservableProperty]
     private AddinFileRowViewModel? _selectedFile;
@@ -385,7 +387,7 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
     /// новое). Внешнее множество собирается здесь же, чтобы правка текста не требовала
     /// отдельного уведомления от списка.
     /// </summary>
-    private void OnCatalogFilesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    private void OnCatalogFilesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         RefreshExternalIds();
         UpdateDiagnosticSpans();

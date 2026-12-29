@@ -1,3 +1,4 @@
+using System.IO;
 using AddinManager.Core.Storage;
 using AddinManager.Launcher.Services;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -51,7 +52,7 @@ public sealed class ListViewModelAddFileTests
             NewFileResult = new NewFileOptions("A", AddinScope.User, "2025", Disabled: false),
         };
         var list = NewList(store, dialog);
-        store.ThrowOnNextCreateFile = new System.IO.IOException("boom");
+        store.ThrowOnNextCreateFile = new IOException("boom");
 
         list.AddFileCommand.Execute(null);
 

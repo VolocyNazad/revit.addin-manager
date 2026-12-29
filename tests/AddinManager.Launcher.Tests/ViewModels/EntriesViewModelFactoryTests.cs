@@ -1,12 +1,13 @@
 using AddinManager.Core.Abstractions.Parsing;
 using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
+using AddinManager.Launcher.Abstractions.Composition;
 
 namespace AddinManager.Launcher.Tests.ViewModels;
 
 /// <summary>
 /// Строки записей обязан создавать контейнер через фабрику: подпанель читает файл, а сами
-/// строки собирает <see cref="Launcher.Abstractions.Composition.IAddinEntryRowViewModelFactory"/> (прямого <c>new</c> в
+/// строки собирает <see cref="IAddinEntryRowViewModelFactory"/> (прямого <c>new</c> в
 /// прод-коде нет — см. политику в docs/policies/development.md, другая сборка, отсюда без
 /// <c>cref</c> на сам документ).
 /// </summary>

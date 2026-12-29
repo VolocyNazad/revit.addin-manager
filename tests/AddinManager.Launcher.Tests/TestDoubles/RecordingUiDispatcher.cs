@@ -1,10 +1,11 @@
+using System.Windows.Threading;
 using AddinManager.Launcher.Abstractions.Services;
 
 namespace AddinManager.Launcher.Tests.TestDoubles;
 
 /// <summary>
 /// Выполняет действие немедленно и синхронно (тестам не нужен настоящий WPF
-/// <see cref="System.Windows.Threading.Dispatcher"/>/поток UI), но считает вызовы — так тест
+/// <see cref="Dispatcher"/>/поток UI), но считает вызовы — так тест
 /// может убедиться, что маршалинг вообще происходит через этот сервис, а не мимо него.
 /// </summary>
 public sealed class RecordingUiDispatcher : IUiDispatcher

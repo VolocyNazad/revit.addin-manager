@@ -13,7 +13,7 @@ namespace AddinManager.Launcher.Services;
 /// Каталог .addin-файлов зоны списка: сканирует все поддерживаемые версии Revit, пересоздаёт
 /// строки через фабрику, сохраняет пакетную отметку по идентичности и пересчитывает
 /// кросс-файловые предупреждения. Выбор файла и представление остаются у
-/// <see cref="ViewModels.ListViewModel"/> — каталог их не трогает.
+/// <see cref="ListViewModel"/> — каталог их не трогает.
 /// </summary>
 public sealed class FileCatalog(
     IAddinStore store,

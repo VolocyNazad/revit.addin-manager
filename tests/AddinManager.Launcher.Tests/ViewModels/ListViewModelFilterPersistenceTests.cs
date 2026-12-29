@@ -1,7 +1,5 @@
 using AddinManager.Core.Manifests;
 using AddinManager.Core.Storage;
-using AddinManager.Launcher.Tests.TestDoubles;
-using AddinManager.Launcher.ViewModels;
 
 namespace AddinManager.Launcher.Tests.ViewModels;
 

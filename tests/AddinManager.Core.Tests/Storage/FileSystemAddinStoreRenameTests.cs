@@ -57,8 +57,10 @@ public sealed class FileSystemAddinStoreRenameTests : IDisposable
         Assert.True(File.Exists(Path.Combine(versionDir, "B.addin")));
     }
 
-    [Fact]
-    public void Rename_WhitespaceName_ThrowsAndKeepsOriginalFile()
+    [Theory]
+    [InlineData("   ")]
+    [InlineData("bad/name.addin")]
+    public void Rename_InvalidName_ThrowsAndKeepsOriginalFile(string invalidName)
     {
         var userRoot = NewRoot();
         var versionDir = VersionDir(userRoot, "2025");
@@ -67,22 +69,7 @@ public sealed class FileSystemAddinStoreRenameTests : IDisposable
         var store = NewStore(userRoot);
         var file = Assert.Single(store.ScanVersion("2025"));
 
-        Assert.Throws<IOException>(() => store.Rename(file, "   "));
-
-        Assert.True(File.Exists(Path.Combine(versionDir, "A.addin")));
-    }
-
-    [Fact]
-    public void Rename_InvalidCharacters_ThrowsAndKeepsOriginalFile()
-    {
-        var userRoot = NewRoot();
-        var versionDir = VersionDir(userRoot, "2025");
-        Directory.CreateDirectory(versionDir);
-        File.WriteAllText(Path.Combine(versionDir, "A.addin"), TestManifestXml.ValidAddin("A"));
-        var store = NewStore(userRoot);
-        var file = Assert.Single(store.ScanVersion("2025"));
-
-        Assert.Throws<IOException>(() => store.Rename(file, "bad/name.addin"));
+        Assert.Throws<IOException>(() => store.Rename(file, invalidName));
 
         Assert.True(File.Exists(Path.Combine(versionDir, "A.addin")));
     }

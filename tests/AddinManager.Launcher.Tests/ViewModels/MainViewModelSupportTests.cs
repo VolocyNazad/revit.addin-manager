@@ -6,26 +6,17 @@ namespace AddinManager.Launcher.Tests.ViewModels;
 /// <summary>Кнопки поддержки и спонсорства открывают страницы GitHub (issues и sponsors).</summary>
 public sealed class MainViewModelSupportTests
 {
-    [Fact]
-    public void OpenSupport_OpensIssuesPage()
+    [Theory]
+    [InlineData(false, "https://github.com/VolocyNazad/revit.addin-manager/issues")]
+    [InlineData(true, "https://github.com/sponsors/VolocyNazad")]
+    public void SupportCommand_OpensGitHubPage(bool sponsor, string expectedUrl)
     {
         var opener = new FakeUrlOpener();
         var model = NewModel(opener);
 
-        model.OpenSupportCommand.Execute(null);
+        (sponsor ? model.OpenSponsorCommand : model.OpenSupportCommand).Execute(null);
 
-        Assert.Equal(["https://github.com/VolocyNazad/revit.addin-manager/issues"], opener.OpenedUrls);
-    }
-
-    [Fact]
-    public void OpenSponsor_OpensSponsorshipPage()
-    {
-        var opener = new FakeUrlOpener();
-        var model = NewModel(opener);
-
-        model.OpenSponsorCommand.Execute(null);
-
-        Assert.Equal(["https://github.com/sponsors/VolocyNazad"], opener.OpenedUrls);
+        Assert.Equal([expectedUrl], opener.OpenedUrls);
     }
 
     private static MainViewModel NewModel(FakeUrlOpener opener) => new(
