@@ -9,7 +9,7 @@ lang: en
 
 # Revit Addin Manager
 
-Revit Addin Manager manages `.addin` manifests for Revit 2021–2027 before Revit starts. It scans the `User` and `Machine` scopes, switches plugins on and off, and edits manifests without touching XML by hand.
+Revit Addin Manager manages `.addin` manifests for Revit 2021–2027. The app shows every plugin on this computer (`User` and `Machine` scopes), toggles plugins with one click, and edits manifests without touching XML by hand.
 
 ![Revit Addin Manager main window: plugin list on the left and the manifest form on the right](assets/main-window-en.png)
 
@@ -23,7 +23,7 @@ Revit Addin Manager manages `.addin` manifests for Revit 2021–2027 before Revi
 
 ## Common tasks
 
-- [[Plugin list|Find a plugin and turn it off]]
+- [[Plugin list|Find, filter or sort a plugin and turn it off]]
 - [[Plugin list|Create, rename, move or copy a manifest]]
 - [[Manifest editor|Add an entry or fix a required field]]
 - [[Manifest editor|Edit a manifest in Markup mode]]

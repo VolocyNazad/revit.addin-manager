@@ -13,8 +13,8 @@ This is the full table of contents. If you are new, start with [[Installation]] 
 ## Getting started
 
 - [[Installation]] — install the MSI and check the requirements.
-- [[Plugin list]] — find plugins, switch them on or off, and manage `.addin` files.
-- [[Manifest editor]] — edit entries, the structured form, raw XML and `ManifestSettings`.
+- [[Plugin list]] — search, filter, sort and group plugins, switch them on or off, and manage `.addin` files.
+- [[Manifest editor]] — edit entries, the structured form, raw XML and `ManifestSettings`, validate fields and save safely.
 
 ## Reference
 
