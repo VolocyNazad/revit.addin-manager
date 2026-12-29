@@ -28,28 +28,17 @@ public sealed class RowWarningTests : IDisposable
         Assert.Null(row.WarningMessage);
     }
 
-    [Fact]
-    public void FileWithoutEntries_Warns()
+    public static readonly TheoryData<string> InvalidFileXmlCases = new()
     {
-        var row = NewRow("<RevitAddIns></RevitAddIns>");
+        "<RevitAddIns></RevitAddIns>",
+        ValidXml("A", SharedId).Replace("<Assembly>a.dll</Assembly>", "<Assembly></Assembly>", StringComparison.Ordinal),
+        ValidXml("A", SharedId).Replace("Type=\"Application\"", "Type=\"SomethingElse\"", StringComparison.Ordinal),
+    };
 
-        Assert.True(row.HasWarning);
-        Assert.NotNull(row.WarningMessage);
-    }
-
-    [Fact]
-    public void EmptyAssembly_Warns()
+    [Theory]
+    [MemberData(nameof(InvalidFileXmlCases))]
+    public void InvalidFile_Warns(string xml)
     {
-        var row = NewRow(ValidXml("A", SharedId).Replace("<Assembly>a.dll</Assembly>", "<Assembly></Assembly>", StringComparison.Ordinal));
-
-        Assert.True(row.HasWarning);
-        Assert.NotNull(row.WarningMessage);
-    }
-
-    [Fact]
-    public void UnknownType_Warns()
-    {
-        var xml = ValidXml("A", SharedId).Replace("Type=\"Application\"", "Type=\"SomethingElse\"", StringComparison.Ordinal);
         var row = NewRow(xml);
 
         Assert.True(row.HasWarning);

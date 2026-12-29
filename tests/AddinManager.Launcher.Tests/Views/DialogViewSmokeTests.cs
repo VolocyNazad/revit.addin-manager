@@ -1,6 +1,6 @@
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AddinManager.Core.Manifests;
@@ -8,6 +8,7 @@ using AddinManager.Core.Storage;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Launcher.Views;
 using AddinManager.Launcher.Views.Dialogs;
+using ListView = AddinManager.Launcher.Views.ListView;
 
 namespace AddinManager.Launcher.Tests.Views;
 
@@ -32,7 +33,7 @@ public sealed class DialogViewSmokeTests
                 AssertDialogs(application);
                 AssertListViewSelection();
             }
-            catch (System.Windows.Markup.XamlParseException exception)
+            catch (XamlParseException exception)
             {
                 failure = new InvalidOperationException(
                     $"{exception.BaseUri} line {exception.LineNumber}:{exception.LinePosition}: {exception.Message}",
@@ -89,7 +90,7 @@ public sealed class DialogViewSmokeTests
         var store = new FakeAddinStore();
         store.SetFiles("2025", NewFile("A.addin"), NewFile("B.addin"), NewFile("C.addin"));
         var list = ListViewModelFixture.Create(store, dispatcher: new WpfDispatcher());
-        var view = new AddinManager.Launcher.Views.ListView { DataContext = list };
+        var view = new ListView { DataContext = list };
         var window = new Window
         {
             Content = view,

@@ -118,30 +118,22 @@ public sealed class MarkupSearchViewModelTests
         Assert.Equal(new TextSearchMatch(12, 5), search.CurrentMatch);
     }
 
-    [Fact]
-    public void MatchCaseOption_RecomputesMatches()
+    [Theory]
+    [InlineData("Alpha alpha", "Alpha", true, 5)]
+    [InlineData("cat category", "cat", false, 3)]
+    public void SearchOptions_RecomputeMatches(string documentText, string query, bool matchCase, int expectedLength)
     {
-        var search = Create("Alpha alpha");
-        search.Query = "Alpha";
+        var search = Create(documentText);
+        search.Query = query;
         Assert.Equal(2, search.Matches.Count);
 
-        search.MatchCase = true;
+        if (matchCase)
+            search.MatchCase = true;
+        else
+            search.WholeWords = true;
 
         Assert.Single(search.Matches);
-        Assert.Equal(new TextSearchMatch(0, 5), search.CurrentMatch);
-    }
-
-    [Fact]
-    public void WholeWordsOption_OnlyMatchesWholeWords()
-    {
-        var search = Create("cat category");
-        search.Query = "cat";
-        Assert.Equal(2, search.Matches.Count);
-
-        search.WholeWords = true;
-
-        Assert.Single(search.Matches);
-        Assert.Equal(new TextSearchMatch(0, 3), search.CurrentMatch);
+        Assert.Equal(new TextSearchMatch(0, expectedLength), search.CurrentMatch);
     }
 
     [Fact]

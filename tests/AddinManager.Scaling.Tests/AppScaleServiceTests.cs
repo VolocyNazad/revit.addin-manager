@@ -1,5 +1,3 @@
-using System.IO;
-using AddinManager.Scaling;
 using AddinManager.Testing;
 using Xunit;
 

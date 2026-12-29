@@ -30,13 +30,17 @@ public sealed class MainViewModelUpdateTests
         });
     }
 
-    [Fact]
-    public void CheckForUpdates_UpToDate_ShowsToast()
+    [Theory]
+    [InlineData(null, "You are up to date")]
+    [InlineData("boom", "Couldn't check for updates: boom")]
+    public void CheckForUpdates_WithoutNewVersion_ShowsToast(string? error, string expectedMessage)
     {
         var dialog = new FakeDialogService();
         var checker = new FakeUpdateChecker
         {
-            Result = new UpdateCheckResult(false, "1.0.0.0", null, "1.0.0.0", null),
+            Result = error is null
+                ? new UpdateCheckResult(false, "1.0.0.0", null, "1.0.0.0", null)
+                : new UpdateCheckResult(false, null, null, "1.0.0.0", error),
         };
         var model = NewModel(dialog, checker);
 
@@ -45,27 +49,7 @@ public sealed class MainViewModelUpdateTests
             model.CheckForUpdatesCommand.ExecuteAsync(null).GetAwaiter().GetResult();
 
             Assert.True(model.IsToastVisible);
-            Assert.Equal("You are up to date", model.ToastMessage);
-            Assert.Empty(dialog.ShownMessages);
-        });
-    }
-
-    [Fact]
-    public void CheckForUpdates_Error_ShowsErrorToast()
-    {
-        var dialog = new FakeDialogService();
-        var checker = new FakeUpdateChecker
-        {
-            Result = new UpdateCheckResult(false, null, null, "1.0.0.0", "boom"),
-        };
-        var model = NewModel(dialog, checker);
-
-        TestCulture.RunIn("en", () =>
-        {
-            model.CheckForUpdatesCommand.ExecuteAsync(null).GetAwaiter().GetResult();
-
-            Assert.True(model.IsToastVisible);
-            Assert.Equal("Couldn't check for updates: boom", model.ToastMessage);
+            Assert.Equal(expectedMessage, model.ToastMessage);
             Assert.Empty(dialog.ShownMessages);
         });
     }

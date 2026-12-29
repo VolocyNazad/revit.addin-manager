@@ -1,4 +1,5 @@
 using AddinManager.Core.Manifests;
+using AddinManager.Core.Parsing;
 
 namespace AddinManager.Core.Abstractions.Parsing;
 
@@ -8,7 +9,7 @@ namespace AddinManager.Core.Abstractions.Parsing;
 /// </summary>
 public interface IAddinManifestParser
 {
-    /// <exception cref="AddinManager.Core.Parsing.AddinManifestFormatException">XML не манифест.</exception>
+    /// <exception cref="AddinManifestFormatException">XML не манифест.</exception>
     AddinManifest Parse(string xml);
 
     /// <summary>Сериализует манифест обратно в XML с сохранением неизвестного.</summary>

@@ -9,63 +9,20 @@ namespace AddinManager.Launcher.Tests.Interop;
 /// </summary>
 public sealed class MaximizedBoundsTests
 {
-    [Fact]
-    public void NoTaskbar_FillsTheMonitor()
+    public static readonly TheoryData<Int32Rect, Int32Rect, Int32Rect> Cases = new()
     {
-        var bounds = MaximizedBounds.FromMonitor(
-            new Int32Rect(0, 0, 1920, 1080),
-            new Int32Rect(0, 0, 1920, 1080));
+        { new Int32Rect(0, 0, 1920, 1080), new Int32Rect(0, 0, 1920, 1080), new Int32Rect(0, 0, 1920, 1080) },
+        { new Int32Rect(0, 0, 1920, 1080), new Int32Rect(0, 0, 1920, 1040), new Int32Rect(0, 0, 1920, 1040) },
+        { new Int32Rect(0, 0, 1920, 1080), new Int32Rect(0, 40, 1920, 1040), new Int32Rect(0, 40, 1920, 1040) },
+        { new Int32Rect(0, 0, 1920, 1080), new Int32Rect(80, 0, 1840, 1080), new Int32Rect(80, 0, 1840, 1080) },
+        { new Int32Rect(1920, 0, 2560, 1440), new Int32Rect(1920, 0, 2560, 1400), new Int32Rect(0, 0, 2560, 1400) },
+        { new Int32Rect(-1920, 0, 1920, 1080), new Int32Rect(-1920, 0, 1920, 1040), new Int32Rect(0, 0, 1920, 1040) },
+    };
 
-        Assert.Equal(new Int32Rect(0, 0, 1920, 1080), bounds);
-    }
-
-    [Fact]
-    public void TaskbarAtBottom_StopsAboveIt()
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void FromMonitor_ReturnsWorkAreaRelativeToMonitor(Int32Rect monitor, Int32Rect workArea, Int32Rect expected)
     {
-        var bounds = MaximizedBounds.FromMonitor(
-            new Int32Rect(0, 0, 1920, 1080),
-            new Int32Rect(0, 0, 1920, 1040));
-
-        Assert.Equal(new Int32Rect(0, 0, 1920, 1040), bounds);
-    }
-
-    [Fact]
-    public void TaskbarAtTop_StartsBelowIt()
-    {
-        var bounds = MaximizedBounds.FromMonitor(
-            new Int32Rect(0, 0, 1920, 1080),
-            new Int32Rect(0, 40, 1920, 1040));
-
-        Assert.Equal(new Int32Rect(0, 40, 1920, 1040), bounds);
-    }
-
-    [Fact]
-    public void TaskbarAtLeft_StartsRightOfIt()
-    {
-        var bounds = MaximizedBounds.FromMonitor(
-            new Int32Rect(0, 0, 1920, 1080),
-            new Int32Rect(80, 0, 1840, 1080));
-
-        Assert.Equal(new Int32Rect(80, 0, 1840, 1080), bounds);
-    }
-
-    [Fact]
-    public void SecondaryMonitor_OffsetIsRelativeToThatMonitor()
-    {
-        var bounds = MaximizedBounds.FromMonitor(
-            new Int32Rect(1920, 0, 2560, 1440),
-            new Int32Rect(1920, 0, 2560, 1400));
-
-        Assert.Equal(new Int32Rect(0, 0, 2560, 1400), bounds);
-    }
-
-    [Fact]
-    public void MonitorLeftOfPrimary_OffsetIsRelativeToThatMonitor()
-    {
-        var bounds = MaximizedBounds.FromMonitor(
-            new Int32Rect(-1920, 0, 1920, 1080),
-            new Int32Rect(-1920, 0, 1920, 1040));
-
-        Assert.Equal(new Int32Rect(0, 0, 1920, 1040), bounds);
+        Assert.Equal(expected, MaximizedBounds.FromMonitor(monitor, workArea));
     }
 }

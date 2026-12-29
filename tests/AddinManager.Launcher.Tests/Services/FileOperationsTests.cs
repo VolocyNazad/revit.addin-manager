@@ -3,6 +3,7 @@ using AddinManager.Core.Manifests;
 using AddinManager.Core.Storage;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Launcher.Services;
+using AddinManager.Launcher.Tests.ViewModels;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AddinManager.Launcher.Tests.Services;
@@ -10,7 +11,7 @@ namespace AddinManager.Launcher.Tests.Services;
 /// <summary>
 /// Файловые операции: какой результат они отдают зоне списка (перечитать, выбрать, баннер, тост)
 /// и какие мутации/undo-записи делают. Поведение команд целиком покрыто тестами
-/// <see cref="ViewModels.ListViewModelMoveCopyTests"/> и соседними.
+/// <see cref="ListViewModelMoveCopyTests"/> и соседними.
 /// </summary>
 public sealed class FileOperationsTests
 {

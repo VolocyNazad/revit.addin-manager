@@ -1,16 +1,14 @@
-using System.Threading;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using AddinManager.Core.Manifests;
 using AddinManager.Core.Storage;
 using AddinManager.Launcher.Services;
-using AddinManager.Launcher.Tests.TestDoubles;
-using AddinManager.Launcher.ViewModels;
 
 namespace AddinManager.Launcher.Tests.Views;
 
 /// <summary>
-/// Связка настоящего <see cref="ListBox"/> с <see cref="AddinManager.Launcher.ViewModels.ListViewModel"/>: WPF сам пишет
+/// Связка настоящего <see cref="ListBox"/> с <see cref="ListViewModel"/>: WPF сам пишет
 /// <see langword="null"/> в <c>SelectedItem</c>, когда фильтр скрывает выбранную строку или каталог
 /// пересоздаёт строки после пересканирования. Это не переход на другой файл, поэтому редактор
 /// сохраняет файл, подсветка возвращается вместе со строкой, а вопроса о несохранённых правках нет.
@@ -104,7 +102,7 @@ public sealed class ListBoxSelectionTests
         var box = new ListBox { ItemsSource = list.FilesView, SelectionMode = SelectionMode.Extended };
         BindingOperations.SetBinding(
             box,
-            System.Windows.Controls.Primitives.Selector.SelectedItemProperty,
+            Selector.SelectedItemProperty,
             new Binding(nameof(ListViewModel.SelectedFile)) { Source = list, Mode = BindingMode.TwoWay });
 
         // В виде ListBoxItem.IsSelected привязан к отметке строки, поэтому открытая строка

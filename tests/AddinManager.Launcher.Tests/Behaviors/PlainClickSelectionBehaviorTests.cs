@@ -1,5 +1,4 @@
 using System.IO;
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -7,7 +6,6 @@ using System.Windows.Data;
 using System.Xml.Linq;
 using AddinManager.Launcher.Abstractions;
 using AddinManager.Launcher.Behaviors;
-using AddinManager.Launcher.Tests.TestDoubles;
 
 namespace AddinManager.Launcher.Tests.Behaviors;
 
@@ -86,25 +84,17 @@ public sealed class PlainClickSelectionBehaviorTests
         });
     }
 
-    [Fact]
-    public void ReplacesSelection_OnRowContent_ReturnsTrue()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReplacesSelection_OnRowContentOrBackground_ReturnsTrue(bool clickBackground)
     {
         RunOnSta(() =>
         {
             var (container, content) = CreateRowContent();
+            FrameworkElement target = clickBackground ? container : content;
 
-            Assert.True(PlainClickSelectionBehavior.ReplacesSelection(ModifierKeys.None, content, container));
-        });
-    }
-
-    [Fact]
-    public void ReplacesSelection_OnRowBackground_ReturnsTrue()
-    {
-        RunOnSta(() =>
-        {
-            var (container, _) = CreateRowContent();
-
-            Assert.True(PlainClickSelectionBehavior.ReplacesSelection(ModifierKeys.None, container, container));
+            Assert.True(PlainClickSelectionBehavior.ReplacesSelection(ModifierKeys.None, target, container));
         });
     }
 

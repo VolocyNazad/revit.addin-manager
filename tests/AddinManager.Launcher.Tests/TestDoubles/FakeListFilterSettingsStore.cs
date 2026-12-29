@@ -1,5 +1,4 @@
 using AddinManager.Launcher.Abstractions.Services;
-using AddinManager.Launcher.ViewModels;
 
 namespace AddinManager.Launcher.Tests.TestDoubles;
 

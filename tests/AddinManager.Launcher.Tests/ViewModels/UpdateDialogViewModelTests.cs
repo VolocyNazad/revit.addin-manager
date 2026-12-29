@@ -13,24 +13,16 @@ public sealed class UpdateDialogViewModelTests
         Assert.Equal(string.Empty, model.Message);
     }
 
-    [Fact]
-    public void Download_SetsTrue()
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void ChoiceCommand_SetsResult(bool download, bool expectedResult)
     {
         var model = NewModel();
 
-        model.DownloadCommand.Execute(null);
+        (download ? model.DownloadCommand : model.LaterCommand).Execute(null);
 
-        Assert.True(model.Result);
-    }
-
-    [Fact]
-    public void Later_SetsFalse()
-    {
-        var model = NewModel();
-
-        model.LaterCommand.Execute(null);
-
-        Assert.False(model.Result);
+        Assert.Equal(expectedResult, model.Result);
     }
 
     private static UpdateDialogViewModel NewModel() =>

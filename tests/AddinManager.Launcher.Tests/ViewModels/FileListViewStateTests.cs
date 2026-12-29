@@ -13,44 +13,23 @@ namespace AddinManager.Launcher.Tests.ViewModels;
 /// </summary>
 public sealed class FileListViewStateTests
 {
-    [Fact]
-    public void Apply_SearchText_FiltersRowsByName()
+    [Theory]
+    [InlineData("B.", ScopeFilter.All, null, EnabledFilter.All, "B.addin")]
+    [InlineData(null, ScopeFilter.Machine, null, EnabledFilter.All, "M.addin")]
+    [InlineData(null, ScopeFilter.All, "2026", EnabledFilter.All, "M.addin")]
+    [InlineData(null, ScopeFilter.All, null, EnabledFilter.Disabled, "B.addin")]
+    public void Apply_FiltersRows(
+        string? searchText,
+        ScopeFilter scope,
+        string? version,
+        EnabledFilter enabled,
+        string expectedFileName)
     {
         FileListViewState state = NewState();
 
-        state.Apply(Query(searchText: "B."));
+        state.Apply(Query(searchText: searchText, scope: scope, version: version, enabled: enabled));
 
-        Assert.Equal(["B.addin"], Visible(state));
-    }
-
-    [Fact]
-    public void Apply_ScopeFilter_KeepsMatchingScope()
-    {
-        FileListViewState state = NewState();
-
-        state.Apply(Query(scope: ScopeFilter.Machine));
-
-        Assert.Equal(["M.addin"], Visible(state));
-    }
-
-    [Fact]
-    public void Apply_VersionFilter_KeepsMatchingVersion()
-    {
-        FileListViewState state = NewState();
-
-        state.Apply(Query(version: "2026"));
-
-        Assert.Equal(["M.addin"], Visible(state));
-    }
-
-    [Fact]
-    public void Apply_EnabledFilter_KeepsMatchingState()
-    {
-        FileListViewState state = NewState();
-
-        state.Apply(Query(enabled: EnabledFilter.Disabled));
-
-        Assert.Equal(["B.addin"], Visible(state));
+        Assert.Equal([expectedFileName], Visible(state));
     }
 
     [Fact]

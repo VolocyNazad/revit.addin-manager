@@ -1,7 +1,11 @@
+using System.Globalization;
 using System.IO;
 using AddinManager.Core.Abstractions.Parsing;
+using AddinManager.Core.Abstractions.Storage;
 using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
+using AddinManager.Launcher.Abstractions.Composition;
+using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Launcher.Services;
 using Microsoft.Extensions.Logging;
 
@@ -10,8 +14,8 @@ namespace AddinManager.Launcher.Tests.ViewModels;
 /// <summary>
 /// Проверяет вторую часть задачи ("если меняем что-то в файловой системе, окно тоже
 /// обновляется"): <see cref="ListViewModel"/> должен запускать слежение
-/// (<see cref="Core.Abstractions.Storage.IAddinChangeWatcher"/>) при создании и перечитывать диск (<see cref="ListViewModel.Refresh"/>)
-/// на каждое его срабатывание — через <see cref="Launcher.Abstractions.Services.IUiDispatcher"/>, а не напрямую (событие
+/// (<see cref="IAddinChangeWatcher"/>) при создании и перечитывать диск (<see cref="ListViewModel.Refresh"/>)
+/// на каждое его срабатывание — через <see cref="IUiDispatcher"/>, а не напрямую (событие
 /// watcher'а может прийти не из потока UI, см. его контракт).
 /// </summary>
 public sealed class ListViewModelChangeWatcherTests
@@ -119,7 +123,7 @@ public sealed class ListViewModelChangeWatcherTests
 
     /// <summary>
     /// Смена языка — тоже Refresh (пересоздаёт строки, те читают новые строки при построении),
-    /// и тоже через <see cref="Launcher.Abstractions.Services.IUiDispatcher"/> — тот же путь,
+    /// и тоже через <see cref="IUiDispatcher"/> — тот же путь,
     /// что у внешнего изменения диска выше.
     /// </summary>
     [Fact]
@@ -140,7 +144,7 @@ public sealed class ListViewModelChangeWatcherTests
     }
 
     /// <summary>
-    /// Подписи тулбара читаются из resx под текущую <see cref="System.Globalization.CultureInfo.CurrentUICulture"/>,
+    /// Подписи тулбара читаются из resx под текущую <see cref="CultureInfo.CurrentUICulture"/>,
     /// а не зашиты: культуру выставляет сам тест, чтобы не зависеть от языка ОС.
     /// </summary>
     [Fact]
@@ -154,7 +158,7 @@ public sealed class ListViewModelChangeWatcherTests
 
     /// <summary>
     /// Строки списка обязан создавать контейнер через фабрику: Refresh сканирует диск, а сами
-    /// строки собирает <see cref="Launcher.Abstractions.Composition.IAddinFileRowViewModelFactory"/>
+    /// строки собирает <see cref="IAddinFileRowViewModelFactory"/>
     /// (прямого <c>new</c> в прод-коде нет — см. политику в docs/policies/development.md).
     /// </summary>
     [Fact]

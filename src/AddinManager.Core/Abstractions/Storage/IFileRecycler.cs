@@ -1,8 +1,10 @@
+using AddinManager.Core.Storage;
+
 namespace AddinManager.Core.Abstractions.Storage;
 
 /// <summary>
 /// Помещает файл в Корзину вместо безвозвратного удаления. Реализация платформозависима;
-/// <see cref="AddinManager.Core.Storage.FileSystemAddinStore"/> использует её, если она передана.
+/// <see cref="FileSystemAddinStore"/> использует её, если она передана.
 /// </summary>
 public interface IFileRecycler
 {

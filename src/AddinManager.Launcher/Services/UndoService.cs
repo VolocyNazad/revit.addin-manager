@@ -2,6 +2,7 @@ using System.IO;
 using AddinManager.Core.Abstractions.Storage;
 using AddinManager.Core.Storage;
 using AddinManager.Launcher.Abstractions.Services;
+using AddinManager.Launcher.ViewModels;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 
@@ -10,7 +11,7 @@ namespace AddinManager.Launcher.Services;
 /// <summary>
 /// Одноуровневый стек отмены: выполняет записанное действие через <see cref="IAddinStore"/> и
 /// возвращает идентичность файла, на который зоне списка нужно вернуть выбор. Строки, view и
-/// тосты сюда не входят — это остаётся у <see cref="ViewModels.ListViewModel"/>.
+/// тосты сюда не входят — это остаётся у <see cref="ListViewModel"/>.
 /// </summary>
 public sealed class UndoService(
     IAddinStore store,

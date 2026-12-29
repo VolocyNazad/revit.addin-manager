@@ -1,3 +1,4 @@
+using System.Text;
 using AddinManager.Core.Abstractions.Guard;
 using AddinManager.Core.Abstractions.Parsing;
 using AddinManager.Core.Guard;
@@ -62,7 +63,7 @@ public sealed class FileSystemAddinStoreMoveCopyTests : IDisposable
 
         Assert.Equal(targetPath, result.ReplacedPath);
         Assert.NotNull(result.ReplacedContent);
-        Assert.Contains("Old", System.Text.Encoding.UTF8.GetString(result.ReplacedContent));
+        Assert.Contains("Old", Encoding.UTF8.GetString(result.ReplacedContent));
         Assert.False(File.Exists(source.FullPath));
     }
 

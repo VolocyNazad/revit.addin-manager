@@ -20,21 +20,14 @@ public sealed class RegistryInstalledRevitVersionsTests
         Assert.True(logger.HasEntry(LogLevel.Debug, "2021, 2025, 2026"));
     }
 
-    [Fact]
-    public void GetVersions_MissingRegistryKey_FallsBackToAllSupported()
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("2020", "2019")]
+    public void GetVersions_MissingOrUnsupportedKeys_FallsBackToAllSupported(string? firstKey, string? secondKey)
     {
+        string[]? registryVersions = firstKey is null ? null : [firstKey, secondKey!];
         var logger = new RecordingLogger<RegistryInstalledRevitVersions>();
-        var probe = new RegistryInstalledRevitVersions(logger, () => null);
-
-        Assert.Equal(RevitVersionCatalog.SupportedVersions, probe.GetVersions());
-        Assert.True(logger.HasEntry(LogLevel.Warning, "показываю все поддерживаемые версии"));
-    }
-
-    [Fact]
-    public void GetVersions_NoSupportedKeys_FallsBackToAllSupported()
-    {
-        var logger = new RecordingLogger<RegistryInstalledRevitVersions>();
-        var probe = new RegistryInstalledRevitVersions(logger, () => ["2020", "2019"]);
+        var probe = new RegistryInstalledRevitVersions(logger, () => registryVersions);
 
         Assert.Equal(RevitVersionCatalog.SupportedVersions, probe.GetVersions());
         Assert.True(logger.HasEntry(LogLevel.Warning, "показываю все поддерживаемые версии"));

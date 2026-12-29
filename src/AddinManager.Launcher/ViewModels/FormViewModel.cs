@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Windows.Input;
 using AddinManager.Core.Abstractions.Guard;
 using AddinManager.Core.Abstractions.Manifests;
 using AddinManager.Core.Abstractions.Parsing;
@@ -51,10 +52,10 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     private bool _loading;
 
     /// <inheritdoc />
-    System.Windows.Input.ICommand ISavablePane.SaveCommand => SaveCommand;
+    ICommand ISavablePane.SaveCommand => SaveCommand;
 
     /// <inheritdoc />
-    System.Windows.Input.ICommand ISavablePane.DiscardCommand => DiscardCommand;
+    ICommand ISavablePane.DiscardCommand => DiscardCommand;
 
     /// <summary>
     /// Создает подпанель и сразу строит форму по тому, что уже выбрано в <see cref="IEntrySelection"/>.

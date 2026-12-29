@@ -26,44 +26,17 @@ public sealed class TextSearchEngineTests
         Assert.Equal(TextSearchError.None, result.Error);
     }
 
-    [Fact]
-    public void WholeWordQuery_MatchesWordBetweenSeparators()
+    [Theory]
+    [InlineData("the cat, sat", "cat", 4)]
+    [InlineData("concatenate cat", "cat", 12)]
+    [InlineData("cat2 cat", "cat", 5)]
+    [InlineData("cat_ cat", "cat", 5)]
+    [InlineData("Кот котлета", "кот", 0)]
+    public void WholeWordQuery_MatchesWholeWordOnly(string text, string query, int expectedOffset)
     {
-        var result = TextSearchEngine.Find("the cat, sat", "cat", new TextSearchOptions(WholeWords: true));
+        var result = TextSearchEngine.Find(text, query, new TextSearchOptions(WholeWords: true));
 
-        Assert.Equal([new TextSearchMatch(4, 3)], result.Matches);
-    }
-
-    [Fact]
-    public void WholeWordQuery_DoesNotMatchInsideLongerWord()
-    {
-        var result = TextSearchEngine.Find("concatenate cat", "cat", new TextSearchOptions(WholeWords: true));
-
-        Assert.Equal([new TextSearchMatch(12, 3)], result.Matches);
-    }
-
-    [Fact]
-    public void WholeWordQuery_TreatsDigitAsWordCharacter()
-    {
-        var result = TextSearchEngine.Find("cat2 cat", "cat", new TextSearchOptions(WholeWords: true));
-
-        Assert.Equal([new TextSearchMatch(5, 3)], result.Matches);
-    }
-
-    [Fact]
-    public void WholeWordQuery_TreatsUnderscoreAsWordCharacter()
-    {
-        var result = TextSearchEngine.Find("cat_ cat", "cat", new TextSearchOptions(WholeWords: true));
-
-        Assert.Equal([new TextSearchMatch(5, 3)], result.Matches);
-    }
-
-    [Fact]
-    public void WholeWordQuery_RecognizesCyrillicLetters()
-    {
-        var result = TextSearchEngine.Find("Кот котлета", "кот", new TextSearchOptions(WholeWords: true));
-
-        Assert.Equal([new TextSearchMatch(0, 3)], result.Matches);
+        Assert.Equal([new TextSearchMatch(expectedOffset, 3)], result.Matches);
     }
 
     [Fact]
@@ -189,20 +162,14 @@ public sealed class TextSearchEngineTests
         Assert.Equal(TextSearchError.None, result.Error);
     }
 
-    [Fact]
-    public void InvalidRegex_ReportsInvalidPattern()
+    [Theory]
+    [InlineData("(", false)]
+    [InlineData("[", true)]
+    public void InvalidRegex_ReportsInvalidPattern(string pattern, bool wholeWords)
     {
-        var result = TextSearchEngine.Find("abc", "(", new TextSearchOptions(UseRegex: true));
+        var result = TextSearchEngine.Find("abc", pattern, new TextSearchOptions(WholeWords: wholeWords, UseRegex: true));
 
         Assert.Empty(result.Matches);
-        Assert.Equal(TextSearchError.InvalidPattern, result.Error);
-    }
-
-    [Fact]
-    public void InvalidRegexWithWholeWords_ReportsInvalidPattern()
-    {
-        var result = TextSearchEngine.Find("abc", "[", new TextSearchOptions(WholeWords: true, UseRegex: true));
-
         Assert.Equal(TextSearchError.InvalidPattern, result.Error);
     }
 
