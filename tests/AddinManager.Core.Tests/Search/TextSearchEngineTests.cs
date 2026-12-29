@@ -162,12 +162,19 @@ public sealed class TextSearchEngineTests
         Assert.Equal(TextSearchError.None, result.Error);
     }
 
-    [Theory]
-    [InlineData("(", false)]
-    [InlineData("[", true)]
-    public void InvalidRegex_ReportsInvalidPattern(string pattern, bool wholeWords)
+    [Fact]
+    public void InvalidRegex_ReportsInvalidPattern()
     {
-        var result = TextSearchEngine.Find("abc", pattern, new TextSearchOptions(WholeWords: wholeWords, UseRegex: true));
+        var result = TextSearchEngine.Find("abc", "(", new TextSearchOptions(UseRegex: true));
+
+        Assert.Empty(result.Matches);
+        Assert.Equal(TextSearchError.InvalidPattern, result.Error);
+    }
+
+    [Fact]
+    public void InvalidRegexWithWholeWords_ReportsInvalidPattern()
+    {
+        var result = TextSearchEngine.Find("abc", "[", new TextSearchOptions(WholeWords: true, UseRegex: true));
 
         Assert.Empty(result.Matches);
         Assert.Equal(TextSearchError.InvalidPattern, result.Error);
