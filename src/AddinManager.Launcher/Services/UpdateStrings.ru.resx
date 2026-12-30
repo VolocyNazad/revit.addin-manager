@@ -64,6 +64,9 @@
   <data name="UntrustedUpdateLink" xml:space="preserve">
     <value>Недоверенная ссылка на обновление.</value>
   </data>
+  <data name="UnexpectedGitHubResponse" xml:space="preserve">
+    <value>Неожиданный ответ GitHub.</value>
+  </data>
   <data name="UntrustedUpdateInstallerLink" xml:space="preserve">
     <value>Недоверенная ссылка на установщик обновления.</value>
   </data>

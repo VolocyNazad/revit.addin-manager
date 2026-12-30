@@ -64,6 +64,9 @@
   <data name="UntrustedUpdateLink" xml:space="preserve">
     <value>Untrusted update link.</value>
   </data>
+  <data name="UnexpectedGitHubResponse" xml:space="preserve">
+    <value>Unexpected GitHub response.</value>
+  </data>
   <data name="UntrustedUpdateInstallerLink" xml:space="preserve">
     <value>Untrusted update installer link.</value>
   </data>
