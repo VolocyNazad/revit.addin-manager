@@ -11,7 +11,7 @@ public sealed class WindowSettingsServiceTests : IDisposable
     public void Save_ThenLoad_ReturnsTheSameSettings()
     {
         string path = NewPath();
-        var service = new WindowSettingsService(path)
+        using (var service = new WindowSettingsService(path)
         {
             MainLayout = MainLayout.Editor,
             EditorMode = EditorMode.EntriesMarkup,
@@ -20,9 +20,12 @@ public sealed class WindowSettingsServiceTests : IDisposable
             WindowWidth = 1400,
             WindowHeight = 800,
             IsWindowMaximized = true,
-        };
+        })
+        {
+            Assert.Equal(MainLayout.Editor, service.MainLayout);
+        }
 
-        var loaded = new WindowSettingsService(path);
+        using var loaded = new WindowSettingsService(path);
 
         Assert.Equal(MainLayout.Editor, loaded.MainLayout);
         Assert.Equal(EditorMode.EntriesMarkup, loaded.EditorMode);
@@ -31,7 +34,6 @@ public sealed class WindowSettingsServiceTests : IDisposable
         Assert.Equal(1400, loaded.WindowWidth);
         Assert.Equal(800, loaded.WindowHeight);
         Assert.True(loaded.IsWindowMaximized);
-        Assert.NotNull(service);
     }
 
     [Theory]
@@ -86,13 +88,28 @@ public sealed class WindowSettingsServiceTests : IDisposable
     {
         string directory = _tempDirectories.Create();
         File.WriteAllText(directory, "blocking file");
-        var service = new WindowSettingsService(Path.Combine(directory, "window-settings.json"));
+        using var service = new WindowSettingsService(Path.Combine(directory, "window-settings.json"));
 
         service.MainLayout = MainLayout.List;
         service.ListFraction = 0.25;
 
         Assert.Equal(MainLayout.List, service.MainLayout);
         Assert.Equal(0.25, service.ListFraction, precision: 6);
+    }
+
+    [Fact]
+    public void Dispose_FlushesDebouncedSettings()
+    {
+        string path = NewPath();
+        var service = new WindowSettingsService(path);
+        service.MainLayout = MainLayout.List;
+        service.ListFraction = 0.25;
+
+        service.Dispose();
+
+        using var loaded = new WindowSettingsService(path);
+        Assert.Equal(MainLayout.List, loaded.MainLayout);
+        Assert.Equal(0.25, loaded.ListFraction, precision: 6);
     }
 
     private string NewPath()

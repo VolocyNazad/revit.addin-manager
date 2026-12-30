@@ -56,17 +56,11 @@ public sealed class FileAddinMarkupService(
             throw new AddinManifestFormatException(error);
         }
 
-        var tempPath = file.FullPath + ".tmp";
         var backupPath = file.FullPath + ".bak";
 
         try
         {
-            File.WriteAllText(tempPath, xml);
-
-            if (File.Exists(file.FullPath))
-                File.Replace(tempPath, file.FullPath, backupPath);
-            else
-                File.Move(tempPath, file.FullPath);
+            AtomicFile.WriteAllText(file.FullPath, xml, backupPath);
         }
         catch (Exception ex)
         {

@@ -1,6 +1,7 @@
 using System.Text;
 using AddinManager.Core.Abstractions.Guard;
 using AddinManager.Core.Abstractions.Parsing;
+using AddinManager.Core.Abstractions.Storage;
 using AddinManager.Core.Guard;
 using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
@@ -108,6 +109,23 @@ public sealed class FileSystemAddinStoreMoveCopyTests : IDisposable
     }
 
     [Fact]
+    public void Copy_OverwriteFailure_KeepsExistingTarget()
+    {
+        var store = NewStore();
+        var source = WriteFile(store, _userRoot, "2025", "A.addin", "A");
+        var targetPath = store.GetTargetPath("A.addin", "2026", AddinScope.User, enabled: true);
+        Directory.CreateDirectory(Path.GetDirectoryName(targetPath) ?? string.Empty);
+        string oldContent = TestManifestXml.ValidAddin("Old");
+        File.WriteAllText(targetPath, oldContent);
+        File.Delete(source.FullPath);
+
+        Assert.Throws<IOException>(() => store.Copy(source, "2026", AddinScope.User, enabled: true, overwrite: true));
+
+        Assert.True(File.Exists(targetPath));
+        Assert.Equal(oldContent, File.ReadAllText(targetPath));
+    }
+
+    [Fact]
     public void Copy_SameFolder_Throws()
     {
         var store = NewStore();
@@ -163,6 +181,27 @@ public sealed class FileSystemAddinStoreMoveCopyTests : IDisposable
     }
 
     [Fact]
+    public void Move_OverwriteWithRecycler_RecyclesPreviousTargetAfterStagingSuccess()
+    {
+        var recycler = new RecordingRecycler();
+        var store = NewStore(recycler: recycler);
+        var source = WriteFile(store, _userRoot, "2025", "A.addin", "New");
+        var targetPath = store.GetTargetPath("A.addin", "2026", AddinScope.User, enabled: true);
+        Directory.CreateDirectory(Path.GetDirectoryName(targetPath) ?? string.Empty);
+        string oldContent = TestManifestXml.ValidAddin("Old");
+        File.WriteAllText(targetPath, oldContent);
+
+        var result = store.Move(source, "2026", AddinScope.User, enabled: true, overwrite: true);
+
+        Assert.Equal([targetPath], recycler.Paths);
+        Assert.Equal(targetPath, result.File.FullPath);
+        Assert.True(File.Exists(targetPath));
+        Assert.False(File.Exists(source.FullPath));
+        Assert.NotEqual(oldContent, File.ReadAllText(targetPath));
+        Assert.Equal(System.Text.Encoding.UTF8.GetBytes(oldContent), result.ReplacedContent);
+    }
+
+    [Fact]
     public void TargetExists_ReflectsFileOnDisk()
     {
         var store = NewStore();
@@ -174,14 +213,23 @@ public sealed class FileSystemAddinStoreMoveCopyTests : IDisposable
 
     private FileSystemAddinStore NewStore(
         IRevitProcessGuard? guard = null,
-        ILogger<FileSystemAddinStore>? logger = null) =>
+        ILogger<FileSystemAddinStore>? logger = null,
+        IFileRecycler? recycler = null) =>
         new(
             _parser,
             logger ?? NullLogger<FileSystemAddinStore>.Instance,
             guard ?? StoppedRevitProcessGuard.Instance,
             TestLocalization.For<FileSystemAddinStore>(),
             _userRoot,
-            _machineRoot);
+            _machineRoot,
+            recycler);
+
+    private sealed class RecordingRecycler : IFileRecycler
+    {
+        public List<string> Paths { get; } = [];
+
+        public void Recycle(string path) => Paths.Add(path);
+    }
 
     private static AddinFile WriteFile(FileSystemAddinStore store, string root, string version, string fileName, string name)
     {

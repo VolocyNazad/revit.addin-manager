@@ -242,6 +242,32 @@ public sealed class FileSystemAddinChangeWatcherTests : IDisposable
     }
 
     [Fact]
+    public void WatcherError_RecreatesWatchersAndKeepsReportingChanges()
+    {
+        var userRoot = NewRoot();
+        var versionDir = VersionDir(userRoot, "2025");
+        Directory.CreateDirectory(versionDir);
+        var logger = new RecordingLogger<FileSystemAddinChangeWatcher>();
+        var watcher = new FileSystemAddinChangeWatcher(logger, userRoot, NewRoot(), retryInterval: TimeSpan.FromMilliseconds(25));
+        _watchers.Add(watcher);
+        using var signal = new ManualResetEventSlim(false);
+        watcher.Changed += (_, _) => signal.Set();
+        watcher.Start();
+
+        watcher.HandleWatcherError(new IOException("buffer overflow"));
+
+        Assert.True(
+            logger.HasEntry(LogLevel.Warning, "пересоздаём наблюдатели"),
+            "Ошибка watcher должна логироваться на уровне Warning с указанием восстановления.");
+
+        File.WriteAllText(Path.Combine(versionDir, "Recovered.addin"), TestManifestXml.ValidAddin("Recovered"));
+
+        Assert.True(
+            signal.Wait(WaitTimeout, TestContext.Current.CancellationToken),
+            "После ошибки watcher должен продолжить сообщать об изменениях.");
+    }
+
+    [Fact]
     public void Dispose_LogsInformationWithWatcherCount()
     {
         var userRoot = NewRoot();
