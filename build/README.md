@@ -26,9 +26,15 @@ Build the launcher and create the installer:
 dotnet run --project build/Revit.AddinManager.Build.csproj -c Release -- pack
 ```
 
-The single MSI is written to the configured `Build:OutputDirectory` (`output` by
-default). The product version is calculated by GitVersion from Git tags. Create and
-checkout an exact stable tag before producing the release installer:
+The MSI and the setup bootstrapper that embeds it (`RevitAddinManager-<version>.msi` and
+`RevitAddinManager-Setup-<version>.exe`) are written to the configured
+`Build:OutputDirectory` (`output` by default). The setup executable is the user-facing
+download; the MSI stays available for silent and corporate deployment. The product version is
+calculated by GitVersion from Git tags: on `dev` it is a pre-release such as
+`1.10.0-preview.6` (the label is kept in asset names, the Setup window and the assembly
+informational version; the MSI `ProductVersion` is the numeric `1.10.0`), while a tagged commit
+resolves to the stable numeric version. Pass `--Publish:Version=<semver>` to override it locally.
+Create and checkout an exact stable tag before producing the release installer:
 
 ```powershell
 git tag v1.4.0
@@ -61,4 +67,9 @@ dotnet run --project build/Revit.AddinManager.Build.csproj -c Release --no-launc
 
 The installer generator (`installer/`) produces exactly one MSI per product version
 (`RevitAddinManager-<version>.msi`), upgrading previous installs in place via a
-stable upgrade code.
+stable upgrade code. Its `ProductCode` includes the full SemVer string (pre-release label
+included), and same-version upgrades are allowed so a new preview build with the same numeric
+`ProductVersion` replaces the previous preview build. The WPF bootstrapper in
+`installer/Revit.AddinManager.Setup` embeds that MSI and exposes `--silent`, `--dir <path>`,
+`--log <path>`, `--desktop-shortcut`, `--no-desktop-shortcut`, `--start-menu-shortcut`,
+`--no-start-menu-shortcut` and `--launch`.

@@ -1,0 +1,1 @@
+Local and pre-release builds now keep their pre-release label in MSI/Setup asset names, the Setup window and assembly metadata, while the MSI product version stays numeric and preview builds replace each other through their ProductCode.

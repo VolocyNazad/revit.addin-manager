@@ -123,6 +123,10 @@ jobs:
         shell: pwsh
         run: dotnet build installer/Revit.AddinManager.Installer.slnx --configuration Release /nologo -warnaserror
 
+      - name: Run installer tests
+        shell: pwsh
+        run: ./scripts/Invoke-HeadlessTests.ps1 -Configuration Release -TestsDirectory installer -ResultsDirectory TestResults/Release/installer
+
       - name: Build sandbox solution
         shell: pwsh
         run: dotnet build sandbox/AddinManager.Sandbox.slnx --configuration Release /nologo -warnaserror
