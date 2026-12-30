@@ -94,6 +94,33 @@ public sealed class MainViewModelToastTests
     }
 
     [Fact]
+    public void FontSettings_ListsInstalledFontsAndSelectsThem()
+    {
+        TestCulture.RunIn("en", () =>
+        {
+            var model = NewModel();
+
+            model.ToggleFontSettingsCommand.Execute(null);
+            Assert.True(model.IsFontSettingsOpen);
+            Assert.NotEmpty(model.FilteredFonts);
+
+            model.FontSearchText = model.InterfaceFont;
+            FontOptionViewModel interfaceFont = Assert.Single(
+                model.FilteredFonts, option => option.IsSelected);
+            Assert.Equal(model.InterfaceFont, interfaceFont.Name);
+
+            model.SelectFontCommand.Execute(interfaceFont);
+            Assert.Equal(interfaceFont.Name, model.InterfaceFont);
+            Assert.False(model.IsFontSettingsOpen);
+
+            model.IsCodeFontTarget = true;
+            Assert.True(model.IsCodeFontTarget);
+            Assert.False(model.IsInterfaceFontTarget);
+            Assert.Contains(model.FilteredFonts, option => option.Name == model.CodeFont && option.IsSelected);
+        });
+    }
+
+    [Fact]
     public void CycleLanguage_ShowsToastWithNewLanguageName()
     {
         TestCulture.RunIn("ru", () =>
@@ -125,6 +152,7 @@ public sealed class MainViewModelToastTests
     private static MainViewModel NewModel(FakeToastService toast) => new(
         new ColorSchemeService(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "color-scheme.txt")),
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
+        new AddinManager.Fonts.FontSettingsService(string.Empty),
         new FakeLocalizationService(),
         new FakeAppScaleService(),
         TestLocalization.For<MainViewModel>(),

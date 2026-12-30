@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using AddinManager.Core.Abstractions;
 using AddinManager.Core.Abstractions.Guard;
+using AddinManager.Fonts.Abstractions;
+using AddinManager.Fonts.Wpf;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Localization;
 using AddinManager.Localization.Abstractions;
@@ -25,6 +27,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private readonly IColorSchemeService _colorSchemeService;
     private readonly IThemeService _themeService;
+    private readonly IFontSettingsService _fontSettingsService;
     private readonly ILocalizationService _localizationService;
     private readonly IAppScaleService _appScaleService;
     private readonly IStringLocalizer<MainViewModel> _localizer;
@@ -35,6 +38,8 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IUrlOpener _urlOpener;
     private readonly IWindowSettings? _windowSettings;
     private CancellationTokenSource? _toastLifetime;
+    private IReadOnlyList<string>? _availableFonts;
+    private bool _isInterfaceFontTarget = true;
     private int _toastGeneration;
 
     [ObservableProperty]
@@ -65,9 +70,18 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _isColorSchemePickerOpen;
 
+    /// <summary>Gets or sets whether the font settings popup is open.</summary>
+    [ObservableProperty]
+    private bool _isFontSettingsOpen;
+
+    /// <summary>Gets or sets the font search text.</summary>
+    [ObservableProperty]
+    private string _fontSearchText = string.Empty;
+
     /// <summary>Создает модель.</summary>
     /// <param name="colorSchemeService">Сервис цветовой схемы.</param>
     /// <param name="themeService">Сервис темы.</param>
+    /// <param name="fontSettingsService">Сервис шрифтов.</param>
     /// <param name="localizationService">Сервис языка.</param>
     /// <param name="appScaleService">Сервис масштаба интерфейса.</param>
     /// <param name="localizer">Строки шапки окна.</param>
@@ -81,6 +95,7 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel(
         IColorSchemeService colorSchemeService,
         IThemeService themeService,
+        IFontSettingsService fontSettingsService,
         ILocalizationService localizationService,
         IAppScaleService appScaleService,
         IStringLocalizer<MainViewModel> localizer,
@@ -97,6 +112,7 @@ public sealed partial class MainViewModel : ObservableObject
         _listFraction = _windowSettings?.ListFraction ?? 0.30;
         _colorSchemeService = colorSchemeService;
         _themeService = themeService;
+        _fontSettingsService = fontSettingsService;
         _localizationService = localizationService;
         _appScaleService = appScaleService;
         _localizer = localizer;
@@ -119,6 +135,7 @@ public sealed partial class MainViewModel : ObservableObject
             }),
         ];
         RefreshColorSchemeFilter();
+        RefreshFontFilter();
         _localizationService.LanguageChanged += (_, _) =>
         {
             RefreshColorSchemeNames();
@@ -183,6 +200,61 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Gets the identifier of the selected color scheme.</summary>
     public string CurrentColorSchemeId => _colorSchemeService.CurrentId;
 
+    /// <summary>Gets the installed fonts matching the search text for the active font target.</summary>
+    public ObservableCollection<FontOptionViewModel> FilteredFonts { get; } = [];
+
+    /// <summary>Gets or sets whether the interface font list is active.</summary>
+    public bool IsInterfaceFontTarget
+    {
+        get => _isInterfaceFontTarget;
+        set
+        {
+            if (_isInterfaceFontTarget == value) return;
+            _isInterfaceFontTarget = value;
+            FontSearchText = string.Empty;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsCodeFontTarget));
+            RefreshFontFilter();
+        }
+    }
+
+    /// <summary>Gets or sets whether the code font list is active.</summary>
+    public bool IsCodeFontTarget
+    {
+        get => !_isInterfaceFontTarget;
+        set
+        {
+            if (!value || !_isInterfaceFontTarget) return;
+            _isInterfaceFontTarget = false;
+            FontSearchText = string.Empty;
+            OnPropertyChanged(nameof(IsInterfaceFontTarget));
+            OnPropertyChanged();
+            RefreshFontFilter();
+        }
+    }
+
+    /// <summary>Gets or sets the interface font family name.</summary>
+    public string InterfaceFont
+    {
+        get => _fontSettingsService.InterfaceFont;
+        set
+        {
+            _fontSettingsService.SetInterfaceFont(value ?? string.Empty);
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Gets or sets the code font family name.</summary>
+    public string CodeFont
+    {
+        get => _fontSettingsService.CodeFont;
+        set
+        {
+            _fontSettingsService.SetCodeFont(value ?? string.Empty);
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>Toggles the color scheme picker popup.</summary>
     [RelayCommand]
     public void ToggleColorSchemePicker()
@@ -205,6 +277,30 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(ColorSchemeButtonTooltip));
         IsColorSchemePickerOpen = false;
         ShowToast(ColorSchemeButtonTooltip);
+    }
+
+    /// <summary>Toggles the font settings popup.</summary>
+    [RelayCommand]
+    public void ToggleFontSettings()
+    {
+        IsFontSettingsOpen = !IsFontSettingsOpen;
+        if (IsFontSettingsOpen)
+            RefreshFontFilter();
+    }
+
+    /// <summary>Selects an installed font for the active font target.</summary>
+    /// <param name="option">The chosen font row.</param>
+    [RelayCommand]
+    public void SelectFont(FontOptionViewModel? option)
+    {
+        if (option is null) return;
+        if (IsInterfaceFontTarget)
+            InterfaceFont = option.Name;
+        else
+            CodeFont = option.Name;
+        RefreshFontFilter();
+        IsFontSettingsOpen = false;
+        ShowToast(string.Format(_localizer["FontChangedToast"], option.Name));
     }
 
     /// <summary>Выбранный язык интерфейса.</summary>
@@ -314,8 +410,26 @@ public sealed partial class MainViewModel : ObservableObject
     public string ThemeButtonTooltip =>
         string.Format(_localizer["ThemeButtonTooltip"], ThemeDisplayName(ThemeMode));
 
+    /// <summary>Gets the font settings button tooltip.</summary>
+    public string FontSettingsTooltip => _localizer["FontSettingsTooltip"];
+
     /// <summary>Gets the color scheme search placeholder.</summary>
     public string ColorSchemeSearchPlaceholder => _localizer["ColorSchemeSearchPlaceholder"];
+
+    /// <summary>Gets the font search placeholder.</summary>
+    public string FontSearchPlaceholder => _localizer["FontSearchPlaceholder"];
+
+    /// <summary>Gets the interface font label.</summary>
+    public string InterfaceFontLabel => _localizer["InterfaceFontLabel"];
+
+    /// <summary>Gets the interface font description.</summary>
+    public string InterfaceFontDescription => _localizer["InterfaceFontDescription"];
+
+    /// <summary>Gets the code font label.</summary>
+    public string CodeFontLabel => _localizer["CodeFontLabel"];
+
+    /// <summary>Gets the code font description.</summary>
+    public string CodeFontDescription => _localizer["CodeFontDescription"];
 
     /// <summary>Тултип кнопки языка ("Язык: ...").</summary>
     public string LanguageButtonTooltip =>
@@ -357,6 +471,24 @@ public sealed partial class MainViewModel : ObservableObject
                 || option.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
                 || option.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
                 FilteredColorSchemes.Add(option);
+        }
+    }
+
+    private void RefreshFontFilter()
+    {
+        string query = FontSearchText.Trim();
+        string current = IsInterfaceFontTarget ? InterfaceFont : CodeFont;
+        IEnumerable<string> names = _availableFonts ??= FontCatalog.InstalledFontNames;
+        if (!names.Contains(current, StringComparer.OrdinalIgnoreCase))
+            names = names.Prepend(current);
+
+        FilteredFonts.Clear();
+        foreach (string name in names)
+        {
+            if (query.Length == 0 || name.Contains(query, StringComparison.OrdinalIgnoreCase))
+                FilteredFonts.Add(new FontOptionViewModel(
+                    name,
+                    string.Equals(name, current, StringComparison.OrdinalIgnoreCase)));
         }
     }
 
@@ -496,6 +628,8 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnIsRevitWarningDismissedChanged(bool value) => RefreshSnapshot();
 
     partial void OnColorSchemeSearchTextChanged(string value) => RefreshColorSchemeFilter();
+
+    partial void OnFontSearchTextChanged(string value) => RefreshFontFilter();
 
     private void SyncRevitState()
     {

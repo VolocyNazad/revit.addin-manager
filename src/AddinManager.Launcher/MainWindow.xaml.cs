@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using AddinManager.Fonts.Abstractions;
+using AddinManager.Fonts.Wpf;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Launcher.Behaviors;
 using AddinManager.Launcher.Composition;
@@ -25,6 +27,7 @@ public partial class MainWindow
     private readonly MainViewModel _viewModel;
     private readonly IColorSchemeService _colorSchemeService;
     private readonly IThemeService _themeService;
+    private readonly IFontSettingsService _fontSettingsService;
 
     private HwndSource? _windowSource;
 
@@ -38,6 +41,7 @@ public partial class MainWindow
         _viewModel = null!;
         _colorSchemeService = null!;
         _themeService = null!;
+        _fontSettingsService = null!;
         InitializeComponent();
     }
 
@@ -45,21 +49,25 @@ public partial class MainWindow
     /// <param name="viewModel">Модель раскладки.</param>
     /// <param name="colorSchemeService">Сервис цветовой схемы.</param>
     /// <param name="themeService">Сервис темы.</param>
+    /// <param name="fontSettingsService">Сервис шрифтов.</param>
     /// <param name="windowSettings">Window settings restored and saved by <see cref="WindowSettingsBehavior"/>.</param>
     [ActivatorUtilitiesConstructor]
     public MainWindow(
         MainViewModel viewModel,
         IColorSchemeService colorSchemeService,
         IThemeService themeService,
+        IFontSettingsService fontSettingsService,
         IWindowSettings windowSettings)
     {
         _viewModel = viewModel;
         _colorSchemeService = colorSchemeService;
         _themeService = themeService;
+        _fontSettingsService = fontSettingsService;
         InitializeComponent();
         DataContext = _viewModel;
         WindowSettingsBehavior.SetSettings(this, windowSettings);
         ApplyColorScheme();
+        ApplyFonts();
         SyncLayout(_viewModel);
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
@@ -116,6 +124,9 @@ public partial class MainWindow
     private void ApplyColorScheme() =>
         ColorSchemeDictionaries.Apply(_colorSchemeService.Current.Resolve(_themeService.IsDark));
 
+    private void ApplyFonts() =>
+        FontResourceApplier.Apply(_fontSettingsService.InterfaceFont, _fontSettingsService.CodeFont);
+
     private void OnMinimize(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
 
     private void OnMaxRestore(object sender, RoutedEventArgs e) => ToggleMaximize();
@@ -124,6 +135,8 @@ public partial class MainWindow
     {
         if (e.PropertyName is nameof(MainViewModel.CurrentColorSchemeId) or nameof(MainViewModel.ThemeMode) or null)
             ApplyColorScheme();
+        if (e.PropertyName is nameof(MainViewModel.InterfaceFont) or nameof(MainViewModel.CodeFont) or null)
+            ApplyFonts();
         if (e.PropertyName is nameof(MainViewModel.MainLayout) or null)
             SyncLayout(_viewModel);
     }

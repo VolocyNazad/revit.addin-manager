@@ -54,6 +54,9 @@ public static class ProductIdentity
     /// <summary>Gets the theme mode preference file name below the product settings folder.</summary>
     public const string ThemeFileName = "theme.txt";
 
+    /// <summary>Gets the font settings file name below the product settings folder.</summary>
+    public const string FontSettingsFileName = "fonts.json";
+
     /// <summary>Gets the interface scale preference file name below the product settings folder.</summary>
     public const string ScaleFileName = "scale.txt";
 

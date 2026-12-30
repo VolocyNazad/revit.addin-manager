@@ -42,6 +42,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AddinManager.Core\AddinManager.Core.csproj" />
+    <ProjectReference Include="..\AddinManager.Fonts\AddinManager.Fonts.csproj" />
+    <ProjectReference Include="..\AddinManager.Fonts.Wpf\AddinManager.Fonts.Wpf.csproj" />
     <ProjectReference Include="..\AddinManager.Localization\AddinManager.Localization.csproj" />
     <ProjectReference Include="..\AddinManager.Scaling\AddinManager.Scaling.csproj" />
     <ProjectReference Include="..\AddinManager.Styling.Wpf\AddinManager.Styling.Wpf.csproj" />

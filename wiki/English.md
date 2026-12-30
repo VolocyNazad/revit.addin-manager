@@ -28,7 +28,7 @@ Revit Addin Manager manages `.addin` manifests for Revit 2021–2027. The app sh
 - [[Manifest editor|Add an entry or fix a required field]]
 - [[Manifest editor|Edit a manifest in Markup mode]]
 - [[Safety restrictions|Work safely with running Revit and Machine files]]
-- [[Appearance and language|Switch color scheme, language or scale]]
+- [[Appearance and language|Switch color scheme, fonts, language or scale]]
 - [[Diagnostics and help|Check logs and updates]]
 
 ## Reference

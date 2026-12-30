@@ -11,6 +11,8 @@ using AddinManager.Core.Guard;
 using AddinManager.Core.Manifests;
 using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
+using AddinManager.Fonts;
+using AddinManager.Fonts.Abstractions;
 using AddinManager.Launcher.Abstractions.Composition;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Launcher.Services;
@@ -76,6 +78,8 @@ public static class CompositionRoot
         services.AddSingleton<IColorSchemeService>(_ => new ColorSchemeService(
             Path.Combine(settingsDirectory, ProductIdentity.ColorSchemeFileName),
             Path.Combine(settingsDirectory, ProductIdentity.ThemeFileName)));
+        services.AddSingleton<IFontSettingsService>(_ => new FontSettingsService(
+            Path.Combine(settingsDirectory, ProductIdentity.FontSettingsFileName)));
         // Масштаб интерфейса: дополнительный множитель поверх системного DPI.
         services.AddSingleton<IAppScaleService>(_ => new AppScaleService(
             Path.Combine(settingsDirectory, ProductIdentity.ScaleFileName)));

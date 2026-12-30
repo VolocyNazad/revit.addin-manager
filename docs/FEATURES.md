@@ -155,6 +155,8 @@ files and edit their manifests — everything happens before Revit starts.
 - Color schemes: the toolbar button opens a searchable list of localized named schemes with
   preview swatches; every scheme has its own light and dark palette, previews follow the current
   mode, and the whole UI including XML highlighting follows the choice.
+- Font settings: interface and code fonts are picked from a searchable list of fonts installed
+  on this computer, applied live and persisted in `fonts.json`.
 - Interface languages `System`/`Russian`/`English` (toolbar globe button cycles them),
   switched live without restart, persisted across restarts. `System` follows the Windows display
   language: Russian for Russian Windows and English otherwise. Field names stay English in
@@ -166,7 +168,7 @@ files and edit their manifests — everything happens before Revit starts.
   zones, dialogs, context menus and tooltips — inside the current window without resizing it,
   as an extra multiplier on top of Windows display scaling; the choice is persisted across
   restarts.
-- Short self-dismissing toasts confirm color scheme/language/scale switches and manual list refreshes.
+- Short self-dismissing toasts confirm color scheme/font/language/scale switches and manual list refreshes.
 - A "Check for updates" toolbar button queries the latest GitHub release: if a newer
   version exists it offers to download it (opening the release page in the browser),
   otherwise it confirms "up to date" — and reports check failures as a toast.
@@ -197,7 +199,7 @@ files and edit their manifests — everything happens before Revit starts.
 - Choices persist in the first writable settings folder: `%APPDATA%\Volocy\Revit.AddinManager\`
   first, then `%LOCALAPPDATA%`, the executable `settings` folder and its `temp\settings` fallback;
   known files migrate to the chosen folder without overwriting newer values. Files are
-  `theme.txt`, `color-scheme.txt`, `language.txt`, `scale.txt`, `editor-scale.txt`,
+  `theme.txt`, `color-scheme.txt`, `fonts.json`, `language.txt`, `scale.txt`, `editor-scale.txt`,
   `list-filters.json` and `window-settings.json`; a missing, corrupt or out-of-range value falls back
   to the default value,
   and a failed write keeps the in-memory choice. Layout, editor mode, split fractions, window bounds

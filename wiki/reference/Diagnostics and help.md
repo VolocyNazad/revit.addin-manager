@@ -18,6 +18,7 @@ The files are:
 
 - `theme.txt` (theme mode)
 - `color-scheme.txt` (color scheme)
+- `fonts.json`
 - `language.txt`
 - `scale.txt`
 - `editor-scale.txt`
