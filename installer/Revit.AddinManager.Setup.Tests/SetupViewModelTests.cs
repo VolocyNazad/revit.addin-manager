@@ -21,11 +21,18 @@ public sealed class SetupViewModelTests
             OnInstall = progress => progress?.Report("Installing..."),
         };
         var viewModel = new SetupViewModel(service, new FakeLauncherProcessLauncher(), new FakeSetupLog(), Options);
+        var statusReported = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        viewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(SetupViewModel.StatusText) && viewModel.StatusText == "Installing...")
+                statusReported.TrySetResult();
+        };
         viewModel.DesktopShortcut = false;
         viewModel.StartMenuShortcut = false;
         viewModel.LaunchAfterInstall = false;
 
         await viewModel.InstallCommand.ExecuteAsync(null);
+        await statusReported.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         SetupOptions passed = Assert.Single(service.Options);
         Assert.Equal(Options.InstallDirectory, passed.InstallDirectory);
