@@ -1,5 +1,6 @@
 using System.IO;
 using AddinManager.Core.Abstractions.Storage;
+using Microsoft.Extensions.Localization;
 using Microsoft.VisualBasic.FileIO;
 
 namespace AddinManager.Launcher.Services;
@@ -9,7 +10,7 @@ namespace AddinManager.Launcher.Services;
 /// восстановимым средствами Проводника. Ошибки не глотаем и не логируем здесь —
 /// файловый store логирует и заворачивает их в <see cref="IOException"/> для строки списка.
 /// </summary>
-public sealed class ShellFileRecycler : IFileRecycler
+public sealed class ShellFileRecycler(IStringLocalizer<ShellFileRecycler> localizer) : IFileRecycler
 {
     /// <inheritdoc />
     public void Recycle(string path)
@@ -24,7 +25,7 @@ public sealed class ShellFileRecycler : IFileRecycler
         }
         catch (OperationCanceledException ex)
         {
-            throw new IOException("The file was not moved to the Recycle Bin.", ex);
+            throw new IOException(localizer["RecycleFailed"], ex);
         }
     }
 }

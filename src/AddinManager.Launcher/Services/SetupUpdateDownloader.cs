@@ -24,7 +24,7 @@ public sealed class SetupUpdateDownloader(
         CancellationToken cancellationToken = default)
     {
         if (!UpdateResultEvaluator.IsTrustedSetupAssetUrl(installerUrl, version))
-            throw new InvalidOperationException("Untrusted update installer link.");
+            throw new InvalidOperationException(UpdateStrings.Get("UntrustedUpdateInstallerLink"));
 
         string versionDirectory = Path.Combine(updatesDirectory, version);
         string destination = Path.Combine(versionDirectory, ProductIdentity.GetSetupAssetName(version));
@@ -81,7 +81,7 @@ public sealed class SetupUpdateDownloader(
                 if (!allowUnsignedUpdates)
                 {
                     logger.LogWarning("Downloaded update {Version} has no trusted signature", version);
-                    throw new InvalidDataException("The downloaded update is not signed by a trusted publisher.");
+                    throw new InvalidDataException(UpdateStrings.Get("UpdateNotSigned"));
                 }
 
                 // Временный режим до внедрения Authenticode-подписи: пользователь уже подтвердил

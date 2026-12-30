@@ -61,4 +61,7 @@
   <data name="UndoFileMissing" xml:space="preserve">
     <value>The file to undo no longer exists.</value>
   </data>
+  <data name="UndoNoAction" xml:space="preserve">
+    <value>There is no action to undo.</value>
+  </data>
 </root>

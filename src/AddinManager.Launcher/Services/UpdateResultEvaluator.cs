@@ -13,7 +13,7 @@ public static class UpdateResultEvaluator
     public static UpdateOutcome Evaluate(UpdateCheckResult? result, bool manualCheck)
     {
         if (result is null)
-            return new UpdateOutcome(manualCheck ? UpdateOutcomeKind.Error : UpdateOutcomeKind.Ignore, Error: "No update result.");
+            return new UpdateOutcome(manualCheck ? UpdateOutcomeKind.Error : UpdateOutcomeKind.Ignore, Error: UpdateStrings.Get("NoUpdateResult"));
 
         if (!string.IsNullOrWhiteSpace(result.Error))
         {
@@ -36,7 +36,7 @@ public static class UpdateResultEvaluator
             return new UpdateOutcome(
                 manualCheck ? UpdateOutcomeKind.Error : UpdateOutcomeKind.Ignore,
                 CurrentVersion: result.CurrentVersion,
-                Error: "Untrusted update link.");
+                Error: UpdateStrings.Get("UntrustedUpdateLink"));
         }
 
         string? installerUrl = IsTrustedSetupAssetUrl(result.InstallerUrl, result.LatestVersion)

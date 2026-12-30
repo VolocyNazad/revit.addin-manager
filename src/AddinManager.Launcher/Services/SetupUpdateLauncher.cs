@@ -13,7 +13,7 @@ public sealed class SetupUpdateLauncher(ILogger<SetupUpdateLauncher> logger) : I
     public void Start(string setupPath)
     {
         if (!File.Exists(setupPath))
-            throw new FileNotFoundException($"The downloaded update was not found: '{setupPath}'.", setupPath);
+            throw new FileNotFoundException(UpdateStrings.Format("UpdateSetupNotFound", setupPath), setupPath);
 
         string logDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -29,6 +29,6 @@ public sealed class SetupUpdateLauncher(ILogger<SetupUpdateLauncher> logger) : I
         {
             UseShellExecute = true,
             Arguments = arguments,
-        }) ?? throw new InvalidOperationException("The update setup could not be started.");
+        }) ?? throw new InvalidOperationException(UpdateStrings.Get("UpdateSetupStartFailed"));
     }
 }
