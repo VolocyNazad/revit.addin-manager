@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using AddinManager.Core.Abstractions;
 using AddinManager.Launcher.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -57,6 +58,55 @@ public sealed class GitHubUpdateCheckerTests
         Assert.Equal("0.1.0", result.LatestVersion);
         Assert.Null(result.Error);
     }
+
+    [Fact]
+    public async Task CheckAsync_RateLimited_FallsBackToLatestReleaseRedirect()
+    {
+        const string tagUrl = "https://github.com/VolocyNazad/revit.addin-manager/releases/tag/v1.2.3";
+        const string installerUrl = "https://github.com/VolocyNazad/revit.addin-manager/releases/download/v1.2.3/RevitAddinManager-Setup-1.2.3.exe";
+        var rateLimited = Status(HttpStatusCode.Forbidden, """{"message":"API rate limit exceeded"}""");
+        var redirectResponse = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            RequestMessage = new HttpRequestMessage(HttpMethod.Get, tagUrl),
+        };
+        var handler = new SequenceHandler(rateLimited, redirectResponse);
+        var checker = new GitHubUpdateChecker(new HttpClient(handler), NullLogger<GitHubUpdateChecker>.Instance);
+
+        var result = await checker.CheckAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(result.HasUpdate);
+        Assert.Equal("1.2.3", result.LatestVersion);
+        Assert.Equal(tagUrl, result.DownloadUrl);
+        Assert.Equal(installerUrl, result.InstallerUrl);
+        Assert.Null(result.Error);
+        Assert.Equal(
+            [ProductIdentity.LatestReleaseApiUrl, ProductIdentity.LatestReleasePageUrl],
+            handler.RequestedUrls);
+    }
+
+    [Fact]
+    public async Task CheckAsync_RateLimitedAndReleasesPageFails_ReturnsError()
+    {
+        var checker = new GitHubUpdateChecker(
+            new HttpClient(new SequenceHandler(
+                Status(HttpStatusCode.Forbidden, """{"message":"API rate limit exceeded"}"""),
+                Status(HttpStatusCode.ServiceUnavailable, ""))),
+            NullLogger<GitHubUpdateChecker>.Instance);
+
+        var result = await checker.CheckAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(result.HasUpdate);
+        Assert.Equal("HTTP 503", result.Error);
+    }
+
+    [Theory]
+    [InlineData("https://github.com/VolocyNazad/revit.addin-manager/releases/tag/v1.2.3", "v1.2.3")]
+    [InlineData("https://github.com/VolocyNazad/revit.addin-manager/releases/tag/V1.2.3/", "V1.2.3")]
+    [InlineData("https://github.com/other/repo/releases/tag/v1.2.3", null)]
+    [InlineData("https://example.com/VolocyNazad/revit.addin-manager/releases/tag/v1.2.3", null)]
+    [InlineData("https://github.com/VolocyNazad/revit.addin-manager/releases/latest", null)]
+    public void TryGetTagFromReleaseUri_AcceptsOnlyRepositoryReleaseTags(string url, string? expected) =>
+        Assert.Equal(expected, GitHubUpdateChecker.TryGetTagFromReleaseUri(new Uri(url)));
 
     [Fact]
     public async Task CheckAsync_NonSuccessStatus_ReturnsError()
@@ -116,5 +166,18 @@ public sealed class GitHubUpdateCheckerTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(response);
+    }
+
+    private sealed class SequenceHandler(params HttpResponseMessage[] responses) : HttpMessageHandler
+    {
+        private readonly Queue<HttpResponseMessage> _responses = new(responses);
+
+        public List<string> RequestedUrls { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestedUrls.Add(request.RequestUri!.ToString());
+            return Task.FromResult(_responses.Dequeue());
+        }
     }
 }
