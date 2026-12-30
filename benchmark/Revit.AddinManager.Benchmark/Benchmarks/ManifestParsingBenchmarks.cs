@@ -5,7 +5,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures parsing and serialization of a realistic manifest.</summary>
+/// <summary>Измеряет разбор и сериализацию реалистичного манифеста.</summary>
 public class ManifestParsingBenchmarks
 {
     private readonly LinqToXmlAddinManifestParser _parser =

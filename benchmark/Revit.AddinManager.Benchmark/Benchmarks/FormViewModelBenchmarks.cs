@@ -9,7 +9,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures the per-keystroke work of editing an entry in the form zone.</summary>
+/// <summary>Измеряет работу при каждом нажатии клавиши при редактировании записи в зоне формы.</summary>
 public class FormViewModelBenchmarks
 {
     private readonly string[] _descriptions = ["Edited description A", "Edited description B"];

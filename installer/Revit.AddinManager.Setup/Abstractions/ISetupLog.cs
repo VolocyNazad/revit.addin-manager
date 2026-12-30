@@ -1,16 +1,16 @@
 namespace Revit.AddinManager.Setup.Abstractions;
 
-/// <summary>Appends setup diagnostics to a log file.</summary>
+/// <summary>Добавляет диагностику установщика в файл журнала.</summary>
 public interface ISetupLog
 {
-    /// <summary>Gets the absolute path of the setup log file.</summary>
+    /// <summary>Получает абсолютный путь к файлу журнала установщика.</summary>
     string Path { get; }
 
-    /// <summary>Writes one informational line.</summary>
-    /// <param name="message">The text to write.</param>
+    /// <summary>Записывает одну информационную строку.</summary>
+    /// <param name="message">Текст для записи.</param>
     void Info(string message);
 
-    /// <summary>Writes one error line.</summary>
-    /// <param name="message">The text to write.</param>
+    /// <summary>Записывает одну строку ошибки.</summary>
+    /// <param name="message">Текст для записи.</param>
     void Error(string message);
 }

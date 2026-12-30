@@ -2,20 +2,20 @@ using System.Text;
 
 namespace Revit.AddinManager.Build;
 
-/// <summary>Builds the GitHub release description from the released section of <c>CHANGELOG.md</c>.</summary>
+/// <summary>Строит описание GitHub-релиза из раздела выпущенной версии в <c>CHANGELOG.md</c>.</summary>
 internal static class ReleaseNotes
 {
-    /// <summary>Extracts the changelog section for <paramref name="version"/> as Markdown release notes.</summary>
-    /// <param name="changelogPath">The path to <c>CHANGELOG.md</c>.</param>
-    /// <param name="version">The released version without the <c>v</c> prefix.</param>
+    /// <summary>Извлекает раздел журнала изменений для версии <paramref name="version"/> в виде заметок к релизу в формате Markdown.</summary>
+    /// <param name="changelogPath">Путь к <c>CHANGELOG.md</c>.</param>
+    /// <param name="version">Выпущенная версия без префикса <c>v</c>.</param>
     /// <param name="repositoryUrl">
-    /// The repository web URL used for the link to the full changelog, or <see langword="null"/> to omit the link.
+    /// Веб-адрес репозитория, используемый для ссылки на полный журнал изменений, или <see langword="null"/>, чтобы не добавлять ссылку.
     /// </param>
-    /// <returns>The section body without its version heading, followed by the optional changelog link.</returns>
-    /// <exception cref="InvalidOperationException">The version has no section, or the section is empty.</exception>
+    /// <returns>Тело раздела без заголовка версии, за которым следует необязательная ссылка на журнал изменений.</returns>
+    /// <exception cref="InvalidOperationException">Версия не имеет раздела, или раздел пуст.</exception>
     /// <remarks>
-    /// The section spans from the <c>## [version]</c> heading to the next second-level heading. The link targets
-    /// the heading anchor in the changelog at the release tag, so it keeps showing the released text.
+    /// Раздел простирается от заголовка <c>## [version]</c> до следующего заголовка второго уровня. Ссылка
+    /// указывает на якорь заголовка в журнале изменений на теге релиза, поэтому продолжает показывать выпущенный текст.
     /// </remarks>
     public static string Create(string changelogPath, string version, string? repositoryUrl)
     {

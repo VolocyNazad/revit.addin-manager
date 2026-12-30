@@ -20,8 +20,8 @@ namespace AddinManager.Launcher.ViewModels;
 
 /// <summary>
 /// Файловая (не по-записи) подпанель редактора: блок <see cref="ManifestSettings"/> —
-/// <c>UseRevitContext</c>/<c>ContextName</c> (план, раздел 6 — секция "Isolation", "above the
-/// entry tabs"). В отличие от <see cref="FormViewModel"/> (одна запись) правит файл целиком,
+/// <c>UseRevitContext</c>/<c>ContextName</c> (план, раздел 6 — секция «Isolation», «над вкладками
+/// записей»). В отличие от <see cref="FormViewModel"/> (одна запись) правит файл целиком,
 /// поэтому читает выбор файла через <see cref="IFileSelection"/>, а не через
 /// <see cref="IEntrySelection"/> — те же узкие контракты зон, что у остальных подпанели
 /// (docs/architecture.md, раздел MVVM).

@@ -1,31 +1,31 @@
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Classifies the outcome of one launcher update check.</summary>
+/// <summary>Классифицирует результат одной проверки обновлений лаунчера.</summary>
 public enum UpdateOutcomeKind
 {
-    /// <summary>No user-facing action is needed.</summary>
+    /// <summary>Действие, видимое пользователю, не требуется.</summary>
     Ignore,
 
-    /// <summary>A trusted release page can be offered to the user.</summary>
+    /// <summary>Пользователю можно предложить доверенную страницу релиза.</summary>
     UpdateAvailable,
 
-    /// <summary>The current version is up to date.</summary>
+    /// <summary>Текущая версия актуальна.</summary>
     UpToDate,
 
-    /// <summary>The check failed and the user should see the reason.</summary>
+    /// <summary>Проверка не удалась, и пользователь должен увидеть причину.</summary>
     Error,
 
-    /// <summary>Another update check is already running.</summary>
+    /// <summary>Другая проверка обновлений уже выполняется.</summary>
     Busy
 }
 
-/// <summary>Describes the user-facing result of one update check.</summary>
-/// <param name="Kind">The classified outcome.</param>
-/// <param name="Version">The available version when an update is available.</param>
-/// <param name="CurrentVersion">The installed version reported by the checker.</param>
-/// <param name="ReleasePage">The trusted release page when an update is available.</param>
-/// <param name="Error">The failure reason when the check failed.</param>
-/// <param name="InstallerUrl">The trusted setup installer URL when in-app update is possible.</param>
+/// <summary>Описывает результат одной проверки обновлений, видимый пользователю.</summary>
+/// <param name="Kind">Классифицированный результат.</param>
+/// <param name="Version">Доступная версия, если обновление доступно.</param>
+/// <param name="CurrentVersion">Установленная версия, сообщённая проверяющим компонентом.</param>
+/// <param name="ReleasePage">Доверенная страница релиза, если обновление доступно.</param>
+/// <param name="Error">Причина отказа, если проверка не удалась.</param>
+/// <param name="InstallerUrl">Доверенный URL установщика, если возможно обновление из приложения.</param>
 public sealed record UpdateOutcome(
     UpdateOutcomeKind Kind,
     string? Version = null,

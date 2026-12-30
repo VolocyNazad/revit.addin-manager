@@ -2,12 +2,12 @@ using AddinManager.Launcher.Services;
 
 namespace AddinManager.Launcher.Abstractions.Services;
 
-/// <summary>Runs one guarded update check with a timeout and classifies its result.</summary>
+/// <summary>Выполняет одну защищённую проверку обновлений с таймаутом и классифицирует её результат.</summary>
 public interface IUpdateService
 {
-    /// <summary>Checks for updates without overlapping another running check.</summary>
-    /// <param name="manualCheck">Whether the user explicitly requested the check.</param>
-    /// <param name="cancellationToken">Cancels the check when the launcher closes.</param>
-    /// <returns>The classified update outcome.</returns>
+    /// <summary>Проверяет наличие обновлений без наложения на другую выполняющуюся проверку.</summary>
+    /// <param name="manualCheck">Указал ли пользователь проверку явно.</param>
+    /// <param name="cancellationToken">Отменяет проверку при закрытии лаунчера.</param>
+    /// <returns>Классифицированный результат обновления.</returns>
     Task<UpdateOutcome> CheckAsync(bool manualCheck, CancellationToken cancellationToken = default);
 }

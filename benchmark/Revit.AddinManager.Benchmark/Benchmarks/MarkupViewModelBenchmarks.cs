@@ -9,7 +9,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures the work performed by the markup editor on every raw XML change.</summary>
+/// <summary>Измеряет работу редактора разметки при каждом изменении исходного XML.</summary>
 public class MarkupViewModelBenchmarks
 {
     private string[] _variants = [];

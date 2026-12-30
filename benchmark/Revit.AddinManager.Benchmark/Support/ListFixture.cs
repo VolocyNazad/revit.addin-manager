@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Revit.AddinManager.Benchmark.Support;
 
-/// <summary>Builds the list zone with in-memory services and the production catalog.</summary>
+/// <summary>Собирает зону списка с сервисами в памяти и рабочим каталогом.</summary>
 internal static class ListFixture
 {
     internal static ListViewModel Create(FakeAddinStore store, IReadOnlyList<string>? installedVersions = null)

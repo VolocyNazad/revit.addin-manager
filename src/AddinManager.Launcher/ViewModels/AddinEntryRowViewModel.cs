@@ -8,7 +8,7 @@ namespace AddinManager.Launcher.ViewModels;
 /// <summary>
 /// Строка подпанели записей: один <see cref="AddinEntry"/> внутри файла, выбранного в зоне
 /// списка (план, раздел 6 — Type-бейдж, отображаемое имя). Записи здесь не
-/// редактируются и не имеют тоглов (план, раздел 2: "entries have no toggles"); структурное
+/// редактируются и не имеют тоглов (план, раздел 2: «у записей нет переключателей»); структурное
 /// редактирование выбранной записи — отдельная зона (<see cref="FormViewModel"/>), которая
 /// читает эту строку через <c>EntriesViewModel.SelectedEntry</c>.
 /// Не <c>ObservableObject</c>: <see cref="AddinEntry"/> — неизменяемая запись, и после
@@ -45,7 +45,7 @@ public sealed class AddinEntryRowViewModel(
     public AddinEntry Entry { get; } = entry;
 
     /// <summary>
-    /// Пакетный выбор строки (чекбокс слева, bulk-удаление в <see cref="EntriesViewModel"/>).
+    /// Пакетный выбор строки (чекбокс слева, массовое удаление в <see cref="EntriesViewModel"/>).
     /// Единственное изменяемое состояние строки — остальное неизменно после построения,
     /// поэтому здесь ручной <see cref="INotifyPropertyChanged"/>, а не
     /// <c>ObservableObject</c>: генератору там нечего генерировать.

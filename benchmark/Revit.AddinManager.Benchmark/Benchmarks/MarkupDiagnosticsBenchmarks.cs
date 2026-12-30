@@ -4,7 +4,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures diagnostic span discovery on a manifest with problems.</summary>
+/// <summary>Измеряет поиск диагностических диапазонов в манифесте с ошибками.</summary>
 public class MarkupDiagnosticsBenchmarks
 {
     private string _xml = string.Empty;

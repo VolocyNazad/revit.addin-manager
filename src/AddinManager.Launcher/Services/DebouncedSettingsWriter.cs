@@ -3,7 +3,7 @@ using AddinManager.Core.Storage;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Coalesces rapid settings changes and flushes the latest snapshot atomically.</summary>
+/// <summary>Объединяет частые изменения настроек и атомарно записывает последний снимок.</summary>
 internal sealed class DebouncedSettingsWriter : IDisposable
 {
     private static readonly TimeSpan DefaultDelay = TimeSpan.FromMilliseconds(300);

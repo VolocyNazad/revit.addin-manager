@@ -1,32 +1,32 @@
 namespace Revit.AddinManager.Setup.Models;
 
-/// <summary>The command line switches accepted by the setup bootstrapper.</summary>
+/// <summary>Ключи командной строки, принимаемые загрузчиком установщика.</summary>
 public sealed record SetupArguments
 {
-    /// <summary>Gets whether the setup runs without a window.</summary>
+    /// <summary>Получает, запускается ли установщик без окна.</summary>
     public bool Silent { get; init; }
 
-    /// <summary>Gets the desktop shortcut override; <see langword="null"/> keeps the scenario default.</summary>
+    /// <summary>Получает переопределение ярлыка на рабочем столе; <see langword="null"/> сохраняет значение сценария по умолчанию.</summary>
     public bool? DesktopShortcut { get; init; }
 
-    /// <summary>Gets the Start menu shortcut override; <see langword="null"/> keeps the scenario default.</summary>
+    /// <summary>Получает переопределение ярлыка в меню «Пуск»; <see langword="null"/> сохраняет значение сценария по умолчанию.</summary>
     public bool? StartMenuShortcut { get; init; }
 
-    /// <summary>Gets whether the launcher starts after a silent install.</summary>
+    /// <summary>Получает, запускается ли лаунчер после тихой установки.</summary>
     public bool Launch { get; init; }
 
-    /// <summary>Gets the installation directory override.</summary>
+    /// <summary>Получает переопределение каталога установки.</summary>
     public string? InstallDirectory { get; init; }
 
-    /// <summary>Gets the setup log path override.</summary>
+    /// <summary>Получает переопределение пути к журналу установщика.</summary>
     public string? LogPath { get; init; }
 
-    /// <summary>Gets an explicit MSI path, used for local previewing without an embedded payload.</summary>
+    /// <summary>Получает явный путь к MSI-файлу, используемый для локального предпросмотра без встроенного пакета.</summary>
     public string? MsiPath { get; init; }
 
-    /// <summary>Parses the process arguments, ignoring switches it does not know.</summary>
-    /// <param name="args">The raw arguments without the executable name.</param>
-    /// <returns>The parsed switch set.</returns>
+    /// <summary>Разбирает аргументы процесса, игнорируя неизвестные ключи.</summary>
+    /// <param name="args">Необработанные аргументы без имени исполняемого файла.</param>
+    /// <returns>Разобранный набор ключей.</returns>
     public static SetupArguments Parse(IReadOnlyList<string> args)
     {
         SetupArguments result = new();

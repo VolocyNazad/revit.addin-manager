@@ -1,17 +1,17 @@
 namespace Revit.AddinManager.Setup.ViewModels;
 
-/// <summary>The page currently shown by the setup window.</summary>
+/// <summary>Страница, отображаемая в данный момент в окне установщика.</summary>
 public enum SetupStep
 {
-    /// <summary>The welcome page with the installation choices.</summary>
+    /// <summary>Страница приветствия с параметрами установки.</summary>
     Welcome,
 
-    /// <summary>The progress page while msiexec runs.</summary>
+    /// <summary>Страница выполнения во время работы msiexec.</summary>
     Installing,
 
-    /// <summary>The success page.</summary>
+    /// <summary>Страница успешного завершения.</summary>
     Finished,
 
-    /// <summary>The failure page.</summary>
+    /// <summary>Страница ошибки.</summary>
     Failed,
 }

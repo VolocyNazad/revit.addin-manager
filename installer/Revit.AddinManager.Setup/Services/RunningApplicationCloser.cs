@@ -5,7 +5,7 @@ using Revit.AddinManager.Setup.Abstractions;
 
 namespace Revit.AddinManager.Setup.Services;
 
-/// <summary>Closes running launcher copies before the MSI replaces its files.</summary>
+/// <summary>Закрывает запущенные экземпляры лаунчера перед заменой его файлов MSI-пакетом.</summary>
 public sealed class RunningApplicationCloser(ISetupLog log) : IRunningApplicationCloser
 {
     private static readonly TimeSpan GracePeriod = TimeSpan.FromSeconds(10);

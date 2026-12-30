@@ -42,9 +42,9 @@ public sealed class FileSystemAddinStoreRecycleTests : IDisposable
     }
 
     /// <summary>
-    /// Fallback без <see cref="IFileRecycler"/> (поведение Core-тестов) удаляет файл безвозвратно,
+    /// Резервный путь без <see cref="IFileRecycler"/> (поведение Core-тестов) удаляет файл безвозвратно,
     /// поэтому обязан быть виден в логе на уровне Warning — иначе необратимое удаление пройдёт молча
-    /// (см. development policy: fallback must be explicit, documented and logged).
+    /// (см. политику разработки: резервный путь должен быть явным, задокументированным и залогированным).
     /// </summary>
     [Fact]
     public void Delete_WithoutRecycler_LogsWarningAndDeletesPermanently()

@@ -13,7 +13,7 @@ public sealed class FakeUpdateChecker : IUpdateChecker
     public UpdateCheckResult Result { get; set; } =
         new(false, null, null, "1.0.0.0", null);
 
-    /// <summary>Gets or sets an optional asynchronous handler that overrides <see cref="Result"/>.</summary>
+    /// <summary>Получает или задаёт необязательный асинхронный обработчик, переопределяющий <see cref="Result"/>.</summary>
     public Func<CancellationToken, Task<UpdateCheckResult>>? Handler { get; set; }
 
     /// <inheritdoc />

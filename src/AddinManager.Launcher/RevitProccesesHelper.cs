@@ -4,7 +4,7 @@ using System.Diagnostics;
 namespace AddinManager.Launcher
 {
     /// <summary>
-    /// Revit proccess help instruments
+    /// Вспомогательные средства для процессов Revit
     /// </summary>
     internal static class RevitProccesesHelper
     {

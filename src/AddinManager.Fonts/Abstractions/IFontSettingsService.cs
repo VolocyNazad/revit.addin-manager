@@ -1,19 +1,19 @@
 namespace AddinManager.Fonts.Abstractions;
 
-/// <summary>Stores the font families used by the interface and code blocks.</summary>
+/// <summary>Хранит семейства шрифтов, используемые интерфейсом и блоками кода.</summary>
 public interface IFontSettingsService
 {
-    /// <summary>Gets the interface font family name.</summary>
+    /// <summary>Возвращает имя семейства шрифта интерфейса.</summary>
     string InterfaceFont { get; }
 
-    /// <summary>Gets the code font family name.</summary>
+    /// <summary>Возвращает имя семейства шрифта кода.</summary>
     string CodeFont { get; }
 
-    /// <summary>Sets and persists the interface font family.</summary>
-    /// <param name="fontFamily">The font family name.</param>
+    /// <summary>Задаёт и сохраняет семейство шрифта интерфейса.</summary>
+    /// <param name="fontFamily">Имя семейства шрифтов.</param>
     void SetInterfaceFont(string fontFamily);
 
-    /// <summary>Sets and persists the code font family.</summary>
-    /// <param name="fontFamily">The font family name.</param>
+    /// <summary>Задаёт и сохраняет семейство шрифта кода.</summary>
+    /// <param name="fontFamily">Имя семейства шрифтов.</param>
     void SetCodeFont(string fontFamily);
 }

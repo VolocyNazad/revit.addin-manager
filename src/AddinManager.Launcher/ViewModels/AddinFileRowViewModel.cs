@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace AddinManager.Launcher.ViewModels;
 
-/// <summary>Строка списка: один <see cref="AddinFile"/> (план, раздел 6 — "Row").</summary>
+/// <summary>Строка списка: один <see cref="AddinFile"/> (план, раздел 6 — «Строка»).</summary>
 public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelectableRow, IInlineRenameRow
 {
     private static readonly ManifestIssueKind[] NoInternalWarnings = [];
@@ -59,7 +59,7 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
         UpdateWarnings(NoDuplicates);
     }
 
-    /// <summary>Toggle строки: файл в корне версии (true) или в <c>disabled/</c> (false).</summary>
+    /// <summary>Переключатель строки: файл в корне версии (true) или в <c>disabled/</c> (false).</summary>
     [ObservableProperty]
     private bool _isEnabled;
 
@@ -135,7 +135,7 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
 
     /// <summary>
     /// Завершает встроенное переименование: проверки и запись — через <see cref="IAddinStore.Rename"/>.
-    /// Ошибка показывается в строке, как у неудачного toggle; успех поднимает <see cref="Renamed"/>.
+    /// Ошибка показывается в строке, как у неудачного переключения; успех поднимает <see cref="Renamed"/>.
     /// </summary>
     public void CommitRename()
     {
@@ -274,7 +274,7 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     /// понятный пользователю текст: если внутри лежит <see cref="UnauthorizedAccessException"/>
     /// (типичная причина — область Machine под %PROGRAMDATA%, куда обычный пользователь без
     /// прав администратора писать не может), подсказываем конкретное решение вместо голого
-    /// "Access to the path is denied.".
+    /// «Доступ к пути запрещён.».
     /// </summary>
     private string BuildErrorMessage(IOException ex, string fileName) =>
         ex.InnerException is UnauthorizedAccessException
@@ -381,13 +381,13 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     /// <summary>Версия Revit ("2021".."2027") — входит в <see cref="MetaLine"/>, ось фильтра и группировки в списке.</summary>
     public string Version => _file.Version;
 
-    /// <summary>Записей в файле; &gt;1 добавляет "N entries" в <see cref="MetaLine"/>.</summary>
+    /// <summary>Записей в файле; &gt;1 добавляет «N записей» в <see cref="MetaLine"/>.</summary>
     public int EntryCount => _file.Manifest.Entries.Count;
 
-    /// <summary>Саммари типов записей вида "Application + Command" — никогда "mixed" (план, раздел 6).</summary>
+    /// <summary>Саммари типов записей вида "Application + Command" — никогда «смешанный» (план, раздел 6).</summary>
     public string TypeSummary => _typeSummary ??= BuildTypeSummary();
 
-    /// <summary>Строка метаданных под именем файла: "Version · Scope · TypeSummary[ · N entries]".</summary>
+    /// <summary>Строка метаданных под именем файла: «Версия · Scope · TypeSummary[ · N записей]».</summary>
     public string MetaLine
     {
         get
@@ -398,7 +398,7 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     }
 
     /// <summary>
-    /// "N entries" с учётом плюрализации: английскому хватает two forms, русскому нужны три
+    /// «N записей» с учётом плюрализации: английскому хватает двух форм, русскому нужны три
     /// (1 запись, 3 записи, 5 записей) — ключ выбирается по числу, а не по языку.
     /// </summary>
     private string EntriesCountText(int count)
@@ -418,7 +418,7 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     /// Подзаголовок "Vendor • VendorDescription", когда у ВСЕХ записей файла один и тот же
     /// вендор (VendorId и VendorDescription совпадают у каждой) — <c>"—"</c>, когда записей
     /// несколько и вендор у них расходится, и <c>null</c>, когда вендор нигде не задан.
-    /// В отличие от <see cref="TypeSummary"/> (никогда "mixed", всегда честный список через
+    /// В отличие от <see cref="TypeSummary"/> (никогда «смешанный», всегда честный список через
     /// " + "), для вендора нет смысла перечислять все варианты в одной строке списка — это
     /// метаданные производителя плагина, обычно одни на файл, поэтому расхождение просто
     /// помечается прочерком, а не разворачивается.
@@ -437,7 +437,7 @@ public sealed partial class AddinFileRowViewModel : ObservableObject, IBulkSelec
     }
 
     /// <summary>
-    /// Строки "Type — DisplayName" по каждой записи файла (тот же расчёт отображаемого
+    /// Строки «Type — DisplayName» по каждой записи файла (тот же расчёт отображаемого
     /// имени, что и у <see cref="AddinEntryRowViewModel.DisplayName"/>) — для карточки-тултипа
     /// строки списка, не для основного отображения (там это подпанель записей).
     /// </summary>

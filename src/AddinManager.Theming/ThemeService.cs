@@ -3,9 +3,9 @@ using AddinManager.Theming.Abstractions;
 
 namespace AddinManager.Theming;
 
-/// <summary>Stores the theme mode choice and resolves it together with the system theme flag.</summary>
-/// <param name="isSystemDark">Returns whether Windows itself is dark right now.</param>
-/// <param name="storagePath">The theme mode preference file, or <see langword="null"/>.</param>
+/// <summary>Хранит выбор режима темы и определяет его с учётом системного флага темы.</summary>
+/// <param name="isSystemDark">Возвращает значение, указывающее, используется ли в Windows сейчас тёмная тема.</param>
+/// <param name="storagePath">Файл предпочтений режима темы или <see langword="null"/>.</param>
 public sealed class ThemeService(Func<bool> isSystemDark, string? storagePath) : IThemeService
 {
     private AppTheme? _cached;

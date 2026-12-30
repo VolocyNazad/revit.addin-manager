@@ -4,7 +4,7 @@ using Xunit;
 
 namespace AddinManager.Theming.Wpf.Tests;
 
-/// <summary>Validates the built-in color scheme catalog and its palette tokens.</summary>
+/// <summary>Проверяет встроенный каталог цветовых схем и его токены палитры.</summary>
 public sealed class ColorSchemeCatalogTests
 {
     [Fact]

@@ -4,13 +4,13 @@ using Revit.AddinManager.Setup.Abstractions;
 
 namespace Revit.AddinManager.Setup.Services;
 
-/// <summary>Appends timestamped setup diagnostics to a file.</summary>
+/// <summary>Добавляет диагностику установщика с отметками времени в файл.</summary>
 public sealed class FileSetupLog : ISetupLog
 {
     private readonly Lock _gate = new();
 
-    /// <summary>Creates a log that writes to the given path.</summary>
-    /// <param name="path">The absolute log file path.</param>
+    /// <summary>Создаёт журнал, записываемый по указанному пути.</summary>
+    /// <param name="path">Абсолютный путь к файлу журнала.</param>
     public FileSetupLog(string path)
     {
         Path = path;

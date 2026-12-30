@@ -3,15 +3,15 @@ using System.Resources;
 
 namespace Revit.AddinManager.Setup.Localization;
 
-/// <summary>Looks up setup UI strings in the satellite resources for the current UI culture.</summary>
+/// <summary>Находит строки интерфейса установщика в локализованных ресурсах для текущей культуры интерфейса.</summary>
 public static class SetupStrings
 {
     private static readonly ResourceManager Manager =
         new("Revit.AddinManager.Setup.Localization.SetupStrings", typeof(SetupStrings).Assembly);
 
-    /// <summary>Returns the localized string for the key.</summary>
-    /// <param name="key">The resource key.</param>
-    /// <returns>The localized text, or the key itself when the resource is missing.</returns>
+    /// <summary>Возвращает локализованную строку для ключа.</summary>
+    /// <param name="key">Ключ ресурса.</param>
+    /// <returns>Локализованный текст или сам ключ, если ресурс отсутствует.</returns>
     public static string Get(string key) =>
         Manager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

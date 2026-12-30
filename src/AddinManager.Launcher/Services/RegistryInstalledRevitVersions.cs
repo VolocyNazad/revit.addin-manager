@@ -8,9 +8,9 @@ using Microsoft.Win32;
 namespace AddinManager.Launcher.Services;
 
 /// <summary>
-/// Reads the installed Revit versions from <c>HKLM\SOFTWARE\Autodesk\Revit</c>: Autodesk creates one
-/// subkey per installed version, and the key is independent of the install location, so a custom
-/// Program Files path does not break detection.
+/// Читает установленные версии Revit из <c>HKLM\SOFTWARE\Autodesk\Revit</c>: Autodesk создаёт по одному
+/// подразделу на установленную версию, и этот ключ не зависит от места установки, поэтому
+/// нестандартный путь Program Files не ломает обнаружение.
 /// </summary>
 public sealed class RegistryInstalledRevitVersions : IInstalledRevitVersions
 {
@@ -19,19 +19,19 @@ public sealed class RegistryInstalledRevitVersions : IInstalledRevitVersions
     private readonly ILogger<RegistryInstalledRevitVersions> _logger;
     private readonly Func<IReadOnlyCollection<string>?> _readVersionKeys;
 
-    /// <summary>Creates the probe over the real machine registry.</summary>
-    /// <param name="logger">Describes the detected versions and the fallback reason.</param>
+    /// <summary>Создаёт пробу по реальному реестру машины.</summary>
+    /// <param name="logger">Описывает обнаруженные версии и причину отката к значениям по умолчанию.</param>
     public RegistryInstalledRevitVersions(ILogger<RegistryInstalledRevitVersions> logger)
         : this(logger, ReadRegistryVersionKeys)
     {
     }
 
     /// <summary>
-    /// Creates the probe over a supplied set of version keys instead of the registry — the test seam
-    /// for the filtering and fallback rules (<see langword="null"/> stands for a missing registry key).
+    /// Создаёт пробу по переданному набору ключей версий вместо реестра — тестовый шов
+    /// для правил фильтрации и отката (<see langword="null"/> означает отсутствие ключа реестра).
     /// </summary>
-    /// <param name="logger">Describes the detected versions and the fallback reason.</param>
-    /// <param name="readVersionKeys">Reads the version subkey names; the composition root supplies the registry reader.</param>
+    /// <param name="logger">Описывает обнаруженные версии и причину отката к значениям по умолчанию.</param>
+    /// <param name="readVersionKeys">Читает имена подразделов версий; корень композиции передаёт читатель реестра.</param>
     public RegistryInstalledRevitVersions(
         ILogger<RegistryInstalledRevitVersions> logger,
         Func<IReadOnlyCollection<string>?> readVersionKeys)
@@ -79,7 +79,7 @@ public sealed class RegistryInstalledRevitVersions : IInstalledRevitVersions
         return RevitVersionCatalog.SupportedVersions;
     }
 
-    /// <summary>Reads the Revit version subkey names from the machine registry; a missing key yields <see langword="null"/>.</summary>
+    /// <summary>Читает имена подразделов версий Revit из реестра машины; при отсутствии ключа возвращает <see langword="null"/>.</summary>
     private static IReadOnlyCollection<string>? ReadRegistryVersionKeys()
     {
         using RegistryKey? root = Registry.LocalMachine.OpenSubKey(RevitRegistryKeyPath);

@@ -3,9 +3,9 @@ using Microsoft.Extensions.Logging;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Guards update checks against overlap and applies a timeout and cancellation.</summary>
-/// <param name="checker">The checker that queries the release source.</param>
-/// <param name="logger">The logger for unexpected check failures.</param>
+/// <summary>Защищает проверки обновлений от наложения и применяет таймаут и отмену.</summary>
+/// <param name="checker">Проверяющий компонент, запрашивающий источник релизов.</param>
+/// <param name="logger">Журнал для неожиданных сбоев проверки.</param>
 public sealed class UpdateService(IUpdateChecker checker, ILogger<UpdateService> logger) : IUpdateService
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);

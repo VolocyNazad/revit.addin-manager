@@ -9,7 +9,7 @@ using Revit.AddinManager.Setup.ViewModels;
 
 namespace Revit.AddinManager.Setup;
 
-/// <summary>The setup application: composes services and runs the window or the silent path.</summary>
+/// <summary>Приложение установщика: собирает службы и запускает окно или тихий режим.</summary>
 public partial class App
 {
     private ServiceProvider? _services;

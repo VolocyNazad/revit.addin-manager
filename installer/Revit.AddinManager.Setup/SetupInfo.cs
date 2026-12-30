@@ -2,10 +2,10 @@ using System.Reflection;
 
 namespace Revit.AddinManager.Setup;
 
-/// <summary>Reads the setup build identity.</summary>
+/// <summary>Читает идентификатор сборки установщика.</summary>
 public static class SetupInfo
 {
-    /// <summary>Gets the product version of the setup build, including a pre-release label when present.</summary>
+    /// <summary>Получает версию продукта сборки установщика, включая метку предварительного выпуска, если она есть.</summary>
     public static string Version { get; } = ReadVersion();
 
     private static string ReadVersion()

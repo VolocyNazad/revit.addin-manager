@@ -6,7 +6,7 @@ using AddinManager.Launcher.ViewModels;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Serializable layout, editor mode and window bounds settings.</summary>
+/// <summary>Сериализуемые настройки раскладки, режима редактора и границ окна.</summary>
 public sealed record WindowSettings(
     MainLayout MainLayout,
     EditorMode EditorMode,
@@ -16,7 +16,7 @@ public sealed record WindowSettings(
     double WindowHeight,
     bool IsWindowMaximized)
 {
-    /// <summary>Gets the default settings used when no valid file exists.</summary>
+    /// <summary>Возвращает настройки по умолчанию, используемые при отсутствии действительного файла.</summary>
     public static WindowSettings Default { get; } = new(
         MainLayout: MainLayout.Split,
         EditorMode: EditorMode.Form,
@@ -28,10 +28,11 @@ public sealed record WindowSettings(
 }
 
 /// <summary>
-/// Loads, normalizes and persists the shared window layout settings. Invalid or out-of-range
-/// values fall back to defaults; a failed write keeps the in-memory choice.
+/// Загружает, нормализует и сохраняет общие настройки раскладки окна. Недопустимые или
+/// выходящие за диапазон значения заменяются значениями по умолчанию; при неудачной записи
+/// выбор сохраняется в памяти.
 /// </summary>
-/// <param name="storagePath">The settings file, or <see langword="null"/> for in-memory use.</param>
+/// <param name="storagePath">Файл настроек или <see langword="null"/> для работы только в памяти.</param>
 public sealed class WindowSettingsService(string? storagePath) : IWindowSettings, IDisposable
 {
     private static readonly JsonSerializerOptions SerializerOptions = new()
@@ -43,7 +44,7 @@ public sealed class WindowSettingsService(string? storagePath) : IWindowSettings
     private readonly DebouncedSettingsWriter _writer = new();
     private WindowSettings _settings = Load(storagePath);
 
-    /// <summary>Gets or sets the main layout.</summary>
+    /// <summary>Возвращает или задаёт основную раскладку.</summary>
     public MainLayout MainLayout
     {
         get => _settings.MainLayout;
@@ -54,7 +55,7 @@ public sealed class WindowSettingsService(string? storagePath) : IWindowSettings
         }
     }
 
-    /// <summary>Gets or sets the editor mode.</summary>
+    /// <summary>Возвращает или задаёт режим редактора.</summary>
     public EditorMode EditorMode
     {
         get => _settings.EditorMode;
@@ -65,21 +66,21 @@ public sealed class WindowSettingsService(string? storagePath) : IWindowSettings
         }
     }
 
-    /// <summary>Gets or sets the files/editor split fraction.</summary>
+    /// <summary>Возвращает или задаёт долю разделения между списком файлов и редактором.</summary>
     public double ListFraction
     {
         get => _settings.ListFraction;
         set => Update(_settings with { ListFraction = ClampFraction(value, _settings.ListFraction) });
     }
 
-    /// <summary>Gets or sets the entries/detail split fraction.</summary>
+    /// <summary>Возвращает или задаёт долю разделения между записями и деталями.</summary>
     public double EntriesFraction
     {
         get => _settings.EntriesFraction;
         set => Update(_settings with { EntriesFraction = ClampFraction(value, _settings.EntriesFraction) });
     }
 
-    /// <summary>Gets or sets the restored window width.</summary>
+    /// <summary>Возвращает или задаёт восстановленную ширину окна.</summary>
     public double WindowWidth
     {
         get => _settings.WindowWidth;
@@ -89,7 +90,7 @@ public sealed class WindowSettingsService(string? storagePath) : IWindowSettings
         });
     }
 
-    /// <summary>Gets or sets the restored window height.</summary>
+    /// <summary>Возвращает или задаёт восстановленную высоту окна.</summary>
     public double WindowHeight
     {
         get => _settings.WindowHeight;
@@ -99,7 +100,7 @@ public sealed class WindowSettingsService(string? storagePath) : IWindowSettings
         });
     }
 
-    /// <summary>Gets or sets whether the window was maximized.</summary>
+    /// <summary>Возвращает или задаёт, было ли окно развёрнуто.</summary>
     public bool IsWindowMaximized
     {
         get => _settings.IsWindowMaximized;

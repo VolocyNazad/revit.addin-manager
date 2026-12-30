@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Downloads the setup executable into the per-user updates folder and verifies its signature.</summary>
+/// <summary>Скачивает установочный файл в папку обновлений пользователя и проверяет его подпись.</summary>
 public sealed class SetupUpdateDownloader(
     HttpClient httpClient,
     IUpdatePackageVerifier packageVerifier,

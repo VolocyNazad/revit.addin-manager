@@ -5,7 +5,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures structural manifest validation and duplicate identifier detection.</summary>
+/// <summary>Измеряет структурную проверку манифеста и обнаружение дублирующихся идентификаторов.</summary>
 public class ManifestValidationBenchmarks
 {
     private readonly LinqToXmlAddinManifestParser _parser =

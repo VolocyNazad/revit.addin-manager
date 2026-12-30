@@ -1,135 +1,135 @@
 namespace AddinManager.Core.Abstractions;
 
 /// <summary>
-/// Single source of product-wide identity: vendor, product and repository names, GitHub
-/// destinations, MSI asset naming and Windows synchronization names.
+/// Единый источник общепродуктовой идентичности: названия поставщика, продукта и репозитория,
+/// адреса GitHub, имена MSI-ресурсов и имена синхронизации Windows.
 /// </summary>
 /// <remarks>
-/// Path composition stays with the owning module (the launcher builds <c>%APPDATA%</c> and
-/// <c>%LOCALAPPDATA%</c> paths, the installer builds Program Files paths); this type holds only
-/// the shared segments and names. The file is source-linked into the installer and the build
-/// pipeline, which are separate build units and do not reference Core.
+/// Составление путей остаётся за владеющим модулем (лаунчер строит пути <c>%APPDATA%</c> и
+/// <c>%LOCALAPPDATA%</c>, установщик — пути Program Files); этот тип хранит только общие сегменты
+/// и имена. Файл подключается как связанный исходник в установщик и конвейер сборки, которые
+/// являются отдельными единицами сборки и не ссылаются на Core.
 /// </remarks>
 public static class ProductIdentity
 {
-    /// <summary>Gets the per-user data folder segment below <c>LocalApplicationData</c> and <c>ApplicationData</c>.</summary>
+    /// <summary>Возвращает сегмент папки данных пользователя внутри <c>LocalApplicationData</c> и <c>ApplicationData</c>.</summary>
     public const string CompanyDirectoryName = "Volocy";
 
-    /// <summary>Gets the product folder segment below the company folder.</summary>
+    /// <summary>Возвращает сегмент папки продукта внутри папки компании.</summary>
     public const string ProductDirectoryName = "Revit.AddinManager";
 
-    /// <summary>Gets the product name used for the MSI and Programs and Features.</summary>
+    /// <summary>Возвращает имя продукта, используемое для MSI и раздела «Программы и компоненты».</summary>
     public const string ProductName = "Revit.AddinManager";
 
-    /// <summary>Gets the human-readable name used by shortcuts and the main window.</summary>
+    /// <summary>Возвращает читаемое человеком имя, используемое для ярлыков и главного окна.</summary>
     public const string DisplayName = "Revit Addin Manager";
 
-    /// <summary>Gets the vendor used for the per-machine installation directory and MSI manufacturer.</summary>
+    /// <summary>Возвращает название поставщика, используемое для общесистемного каталога установки и производителя MSI.</summary>
     public const string InstallVendor = "VolocyNazad";
 
-    /// <summary>Gets the launcher assembly name.</summary>
+    /// <summary>Возвращает имя сборки лаунчера.</summary>
     public const string LauncherAssemblyName = "AddinManager.Launcher";
 
-    /// <summary>Gets the launcher executable file name.</summary>
+    /// <summary>Возвращает имя исполняемого файла лаунчера.</summary>
     public const string LauncherExecutableName = "AddinManager.Launcher.exe";
 
-    /// <summary>Gets the installer generator assembly name.</summary>
+    /// <summary>Возвращает имя сборки генератора установщика.</summary>
     public const string InstallerAssemblyName = "Revit.AddinManager.Installer";
 
-    /// <summary>Gets the installer generator executable file name.</summary>
+    /// <summary>Возвращает имя исполняемого файла генератора установщика.</summary>
     public const string InstallerExecutableName = "Revit.AddinManager.Installer.exe";
 
-    /// <summary>Gets the launcher log folder name below the product data folder.</summary>
+    /// <summary>Возвращает имя папки логов лаунчера внутри папки данных продукта.</summary>
     public const string LogsFolderName = "logs";
 
-    /// <summary>Gets the rolling launcher log file name.</summary>
+    /// <summary>Возвращает имя ротируемого файла логов лаунчера.</summary>
     public const string LauncherLogFileName = "launcher-.log";
 
-    /// <summary>Gets the language preference file name below the product settings folder.</summary>
+    /// <summary>Возвращает имя файла выбора языка внутри папки настроек продукта.</summary>
     public const string LanguageFileName = "language.txt";
 
-    /// <summary>Gets the color scheme preference file name below the product settings folder.</summary>
+    /// <summary>Возвращает имя файла выбора цветовой схемы внутри папки настроек продукта.</summary>
     public const string ColorSchemeFileName = "color-scheme.txt";
 
-    /// <summary>Gets the theme mode preference file name below the product settings folder.</summary>
+    /// <summary>Возвращает имя файла выбора режима темы внутри папки настроек продукта.</summary>
     public const string ThemeFileName = "theme.txt";
 
-    /// <summary>Gets the font settings file name below the product settings folder.</summary>
+    /// <summary>Возвращает имя файла настроек шрифта внутри папки настроек продукта.</summary>
     public const string FontSettingsFileName = "fonts.json";
 
-    /// <summary>Gets the interface scale preference file name below the product settings folder.</summary>
+    /// <summary>Возвращает имя файла выбора масштаба интерфейса внутри папки настроек продукта.</summary>
     public const string ScaleFileName = "scale.txt";
 
-    /// <summary>Gets the markup editor scale preference file name below the product settings folder.</summary>
+    /// <summary>Возвращает имя файла выбора масштаба редактора разметки внутри папки настроек продукта.</summary>
     public const string EditorScaleFileName = "editor-scale.txt";
 
-    /// <summary>Gets the list filter, sort and grouping file name below the product settings folder.</summary>
+    /// <summary>Возвращает имя файла фильтров, сортировки и группировки списка внутри папки настроек продукта.</summary>
     public const string ListFiltersFileName = "list-filters.json";
 
-    /// <summary>Gets the window and layout settings file name below the product settings folder.</summary>
+    /// <summary>Возвращает имя файла настроек окна и раскладки внутри папки настроек продукта.</summary>
     public const string WindowSettingsFileName = "window-settings.json";
 
-    /// <summary>Gets the MSI release asset file name prefix.</summary>
+    /// <summary>Возвращает префикс имени MSI-ресурса релиза.</summary>
     public const string MsiAssetPrefix = "RevitAddinManager-";
 
-    /// <summary>Gets the MSI release asset file extension.</summary>
+    /// <summary>Возвращает расширение MSI-ресурса релиза.</summary>
     public const string MsiAssetExtension = ".msi";
 
-    /// <summary>Gets the setup bootstrapper assembly name.</summary>
+    /// <summary>Возвращает имя сборки загрузчика установки.</summary>
     public const string SetupAssemblyName = "Revit.AddinManager.Setup";
 
-    /// <summary>Gets the setup bootstrapper executable file name.</summary>
+    /// <summary>Возвращает имя исполняемого файла загрузчика установки.</summary>
     public const string SetupExecutableName = "Revit.AddinManager.Setup.exe";
 
-    /// <summary>Gets the setup bootstrapper release asset file name prefix.</summary>
+    /// <summary>Возвращает префикс имени ресурса релиза загрузчика установки.</summary>
     public const string SetupAssetPrefix = "RevitAddinManager-Setup-";
 
-    /// <summary>Gets the setup bootstrapper release asset file extension.</summary>
+    /// <summary>Возвращает расширение ресурса релиза загрузчика установки.</summary>
     public const string SetupAssetExtension = ".exe";
 
-    /// <summary>Gets the single-instance mutex name qualified with the local Windows session.</summary>
+    /// <summary>Возвращает имя мьютекса одного экземпляра, уточнённое локальным сеансом Windows.</summary>
     public const string MutexName = @"Local\Volocy.Revit.AddinManager.SingleInstance";
 
-    /// <summary>Gets the activation event name used to restore the first instance.</summary>
+    /// <summary>Возвращает имя события активации, используемое для восстановления первого экземпляра.</summary>
     public const string ActivationEventName = @"Local\Volocy.Revit.AddinManager.ShowFirstInstance";
 
-    /// <summary>Gets the GitHub organization that owns the repository.</summary>
+    /// <summary>Возвращает имя организации GitHub, владеющей репозиторием.</summary>
     public const string GitHubOrganization = "VolocyNazad";
 
-    /// <summary>Gets the GitHub repository name.</summary>
+    /// <summary>Возвращает имя репозитория GitHub.</summary>
     public const string GitHubRepository = "revit.addin-manager";
 
-    /// <summary>Gets the public GitHub host.</summary>
+    /// <summary>Возвращает публичный хост GitHub.</summary>
     public const string GitHubHost = "github.com";
 
-    /// <summary>Gets the absolute HTTPS address of the GitHub repository.</summary>
+    /// <summary>Возвращает абсолютный HTTPS-адрес репозитория GitHub.</summary>
     public static string RepositoryUrl => $"https://{GitHubHost}/{GitHubOrganization}/{GitHubRepository}";
 
-    /// <summary>Gets the absolute HTTPS address of the issue tracker.</summary>
+    /// <summary>Возвращает абсолютный HTTPS-адрес трекера задач.</summary>
     public static string SupportUrl => $"{RepositoryUrl}/issues";
 
-    /// <summary>Gets the absolute HTTPS address of the author's sponsorship page.</summary>
+    /// <summary>Возвращает абсолютный HTTPS-адрес страницы спонсорства автора.</summary>
     public static string SponsorUrl => $"https://{GitHubHost}/sponsors/{GitHubOrganization}";
 
-    /// <summary>Gets the absolute HTTPS address of the releases page.</summary>
+    /// <summary>Возвращает абсолютный HTTPS-адрес страницы релизов.</summary>
     public static string ReleasesUrl => $"{RepositoryUrl}/releases";
 
-    /// <summary>Gets the GitHub API endpoint for the latest stable release.</summary>
+    /// <summary>Возвращает конечную точку GitHub API для последнего стабильного релиза.</summary>
     public static string LatestReleaseApiUrl =>
         $"https://api.{GitHubHost}/repos/{GitHubOrganization}/{GitHubRepository}/releases/latest";
 
-    /// <summary>Builds the MSI base file name (without the extension) for a stable version.</summary>
-    /// <param name="version">The stable version text, for example <c>1.5.0</c>.</param>
-    /// <returns>The file name prefix and version.</returns>
+    /// <summary>Строит базовое имя MSI-файла (без расширения) для стабильной версии.</summary>
+    /// <param name="version">Текст стабильной версии, например <c>1.5.0</c>.</param>
+    /// <returns>Префикс имени файла и версию.</returns>
     public static string GetMsiBaseName(string version) => $"{MsiAssetPrefix}{version}";
 
-    /// <summary>Builds the MSI release asset file name for a stable version.</summary>
-    /// <param name="version">The stable version text, for example <c>1.5.0</c>.</param>
-    /// <returns>The exact release asset name, including the extension.</returns>
+    /// <summary>Строит имя MSI-ресурса релиза для стабильной версии.</summary>
+    /// <param name="version">Текст стабильной версии, например <c>1.5.0</c>.</param>
+    /// <returns>Точное имя ресурса релиза, включая расширение.</returns>
     public static string GetMsiAssetName(string version) => $"{GetMsiBaseName(version)}{MsiAssetExtension}";
 
-    /// <summary>Builds the setup bootstrapper release asset file name for a stable version.</summary>
-    /// <param name="version">The stable version text, for example <c>1.5.0</c>.</param>
-    /// <returns>The exact release asset name, including the extension.</returns>
+    /// <summary>Строит имя ресурса релиза загрузчика установки для стабильной версии.</summary>
+    /// <param name="version">Текст стабильной версии, например <c>1.5.0</c>.</param>
+    /// <returns>Точное имя ресурса релиза, включая расширение.</returns>
     public static string GetSetupAssetName(string version) => $"{SetupAssetPrefix}{version}{SetupAssetExtension}";
 }

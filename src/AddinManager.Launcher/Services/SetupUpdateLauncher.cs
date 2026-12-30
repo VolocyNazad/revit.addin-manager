@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Starts the downloaded setup executable silently so it replaces the launcher and starts the new version.</summary>
+/// <summary>Тихо запускает скачанный установочный файл, чтобы он заменил лаунчер и запустил новую версию.</summary>
 public sealed class SetupUpdateLauncher(ILogger<SetupUpdateLauncher> logger) : IUpdateLauncher
 {
     /// <inheritdoc />

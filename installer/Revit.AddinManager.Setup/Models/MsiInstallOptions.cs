@@ -1,11 +1,11 @@
 namespace Revit.AddinManager.Setup.Models;
 
-/// <summary>The values passed to one msiexec installation.</summary>
-/// <param name="MsiPath">The MSI file path.</param>
-/// <param name="LogPath">The verbose msiexec log path.</param>
-/// <param name="InstallDirectory">The target directory.</param>
-/// <param name="DesktopShortcut">Whether to create a desktop shortcut.</param>
-/// <param name="StartMenuShortcut">Whether to create a Start menu shortcut.</param>
+/// <summary>Значения, передаваемые в один запуск установки msiexec.</summary>
+/// <param name="MsiPath">Путь к MSI-файлу.</param>
+/// <param name="LogPath">Путь к подробному журналу msiexec.</param>
+/// <param name="InstallDirectory">Целевой каталог.</param>
+/// <param name="DesktopShortcut">Создавать ли ярлык на рабочем столе.</param>
+/// <param name="StartMenuShortcut">Создавать ли ярлык в меню «Пуск».</param>
 public sealed record MsiInstallOptions(
     string MsiPath,
     string LogPath,
@@ -13,7 +13,7 @@ public sealed record MsiInstallOptions(
     bool DesktopShortcut,
     bool StartMenuShortcut);
 
-/// <summary>The raw result of one msiexec process.</summary>
-/// <param name="Outcome">The mapped outcome.</param>
-/// <param name="ExitCode">The process exit code.</param>
+/// <summary>Необработанный результат одного процесса msiexec.</summary>
+/// <param name="Outcome">Сопоставленный результат.</param>
+/// <param name="ExitCode">Код выхода процесса.</param>
 public sealed record MsiInstallResult(InstallOutcome Outcome, int ExitCode);

@@ -1,14 +1,14 @@
 namespace AddinManager.Core.Search;
 
-/// <summary>Describes why a search stopped before it covered the whole text.</summary>
+/// <summary>Описывает причину, по которой поиск остановился раньше, чем охватил весь текст.</summary>
 public enum TextSearchError
 {
-    /// <summary>The search completed; <see cref="TextSearchResult.Matches"/> holds every occurrence up to the match limit.</summary>
+    /// <summary>Поиск завершён; <see cref="TextSearchResult.Matches"/> содержит все вхождения до предела совпадений.</summary>
     None,
 
-    /// <summary>The regular-expression pattern is not valid, so nothing was searched.</summary>
+    /// <summary>Шаблон регулярного выражения недопустим, поэтому поиск не выполнялся.</summary>
     InvalidPattern,
 
-    /// <summary>The regular expression exceeded its time budget; the matches found before that are returned.</summary>
+    /// <summary>Регулярное выражение превысило бюджет времени; совпадения, найденные до этого, возвращаются.</summary>
     Timeout,
 }

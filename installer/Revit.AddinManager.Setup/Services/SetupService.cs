@@ -7,7 +7,7 @@ using Revit.AddinManager.Setup.Models;
 
 namespace Revit.AddinManager.Setup.Services;
 
-/// <summary>Coordinates payload extraction, closing the launcher and running the MSI.</summary>
+/// <summary>Координирует извлечение пакета, закрытие лаунчера и запуск MSI-пакета.</summary>
 public sealed class SetupService(
     IMsiPayloadProvider payloadProvider,
     IRunningApplicationCloser runningApplicationCloser,

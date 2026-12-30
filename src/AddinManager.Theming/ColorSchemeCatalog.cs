@@ -1,12 +1,12 @@
 namespace AddinManager.Theming;
 
-/// <summary>The built-in catalog of named color schemes, each with light and dark palettes.</summary>
+/// <summary>Встроенный каталог именованных цветовых схем, каждая из которых имеет светлую и тёмную палитры.</summary>
 public static class ColorSchemeCatalog
 {
-    /// <summary>Gets the identifier of the default color scheme.</summary>
+    /// <summary>Возвращает идентификатор цветовой схемы по умолчанию.</summary>
     public const string DefaultId = "natural";
 
-    /// <summary>Gets all available color schemes in display order.</summary>
+    /// <summary>Возвращает все доступные цветовые схемы в порядке отображения.</summary>
     public static IReadOnlyList<ColorSchemeDefinition> All { get; } =
     [
         new(
@@ -69,18 +69,18 @@ public static class ColorSchemeCatalog
     private static readonly Dictionary<string, ColorSchemeDefinition> ById =
         All.ToDictionary(scheme => scheme.Id, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Finds a scheme by identifier, falling back to the default scheme.</summary>
-    /// <param name="id">A scheme identifier or a legacy theme name.</param>
-    /// <returns>The matching scheme or the default scheme.</returns>
+    /// <summary>Находит схему по идентификатору, возвращая схему по умолчанию при отсутствии совпадения.</summary>
+    /// <param name="id">Идентификатор схемы или устаревшее имя темы.</param>
+    /// <returns>Найденная схема или схема по умолчанию.</returns>
     public static ColorSchemeDefinition GetOrDefault(string? id)
     {
         string normalized = NormalizeId(id);
         return ById.TryGetValue(normalized, out ColorSchemeDefinition? scheme) ? scheme : ById[DefaultId];
     }
 
-    /// <summary>Checks whether a stored value is a catalog scheme or the old scheme identifier.</summary>
-    /// <param name="id">The stored value.</param>
-    /// <returns><see langword="true"/> when the value identifies a color scheme.</returns>
+    /// <summary>Проверяет, является ли сохранённое значение схемой каталога или старым идентификатором схемы.</summary>
+    /// <param name="id">Сохранённое значение.</param>
+    /// <returns><see langword="true"/>, если значение идентифицирует цветовую схему.</returns>
     public static bool IsKnownSchemeOrLegacyScheme(string? id)
     {
         string value = id?.Trim() ?? string.Empty;
@@ -88,9 +88,9 @@ public static class ColorSchemeCatalog
             || ById.ContainsKey(value);
     }
 
-    /// <summary>Normalizes a stored identifier, including legacy theme names.</summary>
-    /// <param name="id">The stored identifier.</param>
-    /// <returns>A catalog identifier.</returns>
+    /// <summary>Нормализует сохранённый идентификатор, включая устаревшие имена тем.</summary>
+    /// <param name="id">Сохранённый идентификатор.</param>
+    /// <returns>Идентификатор из каталога.</returns>
     public static string NormalizeId(string? id)
     {
         string value = id?.Trim() ?? string.Empty;

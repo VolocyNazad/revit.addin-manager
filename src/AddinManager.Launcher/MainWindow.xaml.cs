@@ -50,7 +50,7 @@ public partial class MainWindow
     /// <param name="colorSchemeService">Сервис цветовой схемы.</param>
     /// <param name="themeService">Сервис темы.</param>
     /// <param name="fontSettingsService">Сервис шрифтов.</param>
-    /// <param name="windowSettings">Window settings restored and saved by <see cref="WindowSettingsBehavior"/>.</param>
+    /// <param name="windowSettings">Настройки окна, восстанавливаемые и сохраняемые через <see cref="WindowSettingsBehavior"/>.</param>
     [ActivatorUtilitiesConstructor]
     public MainWindow(
         MainViewModel viewModel,

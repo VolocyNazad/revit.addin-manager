@@ -2,12 +2,12 @@ using Revit.AddinManager.Setup.Models;
 
 namespace Revit.AddinManager.Setup.Abstractions;
 
-/// <summary>Provides the MSI file that setup should install.</summary>
+/// <summary>Предоставляет MSI-файл, который должен установить установщик.</summary>
 public interface IMsiPayloadProvider
 {
-    /// <summary>Returns the MSI to install, extracting the embedded payload when needed.</summary>
-    /// <param name="explicitMsiPath">An explicit MSI path from the command line, or <see langword="null"/>.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A payload lease that deletes temporary files on dispose.</returns>
+    /// <summary>Возвращает MSI-файл для установки, при необходимости извлекая встроенный пакет.</summary>
+    /// <param name="explicitMsiPath">Явный путь к MSI-файлу из командной строки или <see langword="null"/>.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>Объект владения MSI-пакетом, который удаляет временные файлы при освобождении.</returns>
     Task<MsiPayload> AcquireAsync(string? explicitMsiPath, CancellationToken cancellationToken);
 }

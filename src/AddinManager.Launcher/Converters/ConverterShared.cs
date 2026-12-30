@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace AddinManager.Launcher.Converters;
 
-/// <summary>Shared visibility rule: <c>ConverterParameter="Invert"</c> flips both outcomes.</summary>
+/// <summary>Общее правило видимости: <c>ConverterParameter="Invert"</c> инвертирует оба исхода.</summary>
 internal static class VisibilityConversion
 {
     internal static Visibility FromFlag(bool flag, object? parameter) =>
@@ -12,7 +12,7 @@ internal static class VisibilityConversion
         string.Equals(parameter as string, "Invert", StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>Shared opacity values for the active/inactive toggle look.</summary>
+/// <summary>Общие значения непрозрачности для вида переключателя активен/неактивен.</summary>
 internal static class OpacityConversion
 {
     internal const double Active = 1.0;

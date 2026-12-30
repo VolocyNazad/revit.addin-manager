@@ -1,23 +1,23 @@
 namespace Revit.AddinManager.Setup.Models;
 
-/// <summary>The outcome of an installation run.</summary>
+/// <summary>Результат запуска установки.</summary>
 public enum InstallOutcome
 {
-    /// <summary>The MSI completed successfully.</summary>
+    /// <summary>MSI-пакет успешно завершён.</summary>
     Success,
 
-    /// <summary>The MSI completed successfully and requires a restart.</summary>
+    /// <summary>MSI-пакет успешно завершён и требует перезагрузки.</summary>
     SuccessRebootRequired,
 
-    /// <summary>The MSI was cancelled before it finished.</summary>
+    /// <summary>MSI-пакет был отменён до завершения.</summary>
     Canceled,
 
-    /// <summary>The installation failed.</summary>
+    /// <summary>Установка не выполнена.</summary>
     Failed,
 }
 
-/// <summary>The result returned by the setup service.</summary>
-/// <param name="Outcome">The installation outcome.</param>
-/// <param name="ExitCode">The process exit code, when available.</param>
-/// <param name="ErrorMessage">A user-facing error message for a failed run.</param>
+/// <summary>Результат, возвращаемый службой установки.</summary>
+/// <param name="Outcome">Результат установки.</param>
+/// <param name="ExitCode">Код выхода процесса, если доступен.</param>
+/// <param name="ErrorMessage">Сообщение об ошибке для пользователя при неудачном запуске.</param>
 public sealed record InstallResult(InstallOutcome Outcome, int? ExitCode = null, string? ErrorMessage = null);

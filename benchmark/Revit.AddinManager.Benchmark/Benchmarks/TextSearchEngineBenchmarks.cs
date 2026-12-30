@@ -4,7 +4,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures literal and regular-expression search over a large manifest text.</summary>
+/// <summary>Измеряет буквальный поиск и поиск по регулярному выражению в большом тексте манифеста.</summary>
 public class TextSearchEngineBenchmarks
 {
     private const string LiteralQuery = "Assembly";

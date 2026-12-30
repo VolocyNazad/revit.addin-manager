@@ -2,19 +2,19 @@ using AddinManager.Launcher.Abstractions.Services;
 
 namespace AddinManager.Launcher.Tests.TestDoubles;
 
-/// <summary>Records update download requests and returns a configured result without touching the network.</summary>
+/// <summary>Записывает запросы на загрузку обновлений и возвращает заданный результат без обращения к сети.</summary>
 public sealed class FakeUpdateDownloader : IUpdateDownloader
 {
-    /// <summary>Gets the requested installer URLs.</summary>
+    /// <summary>Возвращает запрошенные URL-адреса установщиков.</summary>
     public List<string> Urls { get; } = [];
 
-    /// <summary>Gets the requested versions.</summary>
+    /// <summary>Возвращает запрошенные версии.</summary>
     public List<string> Versions { get; } = [];
 
-    /// <summary>Gets or sets the path returned on success.</summary>
+    /// <summary>Получает или задаёт путь, возвращаемый при успешной загрузке.</summary>
     public string Result { get; set; } = @"C:\updates\RevitAddinManager-Setup-1.2.3.exe";
 
-    /// <summary>Gets or sets an optional exception thrown by the download.</summary>
+    /// <summary>Получает или задаёт необязательное исключение, выбрасываемое при загрузке.</summary>
     public Exception? Exception { get; set; }
 
     /// <inheritdoc />

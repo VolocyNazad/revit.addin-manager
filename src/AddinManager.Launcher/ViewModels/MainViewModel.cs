@@ -69,19 +69,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isRevitWarningDismissed;
 
-    /// <summary>Gets or sets the color scheme search text.</summary>
+    /// <summary>Возвращает или задаёт текст поиска по цветовым схемам.</summary>
     [ObservableProperty]
     private string _colorSchemeSearchText = string.Empty;
 
-    /// <summary>Gets or sets whether the color scheme picker is open.</summary>
+    /// <summary>Возвращает или задаёт, открыт ли выбор цветовой схемы.</summary>
     [ObservableProperty]
     private bool _isColorSchemePickerOpen;
 
-    /// <summary>Gets or sets whether the font settings popup is open.</summary>
+    /// <summary>Возвращает или задаёт, открыто ли всплывающее окно настроек шрифтов.</summary>
     [ObservableProperty]
     private bool _isFontSettingsOpen;
 
-    /// <summary>Gets or sets the font search text.</summary>
+    /// <summary>Возвращает или задаёт текст поиска по шрифтам.</summary>
     [ObservableProperty]
     private string _fontSearchText = string.Empty;
 
@@ -101,7 +101,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <param name="updateDownloader">Загрузка и проверка подписи Setup.exe для обновления из приложения.</param>
     /// <param name="updateLauncher">Тихий запуск скачанного Setup.exe.</param>
     /// <param name="applicationLifetime">Завершение лаунчера перед заменой файлов установщиком.</param>
-    /// <param name="windowSettings">Persists the layout, editor mode and window bounds.</param>
+    /// <param name="windowSettings">Сохраняет раскладку, режим редактора и границы окна.</param>
     public MainViewModel(
         IColorSchemeService colorSchemeService,
         IThemeService themeService,
@@ -192,13 +192,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     public void SetMainLayout(MainLayout layout) => MainLayout = layout;
 
-    /// <summary>Gets all available color schemes.</summary>
+    /// <summary>Возвращает все доступные цветовые схемы.</summary>
     public IReadOnlyList<ColorSchemeOptionViewModel> ColorSchemeOptions { get; }
 
-    /// <summary>Gets the color schemes matching the current search text.</summary>
+    /// <summary>Возвращает цветовые схемы, подходящие под текущий текст поиска.</summary>
     public ObservableCollection<ColorSchemeOptionViewModel> FilteredColorSchemes { get; } = [];
 
-    /// <summary>Gets or sets the selected theme mode.</summary>
+    /// <summary>Возвращает или задаёт выбранный режим темы.</summary>
     public AppTheme ThemeMode
     {
         get => _themeService.Theme;
@@ -211,7 +211,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Cycles the theme mode: system, light, dark.</summary>
+    /// <summary>Циклически переключает режим темы: системный, светлый, тёмный.</summary>
     [RelayCommand]
     public void CycleTheme()
     {
@@ -224,7 +224,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ShowToast(ThemeButtonTooltip);
     }
 
-    /// <summary>Updates the scheme previews for the current light or dark mode.</summary>
+    /// <summary>Обновляет образцы предпросмотра схем для текущего светлого или тёмного режима.</summary>
     public void RefreshColorSchemePreviews()
     {
         foreach (ColorSchemeOptionViewModel option in ColorSchemeOptions)
@@ -235,13 +235,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Gets the identifier of the selected color scheme.</summary>
+    /// <summary>Возвращает идентификатор выбранной цветовой схемы.</summary>
     public string CurrentColorSchemeId => _colorSchemeService.CurrentId;
 
-    /// <summary>Gets the installed fonts matching the search text for the active font target.</summary>
+    /// <summary>Возвращает установленные шрифты, подходящие под текст поиска для активной цели шрифта.</summary>
     public ObservableCollection<FontOptionViewModel> FilteredFonts { get; } = [];
 
-    /// <summary>Gets or sets whether the interface font list is active.</summary>
+    /// <summary>Возвращает или задаёт, активен ли список шрифтов интерфейса.</summary>
     public bool IsInterfaceFontTarget
     {
         get => _isInterfaceFontTarget;
@@ -256,7 +256,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Gets or sets whether the code font list is active.</summary>
+    /// <summary>Возвращает или задаёт, активен ли список шрифтов кода.</summary>
     public bool IsCodeFontTarget
     {
         get => !_isInterfaceFontTarget;
@@ -271,7 +271,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Gets or sets the interface font family name.</summary>
+    /// <summary>Возвращает или задаёт имя семейства шрифтов интерфейса.</summary>
     public string InterfaceFont
     {
         get => _fontSettingsService.InterfaceFont;
@@ -282,7 +282,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Gets or sets the code font family name.</summary>
+    /// <summary>Возвращает или задаёт имя семейства шрифтов кода.</summary>
     public string CodeFont
     {
         get => _fontSettingsService.CodeFont;
@@ -293,7 +293,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Toggles the color scheme picker popup.</summary>
+    /// <summary>Переключает всплывающее окно выбора цветовой схемы.</summary>
     [RelayCommand]
     public void ToggleColorSchemePicker()
     {
@@ -302,8 +302,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             RefreshColorSchemeFilter();
     }
 
-    /// <summary>Selects a color scheme and closes the picker.</summary>
-    /// <param name="option">The chosen scheme row.</param>
+    /// <summary>Выбирает цветовую схему и закрывает окно выбора.</summary>
+    /// <param name="option">Выбранная строка схемы.</param>
     [RelayCommand]
     public void SelectColorScheme(ColorSchemeOptionViewModel? option)
     {
@@ -317,7 +317,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ShowToast(ColorSchemeButtonTooltip);
     }
 
-    /// <summary>Toggles the font settings popup.</summary>
+    /// <summary>Переключает всплывающее окно настроек шрифтов.</summary>
     [RelayCommand]
     public void ToggleFontSettings()
     {
@@ -326,8 +326,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             RefreshFontFilter();
     }
 
-    /// <summary>Selects an installed font for the active font target.</summary>
-    /// <param name="option">The chosen font row.</param>
+    /// <summary>Выбирает установленный шрифт для активной цели шрифта.</summary>
+    /// <param name="option">Выбранная строка шрифта.</param>
     [RelayCommand]
     public void SelectFont(FontOptionViewModel? option)
     {
@@ -444,29 +444,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string ColorSchemeButtonTooltip =>
         string.Format(_localizer["ColorSchemeButtonTooltip"], ColorSchemeDisplayName(_colorSchemeService.CurrentId));
 
-    /// <summary>Gets the theme mode button tooltip.</summary>
+    /// <summary>Возвращает тултип кнопки режима темы.</summary>
     public string ThemeButtonTooltip =>
         string.Format(_localizer["ThemeButtonTooltip"], ThemeDisplayName(ThemeMode));
 
-    /// <summary>Gets the font settings button tooltip.</summary>
+    /// <summary>Возвращает тултип кнопки настроек шрифтов.</summary>
     public string FontSettingsTooltip => _localizer["FontSettingsTooltip"];
 
-    /// <summary>Gets the color scheme search placeholder.</summary>
+    /// <summary>Возвращает плейсхолдер поиска по цветовым схемам.</summary>
     public string ColorSchemeSearchPlaceholder => _localizer["ColorSchemeSearchPlaceholder"];
 
-    /// <summary>Gets the font search placeholder.</summary>
+    /// <summary>Возвращает плейсхолдер поиска по шрифтам.</summary>
     public string FontSearchPlaceholder => _localizer["FontSearchPlaceholder"];
 
-    /// <summary>Gets the interface font label.</summary>
+    /// <summary>Возвращает подпись шрифта интерфейса.</summary>
     public string InterfaceFontLabel => _localizer["InterfaceFontLabel"];
 
-    /// <summary>Gets the interface font description.</summary>
+    /// <summary>Возвращает описание шрифта интерфейса.</summary>
     public string InterfaceFontDescription => _localizer["InterfaceFontDescription"];
 
-    /// <summary>Gets the code font label.</summary>
+    /// <summary>Возвращает подпись шрифта кода.</summary>
     public string CodeFontLabel => _localizer["CodeFontLabel"];
 
-    /// <summary>Gets the code font description.</summary>
+    /// <summary>Возвращает описание шрифта кода.</summary>
     public string CodeFontDescription => _localizer["CodeFontDescription"];
 
     /// <summary>Тултип кнопки языка ("Язык: ...").</summary>

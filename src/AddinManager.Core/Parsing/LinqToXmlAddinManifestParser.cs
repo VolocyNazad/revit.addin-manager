@@ -15,7 +15,7 @@ namespace AddinManager.Core.Parsing;
 /// </summary>
 public sealed class LinqToXmlAddinManifestParser(IStringLocalizer<LinqToXmlAddinManifestParser> localizer) : IAddinManifestParser
 {
-    /// <summary>Local names of the single-value and multi-value elements of one <c>AddIn</c> entry.</summary>
+    /// <summary>Локальные имена одно- и многозначных элементов одной записи <c>AddIn</c>.</summary>
     private static class EntryTags
     {
         public const string Name = "Name";
@@ -36,8 +36,8 @@ public sealed class LinqToXmlAddinManifestParser(IStringLocalizer<LinqToXmlAddin
     }
 
     /// <summary>
-    /// One element of an <c>AddIn</c> entry: its tag and how to read its value from the model on write.
-    /// The table is the single definition of the entry field order used by the round-trip writer.
+    /// Один элемент записи <c>AddIn</c>: его тег и способ чтения значения из модели при записи.
+    /// Таблица является единственным определением порядка полей записи, используемого round-trip-писателем.
     /// </summary>
     private sealed record EntryField(
         string Tag,

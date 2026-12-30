@@ -5,8 +5,8 @@ using VolocyNazad.Wpf.DependencyProperties;
 namespace AddinManager.Launcher.Behaviors;
 
 /// <summary>
-/// Restores and saves window bounds and the maximized state through <see cref="IWindowSettings"/>.
-/// The behavior owns the window state; views only attach it.
+/// Восстанавливает и сохраняет границы окна и состояние развёртывания через <see cref="IWindowSettings"/>.
+/// Поведение владеет состоянием окна; представления только подключают его.
 /// </summary>
 [GenerateAttachedDependencyProperty<IWindowSettings>(
     "Settings",
