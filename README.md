@@ -27,7 +27,7 @@ on/off, and edit their manifests (structured form or raw XML) — all before Rev
 
 ![Raw XML markup editor with search highlighting Assembly matches](wiki/assets/markup-search-en.png)
 
-![Dark theme with the markup editor and search](wiki/assets/dark-theme-en.png)
+![Dark theme with the Ayu color scheme and the open color scheme picker](wiki/assets/dark-theme-en.png)
 
 ## Installation
 
