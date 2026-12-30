@@ -77,8 +77,10 @@ start the product, run the main scenario and repeat the file operation that the 
 open the affected menu or dialog, check focus and keyboard paths (`Enter`, `Esc`, `F2`, `Ctrl+Z`),
 switch color scheme, fonts and language, and confirm the empty, disabled and conflict states. Confirm that nothing
 is left in a broken state. Automatic startup update checks must not block local checks: Debug builds
-skip the startup update dialog, while the manual `Ctrl+U` check still works. A library without a UI
-has no manual step.
+skip the startup update dialog, while the manual `Ctrl+U` check still works. Installer and update
+changes additionally run the setup interactively and with `--silent`, verify installation over the
+previous version, shortcuts, elevation and the in-app update path. A library without a UI has no
+manual step.
 
 ## Flaky and skipped tests
 

@@ -61,7 +61,8 @@ Check the release tooling too when it changed:
 
 ```powershell
 dotnet build build/Revit.AddinManager.Build.slnx --configuration Release /nologo -warnaserror
-dotnet build installer/Revit.AddinManager.Installer/Revit.AddinManager.Installer.csproj --configuration Release /nologo -warnaserror
+dotnet build installer/Revit.AddinManager.Installer.slnx --configuration Release /nologo -warnaserror
+./scripts/Invoke-HeadlessTests.ps1 -Configuration Release -TestsDirectory installer -ResultsDirectory TestResults/Release/installer
 dotnet build sandbox/AddinManager.Sandbox.slnx --configuration Release /nologo -warnaserror
 ```
 

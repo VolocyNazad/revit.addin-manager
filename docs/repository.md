@@ -27,7 +27,8 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
   WixSharp MSI generator and the WPF setup bootstrapper: builds one per-machine MSI and the
   `RevitAddinManager-Setup-<version>.exe` wrapper that embeds the MSI
 - `build/` — separate solution (`Revit.AddinManager.Build.slnx`) with the ModularPipelines
-  release pipeline (compile the launcher, pack the MSI, publish the GitHub release)
+  release pipeline (compile the launcher, pack the MSI and setup bootstrapper, publish the
+  GitHub release)
 - `docs/` — contributor documentation and policies
 - `wiki/` — user documentation published to GitHub Wiki; open this folder as an Obsidian vault
   (`Home.md` is the entry point)
@@ -159,8 +160,9 @@ fails on a run without tests. See the [testing policy](policies/testing.md#test-
 
 The CI workflow builds Debug and Release on push to `main` and `dev` and on pull requests with
 `-warnaserror`, so compiler/analyzer warnings fail the build, then runs the headless tests through
-the repository script. It also builds the release pipeline, the installer generator and the sandbox
-solution in Release. A `CI gate` job aggregates those jobs and is the required check: a pull
+the repository script. It also builds the release pipeline, the installer solution (MSI generator,
+WPF setup bootstrapper and setup tests), runs the installer tests in Release and builds the sandbox
+solution. A `CI gate` job aggregates those jobs and is the required check: a pull
 request that only touches `docs/`, `wiki/`, `changelog.d/` or Markdown files skips the Windows jobs,
 since it cannot change the compiled product. The repository-policy workflow validates the documents,
 wiki sources, links, Solution Items, action pins, tracked generated files, encoding and resource-key
@@ -196,8 +198,10 @@ GitVersion in Continuous Delivery mode with patch increments. Stable releases ar
 manually; binaries and installers use the corresponding version. The release flow is:
 tag the commit (`v1.4.0`), push the commit and tag, run the `Publish release` workflow —
 GitVersion resolves the version from the tag, the pipeline builds the launcher with
-`-p:Version`, packs the single `RevitAddinManager-<version>.msi` and publishes it as
-the release asset (see `build/README.md`). The tagged commit must already contain the
+`-p:Version`, packs `RevitAddinManager-<version>.msi` and the embedding
+`RevitAddinManager-Setup-<version>.exe`, and publishes both as release assets (see
+`build/README.md`). Local and pre-release builds use the `preview.N` label in asset names; the
+publish workflow still requires a stable tag. The tagged commit must already contain the
 release section in `CHANGELOG.md` with an empty `Unreleased` section above it; the
 release section is composed from the `changelog.d/` fragments with
 `./scripts/Update-Changelog.ps1` and mirrors the changes since the previous stable tag.

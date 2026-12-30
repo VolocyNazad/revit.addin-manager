@@ -10,10 +10,22 @@ files and edit their manifests — everything happens before Revit starts.
 
 ## Installation
 
-- One MSI per product version (`RevitAddinManager-<version>.msi`, from the GitHub
-  release): a wizard with the Apache 2.0 license agreement, per-machine install with Start
-  Menu and Desktop shortcuts, only runtime files in Program Files, in-place upgrades. See
-  `build/README.md` for how the installer is produced.
+- The user-facing download is the WPF setup bootstrapper
+  `RevitAddinManager-Setup-<version>.exe`: it follows the app's saved language, theme, color
+  scheme, fonts and scale, asks for elevation once, lets the user choose desktop and Start
+  menu shortcuts, and installs `RevitAddinManager-<version>.msi` silently per-machine. The
+  setup closes a running launcher before replacing the previous version and offers to launch
+  the installed app when it finishes.
+- The MSI stays on the GitHub release for silent and corporate deployment: a per-machine
+  Installer with the Apache 2.0 license agreement, Start Menu and Desktop shortcut properties
+  (`DESKTOPSHORTCUT`, `STARTMENUSHORTCUT`, `INSTALLDIR`), only runtime files in Program Files
+  and in-place major upgrades. The setup bootstrapper also accepts `--silent`, `--dir`,
+  `--desktop-shortcut`/`--no-desktop-shortcut`, `--start-menu-shortcut`/
+  `--no-start-menu-shortcut`, `--launch`, `--log` and the development-only `--msi <path>`
+  override. See `build/README.md` for how the artifacts are produced.
+- Preview builds keep the `preview.N` label in the MSI/Setup asset names, the Setup window and
+  the assembly informational version; the MSI product version stays numeric and preview builds
+  replace each other through their version-derived `ProductCode` with the stable `UpgradeCode`.
 
 ## Plugin list
 
@@ -169,7 +181,7 @@ files and edit their manifests — everything happens before Revit starts.
   as an extra multiplier on top of Windows display scaling; the choice is persisted across
   restarts.
 - Short self-dismissing toasts confirm color scheme/font/language/scale switches and manual list refreshes.
-- A "Check for updates" toolbar button queries the latest GitHub release: if a newer
+- A "Check for updates" toolbar button queries the latest stable GitHub release: if a newer
   version exists it offers to update in place by downloading the release's
   `RevitAddinManager-Setup-<version>.exe`, verifying its Authenticode signature (with a
   temporary build switch allowing an unsigned setup after user confirmation until code
