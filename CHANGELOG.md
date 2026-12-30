@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The update check falls back to the public releases page when the GitHub API is rate-limited, so a 403 response no longer hides an available update.
+
 ## [1.10.0] - 2026-12-30
 
 ### Added
