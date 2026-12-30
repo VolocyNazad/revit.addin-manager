@@ -118,6 +118,9 @@ public static class ProductIdentity
     public static string LatestReleaseApiUrl =>
         $"https://api.{GitHubHost}/repos/{GitHubOrganization}/{GitHubRepository}/releases/latest";
 
+    /// <summary>Возвращает публичную страницу последнего релиза, которая перенаправляет на его тег.</summary>
+    public static string LatestReleasePageUrl => $"{ReleasesUrl}/latest";
+
     /// <summary>Строит базовое имя MSI-файла (без расширения) для стабильной версии.</summary>
     /// <param name="version">Текст стабильной версии, например <c>1.5.0</c>.</param>
     /// <returns>Префикс имени файла и версию.</returns>
