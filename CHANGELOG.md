@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-30
+
 ### Added
 
 - The update dialog downloads `RevitAddinManager-Setup-<version>.exe` from the latest release, verifies its signature, installs the update silently and restarts the launcher with saved settings. Until code signing is configured, a temporary build switch accepts an unsigned setup after the user confirms.

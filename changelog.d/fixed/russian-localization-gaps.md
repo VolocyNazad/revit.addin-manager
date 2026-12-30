@@ -1,1 +1,0 @@
-The Russian interface now translates the list sorting and grouping controls, the new-file dialog labels, the file tooltip captions and the update/setup error messages instead of leaving English labels among the Russian text.

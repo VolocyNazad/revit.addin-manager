@@ -1,1 +1,0 @@
-The update dialog can now download `RevitAddinManager-Setup-<version>.exe` from the latest release, verify its signature, install the update silently and restart the launcher with saved settings; until code signing is configured, a temporary build switch allows the unsigned setup after the user's confirmation.
