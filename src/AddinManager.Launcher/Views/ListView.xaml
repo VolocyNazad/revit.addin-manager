@@ -439,7 +439,7 @@
                     Margin="4,0,0,0"
                     Command="{Binding ToggleSortDirectionCommand}"
                     Content="{Binding SortDirectionGlyph}"
-                    Style="{StaticResource ChipButtonStyle}"
+                    Style="{StaticResource ActionChipButtonStyle}"
                     ToolTip="{Binding SortDirectionTooltip}" />
             </StackPanel>
 
@@ -500,15 +500,15 @@
                 <Button
                     Command="{Binding ToggleSelectedCommand}"
                     Content="{Binding ToggleSelectedLabel}"
-                    Style="{StaticResource ChipButtonStyle}" />
+                    Style="{StaticResource ActionChipButtonStyle}" />
                 <Button
                     Command="{Binding DeleteSelectedCommand}"
                     Content="{Binding DeleteSelectedLabel}"
-                    Style="{StaticResource ChipButtonStyle}" />
+                    Style="{StaticResource ActionChipButtonStyle}" />
                 <Button
                     Command="{Binding ToggleSelectAllCommand}"
                     Content="{Binding SelectAllToggleLabel}"
-                    Style="{StaticResource ChipButtonStyle}" />
+                    Style="{StaticResource ActionChipButtonStyle}" />
             </WrapPanel>
         </Border>
 

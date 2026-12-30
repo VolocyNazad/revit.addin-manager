@@ -4,7 +4,8 @@
         живом Revit (IsLocked) виды докручивают сами локальным BasedOn-стилем —
         сюда такие триггеры не класть: не у всякого DataContext есть IsLocked.
     -->
-    <Style x:Key="ChipButtonStyle" TargetType="Button">
+    <!--  Базовая геометрия чипса без подсветки активности: для обычных кнопок-чипсов.  -->
+    <Style x:Key="ActionChipButtonStyle" TargetType="Button">
         <Setter Property="Padding" Value="10,4" />
         <Setter Property="Margin" Value="0,0,6,0" />
         <Setter Property="Cursor" Value="Hand" />
@@ -27,6 +28,22 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!--
+        Чипс выбора: активный (Opacity=1 после конвертера активно/неактивно) получает
+        тот же акцент, что ChipToggleStyle и ChipRadioButtonStyle.
+    -->
+    <Style
+        x:Key="ChipButtonStyle"
+        BasedOn="{StaticResource ActionChipButtonStyle}"
+        TargetType="Button">
+        <Style.Triggers>
+            <Trigger Property="Opacity" Value="1">
+                <Setter Property="Background" Value="{DynamicResource ChipActiveSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ChipActiveBorderBrush}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <!--  Чипсы версий в переносимых рядах: тем же чипом, но с нижним отступом строк.  -->
