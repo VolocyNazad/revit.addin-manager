@@ -75,6 +75,18 @@ public static class ProductIdentity
     /// <summary>Gets the MSI release asset file extension.</summary>
     public const string MsiAssetExtension = ".msi";
 
+    /// <summary>Gets the setup bootstrapper assembly name.</summary>
+    public const string SetupAssemblyName = "Revit.AddinManager.Setup";
+
+    /// <summary>Gets the setup bootstrapper executable file name.</summary>
+    public const string SetupExecutableName = "Revit.AddinManager.Setup.exe";
+
+    /// <summary>Gets the setup bootstrapper release asset file name prefix.</summary>
+    public const string SetupAssetPrefix = "RevitAddinManager-Setup-";
+
+    /// <summary>Gets the setup bootstrapper release asset file extension.</summary>
+    public const string SetupAssetExtension = ".exe";
+
     /// <summary>Gets the single-instance mutex name qualified with the local Windows session.</summary>
     public const string MutexName = @"Local\Volocy.Revit.AddinManager.SingleInstance";
 
@@ -115,4 +127,9 @@ public static class ProductIdentity
     /// <param name="version">The stable version text, for example <c>1.5.0</c>.</param>
     /// <returns>The exact release asset name, including the extension.</returns>
     public static string GetMsiAssetName(string version) => $"{GetMsiBaseName(version)}{MsiAssetExtension}";
+
+    /// <summary>Builds the setup bootstrapper release asset file name for a stable version.</summary>
+    /// <param name="version">The stable version text, for example <c>1.5.0</c>.</param>
+    /// <returns>The exact release asset name, including the extension.</returns>
+    public static string GetSetupAssetName(string version) => $"{SetupAssetPrefix}{version}{SetupAssetExtension}";
 }

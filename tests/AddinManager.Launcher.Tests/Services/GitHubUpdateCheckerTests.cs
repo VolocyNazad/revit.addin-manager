@@ -26,6 +26,27 @@ public sealed class GitHubUpdateCheckerTests
     }
 
     [Fact]
+    public async Task CheckAsync_NewerTagWithSetupAsset_ReportsInstallerUrl()
+    {
+        const string installerUrl = "https://github.com/VolocyNazad/revit.addin-manager/releases/download/v1.2.3/RevitAddinManager-Setup-1.2.3.exe";
+        var checker = NewChecker(Status(HttpStatusCode.OK, $$"""
+            {
+              "tag_name": "v1.2.3",
+              "html_url": "https://example.com/releases/tag/v1.2.3",
+              "assets": [
+                { "name": "RevitAddinManager-1.2.3.msi", "browser_download_url": "https://example.com/msi" },
+                { "name": "RevitAddinManager-Setup-1.2.3.exe", "browser_download_url": "{{installerUrl}}" }
+              ]
+            }
+            """));
+
+        var result = await checker.CheckAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(result.HasUpdate);
+        Assert.Equal(installerUrl, result.InstallerUrl);
+    }
+
+    [Fact]
     public async Task CheckAsync_OlderTag_NoUpdate()
     {
         var checker = NewChecker(Status(HttpStatusCode.OK, """{"tag_name":"v0.1.0","html_url":"https://example.com"}"""));

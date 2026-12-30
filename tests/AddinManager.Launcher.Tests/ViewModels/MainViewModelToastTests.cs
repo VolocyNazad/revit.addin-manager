@@ -1,5 +1,6 @@
 using System.IO;
 using AddinManager.Localization;
+using AddinManager.Launcher.Services;
 using AddinManager.Theming;
 
 namespace AddinManager.Launcher.Tests.ViewModels;
@@ -147,19 +148,39 @@ public sealed class MainViewModelToastTests
         Assert.Equal("hello", model.ToastMessage);
     }
 
+    [Fact]
+    public void Dispose_UnsubscribesFromServices()
+    {
+        var toast = new FakeToastService();
+        var localization = new FakeLocalizationService();
+        var guard = new FakeRevitProcessGuard();
+        var model = NewModel(toast, localization, guard);
+
+        model.Dispose();
+        toast.RaiseToastRequested("after dispose");
+        localization.RaiseLanguageChanged();
+        guard.RaiseChanged();
+        model.Dispose();
+
+        Assert.False(model.IsToastVisible);
+    }
+
     private static MainViewModel NewModel() => NewModel(new FakeToastService());
 
-    private static MainViewModel NewModel(FakeToastService toast) => new(
+    private static MainViewModel NewModel(
+        FakeToastService toast,
+        FakeLocalizationService? localization = null,
+        FakeRevitProcessGuard? guard = null) => new(
         new ColorSchemeService(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "color-scheme.txt")),
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
         new AddinManager.Fonts.FontSettingsService(string.Empty),
-        new FakeLocalizationService(),
+        localization ?? new FakeLocalizationService(),
         new FakeAppScaleService(),
         TestLocalization.For<MainViewModel>(),
         new RecordingUiDispatcher(),
-        new FakeRevitProcessGuard(),
+        guard ?? new FakeRevitProcessGuard(),
         toast,
         new FakeDialogService(),
-        new FakeUpdateChecker(),
+        new UpdateService(new FakeUpdateChecker(), Microsoft.Extensions.Logging.Abstractions.NullLogger<UpdateService>.Instance),
         new FakeUrlOpener());
 }

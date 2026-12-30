@@ -172,6 +172,18 @@
   <data name="UpdateCheckError" xml:space="preserve">
     <value>Не удалось проверить обновления: {0}</value>
   </data>
+  <data name="UpdateCheckBusy" xml:space="preserve">
+    <value>Проверка обновлений уже выполняется</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Загрузка обновления...</value>
+  </data>
+  <data name="UpdateRestartMessage" xml:space="preserve">
+    <value>Обновление {0} загружено. Перезапустить Revit Addin Manager и установить его сейчас?</value>
+  </data>
+  <data name="UpdateInstallError" xml:space="preserve">
+    <value>Не удалось установить обновление: {0}</value>
+  </data>
   <data name="SupportButtonTooltip" xml:space="preserve">
     <value>Поддержка</value>
   </data>

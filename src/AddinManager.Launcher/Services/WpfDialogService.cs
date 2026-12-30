@@ -12,8 +12,7 @@ public sealed class WpfDialogService(
     Func<AddFileDialogView> addFileViewFactory,
     Func<AddEntryDialogView> addEntryViewFactory,
     Func<UpdateDialogView> updateViewFactory,
-    Func<MoveCopyDialogView> moveCopyViewFactory,
-    IUrlOpener urlOpener) : IDialogService
+    Func<MoveCopyDialogView> moveCopyViewFactory) : IDialogService
 {
     /// <inheritdoc />
     public bool Confirm(string message)
@@ -63,16 +62,12 @@ public sealed class WpfDialogService(
     }
 
     /// <inheritdoc />
-    public bool PromptUpdate(string message, string downloadUrl)
+    public bool PromptUpdate(string message)
     {
         var view = updateViewFactory();
         var model = (UpdateDialogViewModel)view.DataContext;
         model.Message = message;
         view.Owner = Application.Current?.MainWindow;
-        if (view.ShowDialog() != true)
-            return false;
-
-        urlOpener.Open(downloadUrl);
-        return true;
+        return view.ShowDialog() == true;
     }
 }

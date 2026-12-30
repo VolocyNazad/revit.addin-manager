@@ -10,6 +10,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!--
+    Временно, пока Setup.exe не подписан Authenticode: пайплайн собирает лаунчер с
+    -p:AllowUnsignedUpdates=true, и он разрешает установку неподписанного скачанного Setup.exe
+    после явного согласия пользователя. Когда подпись появится в пайплайне, свойство убрать.
+  -->
+  <PropertyGroup Condition="'$(AllowUnsignedUpdates)' == 'true'">
+    <DefineConstants>$(DefineConstants);ALLOW_UNSIGNED_UPDATES</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <Resource Include="Resources\Icon.ico" />
     <!--

@@ -1,4 +1,5 @@
 using System.IO;
+using AddinManager.Launcher.Services;
 using AddinManager.Theming;
 
 namespace AddinManager.Launcher.Tests.ViewModels;
@@ -30,6 +31,6 @@ public sealed class MainViewModelSupportTests
         new FakeRevitProcessGuard(),
         new FakeToastService(),
         new FakeDialogService(),
-        new FakeUpdateChecker(),
+        new UpdateService(new FakeUpdateChecker(), Microsoft.Extensions.Logging.Abstractions.NullLogger<UpdateService>.Instance),
         opener);
 }

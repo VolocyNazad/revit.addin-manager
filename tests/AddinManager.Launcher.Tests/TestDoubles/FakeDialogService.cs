@@ -44,13 +44,9 @@ public sealed class FakeDialogService : IDialogService
     public MoveCopyOptions? PromptMoveCopy(MoveCopyRequest request) => MoveCopyResult;
 
     /// <inheritdoc />
-    public bool PromptUpdate(string message, string downloadUrl)
+    public bool PromptUpdate(string message)
     {
         ShownMessages.Add(message);
-        UpdateUrls.Add(downloadUrl);
         return Result;
     }
-
-    /// <summary>Ссылки, которые предлагали открыть в <see cref="PromptUpdate"/>.</summary>
-    public List<string> UpdateUrls { get; } = [];
 }

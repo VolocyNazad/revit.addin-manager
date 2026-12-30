@@ -27,9 +27,8 @@ public interface IDialogService
     /// <returns>Выбранная цель или <see langword="null"/> — отменили.</returns>
     MoveCopyOptions? PromptMoveCopy(MoveCopyRequest request);
 
-    /// <summary>Показывает новость о новой версии и предлагает скачать.</summary>
+    /// <summary>Показывает новость о новой версии и предлагает обновиться.</summary>
     /// <param name="message">Текст новости (уже локализован вызывающим).</param>
-    /// <param name="downloadUrl">Ссылка на скачивание — откроется в браузере при согласии.</param>
-    /// <returns><see langword="true"/> — согласились скачать (браузер открыт).</returns>
-    bool PromptUpdate(string message, string downloadUrl);
+    /// <returns><see langword="true"/> — пользователь согласился обновиться.</returns>
+    bool PromptUpdate(string message);
 }
