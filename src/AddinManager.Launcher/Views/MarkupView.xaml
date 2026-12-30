@@ -135,13 +135,13 @@
             <!--
                 TextEditor.Padding (22 = 12 + 10 скроллбара) уходит во внутренний ScrollViewer
                 AvalonEdit и держит текст от нахлёста; Padding внешнего Border — только зазор
-                до скругления. Механизм — см. architecture.md, Themes.
+                до скругления. Механизм — см. architecture.md, Color schemes.
             -->
             <Border
                 Margin="10"
                 Padding="8,4"
                 Background="{DynamicResource AppBackgroundBrush}"
-                BorderBrush="{DynamicResource CaptionHoverBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
                 BorderThickness="1"
                 ClipToBounds="True"
                 CornerRadius="15">

@@ -69,9 +69,12 @@ public static class CompositionRoot
             Path.Combine(settingsDirectory, ProductIdentity.LanguageFileName));
         localizationService.ApplyCurrentCulture();
         services.AddSingleton<ILocalizationService>(localizationService);
-        // Темы
+        // Тема и цветовая схема
         services.AddSingleton<IThemeService>(_ => new ThemeService(
             ThemeHelper.IsSystemDark,
+            Path.Combine(settingsDirectory, ProductIdentity.ThemeFileName)));
+        services.AddSingleton<IColorSchemeService>(_ => new ColorSchemeService(
+            Path.Combine(settingsDirectory, ProductIdentity.ColorSchemeFileName),
             Path.Combine(settingsDirectory, ProductIdentity.ThemeFileName)));
         // Масштаб интерфейса: дополнительный множитель поверх системного DPI.
         services.AddSingleton<IAppScaleService>(_ => new AppScaleService(

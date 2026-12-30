@@ -50,7 +50,7 @@
         <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CaptionHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
         <Setter Property="Opacity" Value="0.55" />
         <Setter Property="Template">
             <Setter.Value>
@@ -69,7 +69,8 @@
         <Style.Triggers>
             <Trigger Property="IsChecked" Value="True">
                 <Setter Property="Opacity" Value="1" />
-                <Setter Property="Background" Value="{DynamicResource CaptionHoverBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ChipActiveSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ChipActiveBorderBrush}" />
             </Trigger>
         </Style.Triggers>
     </Style>

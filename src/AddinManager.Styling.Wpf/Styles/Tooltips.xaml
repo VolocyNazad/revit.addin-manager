@@ -15,7 +15,7 @@
                     <Border
                         Padding="12,10"
                         Background="{DynamicResource AppBackgroundBrush}"
-                        BorderBrush="{DynamicResource CaptionHoverBrush}"
+                        BorderBrush="{DynamicResource AppBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="10"
                         TextElement.Foreground="{DynamicResource AppForegroundBrush}">

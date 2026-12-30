@@ -21,22 +21,75 @@ public sealed class MainViewModelToastTests
     }
 
     [Fact]
-    public void CycleTheme_ShowsToastWithNewThemeName()
+    public void CycleTheme_UpdatesModeTooltipAndSchemePreviews()
     {
         TestCulture.RunIn("en", () =>
         {
             var model = NewModel();
-            Assert.Equal(AppTheme.System, model.AppTheme);
+            ColorSchemeOptionViewModel option = model.ColorSchemeOptions.Single(item => item.Id == "natural");
+            string lightPreview = option.PreviewBackground;
+            Assert.Equal(AppTheme.System, model.ThemeMode);
 
             model.CycleThemeCommand.Execute(null);
 
-            Assert.True(model.IsToastVisible);
+            Assert.Equal(AppTheme.Light, model.ThemeMode);
             Assert.Equal("Theme: Light", model.ToastMessage);
 
-            model.CycleThemeCommand.Execute(null);
+            model.ThemeMode = AppTheme.Dark;
 
+            Assert.Equal("Theme: Dark", model.ThemeButtonTooltip);
+            Assert.Equal(ColorSchemeCatalog.GetOrDefault("natural").Dark.PreviewBackground, option.PreviewBackground);
+            Assert.NotEqual(lightPreview, option.PreviewBackground);
+        });
+    }
+
+    [Fact]
+    public void SelectColorScheme_UpdatesCurrentAndShowsToast()
+    {
+        TestCulture.RunIn("en", () =>
+        {
+            var model = NewModel();
+            Assert.Equal("natural", model.CurrentColorSchemeId);
+
+            ColorSchemeOptionViewModel option =
+                model.ColorSchemeOptions.Single(item => item.Id == "catppuccin-frappe");
+            model.SelectColorSchemeCommand.Execute(option);
+
+            Assert.Equal("catppuccin-frappe", model.CurrentColorSchemeId);
+            Assert.True(option.IsSelected);
             Assert.True(model.IsToastVisible);
-            Assert.Equal("Theme: Dark", model.ToastMessage);
+            Assert.Equal("Color scheme: Catppuccin Frappe", model.ToastMessage);
+            Assert.False(model.IsColorSchemePickerOpen);
+        });
+    }
+
+    [Fact]
+    public void ColorSchemeSearch_FiltersTheAvailableList()
+    {
+        TestCulture.RunIn("en", () =>
+        {
+            var model = NewModel();
+
+            model.ToggleColorSchemePickerCommand.Execute(null);
+            model.ColorSchemeSearchText = "catppuccin";
+
+            Assert.True(model.IsColorSchemePickerOpen);
+            Assert.Equal(3, model.FilteredColorSchemes.Count);
+            Assert.All(
+                model.FilteredColorSchemes,
+                option => Assert.Contains("Catppuccin", option.Name, StringComparison.Ordinal));
+        });
+    }
+
+    [Fact]
+    public void ColorSchemeNames_AreLocalized()
+    {
+        TestCulture.RunIn("ru", () =>
+        {
+            var model = NewModel();
+
+            Assert.Equal("Естественная", model.ColorSchemeOptions.Single(option => option.Id == "natural").Name);
+            Assert.Equal("Цветовая схема: Естественная", model.ColorSchemeButtonTooltip);
         });
     }
 
@@ -70,6 +123,7 @@ public sealed class MainViewModelToastTests
     private static MainViewModel NewModel() => NewModel(new FakeToastService());
 
     private static MainViewModel NewModel(FakeToastService toast) => new(
+        new ColorSchemeService(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "color-scheme.txt")),
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
         new FakeLocalizationService(),
         new FakeAppScaleService(),

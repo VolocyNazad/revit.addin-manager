@@ -15,7 +15,18 @@ public sealed class DesignMainViewModel
     public string ListOnlyTooltip { get; set; } = "Только список";
     public string SplitTooltip { get; set; } = "Список и редактор";
     public string EditorOnlyTooltip { get; set; } = "Только редактор";
-    public string ThemeButtonTooltip { get; set; } = "Тема: Тёмная";
+    public string ThemeButtonTooltip { get; set; } = "Тема: Системная";
+    public string ColorSchemeButtonTooltip { get; set; } = "Цветовая схема: Естественная";
+    public string ColorSchemeSearchPlaceholder { get; set; } = "Поиск цветовых схем";
+    public string ColorSchemeSearchText { get; set; } = string.Empty;
+    public IReadOnlyList<ColorSchemeOptionViewModel> ColorSchemeOptions { get; } =
+    [
+        new("natural", "Естественная", "#1D2127", "#8AB4D6", true),
+        new("alabaster", "Alabaster", "#F7F6F2", "#4F7EA8", false),
+        new("amoled", "AMOLED", "#000000", "#8E7CFF", false),
+    ];
+    public IReadOnlyList<ColorSchemeOptionViewModel> FilteredColorSchemes => ColorSchemeOptions;
+    public bool IsColorSchemePickerOpen { get; set; }
     public string LanguageButtonTooltip { get; set; } = "Язык: Русский";
     public string ScaleButtonLabel { get; set; } = "100%";
     public string ScaleButtonTooltip { get; set; } = "Масштаб: 100%";
@@ -41,6 +52,8 @@ public sealed class DesignMainViewModel
     public bool ShowRevitWarning { get; set; } = true;
     public ICommand? SetMainLayoutCommand { get; set; }
     public ICommand? CycleThemeCommand { get; set; }
+    public ICommand? ToggleColorSchemePickerCommand { get; set; }
+    public ICommand? SelectColorSchemeCommand { get; set; }
     public ICommand? CycleLanguageCommand { get; set; }
     public ICommand? DismissRevitWarningCommand { get; set; }
 }

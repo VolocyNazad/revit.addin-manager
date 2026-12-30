@@ -123,7 +123,7 @@ files and edit their manifests — everything happens before Revit starts.
 ## Raw XML markup
 
 - Full-file editor with line numbers, undo/redo and XML highlighting that follows the
-  Light/Dark theme. Live validation reuses the same parser as saving, so malformed XML
+  selected color scheme. Live validation reuses the same parser as saving, so malformed XML
   blocks the save immediately. Empty required fields and duplicate `AddInId` values are
   additionally underlined red right in the text, as you type; they are warnings, not a
   reason to refuse saving the raw text.
@@ -151,8 +151,10 @@ files and edit their manifests — everything happens before Revit starts.
 
 ## Appearance
 
-- Themes `System`/`Light`/`Dark` (toolbar button cycles them), persisted across restarts;
-  the whole UI including the XML highlighting follows the choice.
+- Theme mode: the toolbar button cycles `System`/`Light`/`Dark`, persisted across restarts.
+- Color schemes: the toolbar button opens a searchable list of localized named schemes with
+  preview swatches; every scheme has its own light and dark palette, previews follow the current
+  mode, and the whole UI including XML highlighting follows the choice.
 - Interface languages `System`/`Russian`/`English` (toolbar globe button cycles them),
   switched live without restart, persisted across restarts. `System` follows the Windows display
   language: Russian for Russian Windows and English otherwise. Field names stay English in
@@ -164,7 +166,7 @@ files and edit their manifests — everything happens before Revit starts.
   zones, dialogs, context menus and tooltips — inside the current window without resizing it,
   as an extra multiplier on top of Windows display scaling; the choice is persisted across
   restarts.
-- Short self-dismissing toasts confirm theme/language/scale switches and manual list refreshes.
+- Short self-dismissing toasts confirm color scheme/language/scale switches and manual list refreshes.
 - A "Check for updates" toolbar button queries the latest GitHub release: if a newer
   version exists it offers to download it (opening the release page in the browser),
   otherwise it confirms "up to date" — and reports check failures as a toast.
@@ -195,8 +197,9 @@ files and edit their manifests — everything happens before Revit starts.
 - Choices persist in the first writable settings folder: `%APPDATA%\Volocy\Revit.AddinManager\`
   first, then `%LOCALAPPDATA%`, the executable `settings` folder and its `temp\settings` fallback;
   known files migrate to the chosen folder without overwriting newer values. Files are
-  `theme.txt`, `language.txt`, `scale.txt`, `editor-scale.txt`, `list-filters.json` and
-  `window-settings.json`; a missing, corrupt or out-of-range value falls back to the default value,
+  `theme.txt`, `color-scheme.txt`, `language.txt`, `scale.txt`, `editor-scale.txt`,
+  `list-filters.json` and `window-settings.json`; a missing, corrupt or out-of-range value falls back
+  to the default value,
   and a failed write keeps the in-memory choice. Layout, editor mode, split fractions, window bounds
   and maximized state are restored between launches.
 

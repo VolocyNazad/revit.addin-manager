@@ -16,7 +16,8 @@ Settings are stored in the first folder the app can write to: `%APPDATA%\Volocy\
 
 The files are:
 
-- `theme.txt`
+- `theme.txt` (theme mode)
+- `color-scheme.txt` (color scheme)
 - `language.txt`
 - `scale.txt`
 - `editor-scale.txt`

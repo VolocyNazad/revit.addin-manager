@@ -18,6 +18,9 @@ public enum PackIconKind
     /// <summary>Тема (тулбар).</summary>
     Theme,
 
+    /// <summary>Цветовая схема (тулбар).</summary>
+    Palette,
+
     /// <summary>Форма записи (редактор).</summary>
     Form,
 

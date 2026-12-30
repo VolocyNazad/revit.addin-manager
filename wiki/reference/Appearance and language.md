@@ -4,11 +4,13 @@ lang: en
 
 > [[Documentation|Documentation index]] · Language: **English** · [[Внешний вид и язык|Русский]]
 
-## Theme and language
+## Color scheme and language
 
-The toolbar buttons cycle the theme (`System` → `Light` → `Dark`) and interface language (`System` → `Russian` → `English`). Changes apply immediately without a restart and are confirmed by a short toast. Settings are saved between launches. The `System` language follows the Windows display language: Russian for Russian Windows and English otherwise.
+The theme button cycles the mode: `System` → `Light` → `Dark`. The color scheme button opens a searchable list of schemes (`Natural`, `Alabaster`, `AMOLED`, `Aura`, `Ayu`, `Carbonfox`, `Catppuccin`, `Catppuccin Frappe`, `Catppuccin Macchiato`, `Cobalt2`, `Cursor`). Every scheme has its own light and dark palette, and the previews follow the current mode. The selected scheme is marked with a check. The color scheme covers the whole interface, including dialogs, context menus, tooltips and XML highlighting in the markup editor.
 
-The theme covers the whole interface, including dialogs, context menus, tooltips and XML highlighting in the markup editor. XML field names stay English in both languages because they must match manifest tags.
+The language button cycles the interface language (`System` → `Russian` → `English`). Changes apply immediately without a restart and are confirmed by a short toast. Settings are saved between launches. The `System` language follows the Windows display language: Russian for Russian Windows and English otherwise.
+
+XML field names stay English in both languages because they must match manifest tags.
 
 ![Dark theme: plugin list and markup editor with search](assets/dark-theme-en.png)
 

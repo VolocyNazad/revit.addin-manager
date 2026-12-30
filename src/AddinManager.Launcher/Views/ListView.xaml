@@ -87,7 +87,7 @@
                             <Border
                                 Height="1"
                                 Margin="0,8,0,8"
-                                Background="{DynamicResource CaptionHoverBrush}" />
+                                Background="{DynamicResource AppBorderBrush}" />
 
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -485,7 +485,7 @@
 
         <Border
             Padding="10,8"
-            Background="{DynamicResource CaptionHoverBrush}"
+            Background="{DynamicResource ChipSurfaceBrush}"
             CornerRadius="8"
             DockPanel.Dock="Bottom"
             Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
