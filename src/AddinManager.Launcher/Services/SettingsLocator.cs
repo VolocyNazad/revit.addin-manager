@@ -2,22 +2,24 @@ using System.IO;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Selects the first writable settings folder and migrates legacy settings.</summary>
+/// <summary>Выбирает первую доступную для записи папку настроек и переносит прежние настройки.</summary>
 public static class SettingsLocator
 {
     private static readonly string[] MigratedFiles =
     [
         "language.txt",
         "theme.txt",
+        "color-scheme.txt",
+        "fonts.json",
         "scale.txt",
         "editor-scale.txt",
         "list-filters.json",
         "window-settings.json",
     ];
 
-    /// <summary>Returns the first candidate folder this process can write into.</summary>
-    /// <param name="candidates">Folders in preference order.</param>
-    /// <returns>The first writable folder, or the first candidate when none is writable.</returns>
+    /// <summary>Возвращает первую папку-кандидат, в которую может писать этот процесс.</summary>
+    /// <param name="candidates">Папки в порядке предпочтения.</param>
+    /// <returns>Первая доступная для записи папка или первый кандидат, если ни одна не доступна.</returns>
     public static string Resolve(IReadOnlyList<string> candidates)
     {
         if (candidates.Count == 0)
@@ -25,9 +27,9 @@ public static class SettingsLocator
         return candidates.FirstOrDefault(IsDirectoryWritable) ?? candidates[0];
     }
 
-    /// <summary>Copies known settings files from an older folder without overwriting newer values.</summary>
-    /// <param name="source">Folder with previously saved settings.</param>
-    /// <param name="target">Folder that owns settings now.</param>
+    /// <summary>Копирует известные файлы настроек из старой папки, не перезаписывая более новые значения.</summary>
+    /// <param name="source">Папка с ранее сохранёнными настройками.</param>
+    /// <param name="target">Папка, которая теперь хранит настройки.</param>
     public static void Migrate(string source, string target)
     {
         if (string.Equals(source, target, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(source))
@@ -48,9 +50,9 @@ public static class SettingsLocator
         }
     }
 
-    /// <summary>Checks whether a directory can be created and written to.</summary>
-    /// <param name="directory">Folder to probe.</param>
-    /// <returns><see langword="true"/> when a probe file can be created and deleted.</returns>
+    /// <summary>Проверяет, можно ли создать каталог и писать в него.</summary>
+    /// <param name="directory">Проверяемая папка.</param>
+    /// <returns><see langword="true"/>, если пробный файл удаётся создать и удалить.</returns>
     public static bool IsDirectoryWritable(string directory)
     {
         if (string.IsNullOrWhiteSpace(directory)) return false;

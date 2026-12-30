@@ -12,13 +12,15 @@ namespace AddinManager.Launcher.Services;
 /// настройки это удобство, а не данные, поэтому оба случая тихие (см. политику логирования).
 /// </summary>
 /// <param name="storagePath">Файл осей списка.</param>
-public sealed class FileListFilterSettingsStore(string storagePath) : IListFilterSettingsStore
+public sealed class FileListFilterSettingsStore(string storagePath) : IListFilterSettingsStore, IDisposable
 {
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() },
     };
+
+    private readonly DebouncedSettingsWriter _writer = new();
 
     /// <inheritdoc />
     public FileListQuery Load()
@@ -51,13 +53,16 @@ public sealed class FileListFilterSettingsStore(string storagePath) : IListFilte
             if (directory is not null)
                 Directory.CreateDirectory(directory);
 
-            File.WriteAllText(storagePath, JsonSerializer.Serialize(query, SerializerOptions));
+            _writer.Schedule(storagePath, JsonSerializer.Serialize(query, SerializerOptions));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
             // Настройки — удобство, а не данные: без прав на запись оси просто не запомнятся.
         }
     }
+
+    /// <inheritdoc />
+    public void Dispose() => _writer.Dispose();
 
     /// <summary>Приводит прочитанные оси к допустимым: чужие значения и два флага группировки сразу.</summary>
     private static FileListQuery Normalize(FileListQuery saved)

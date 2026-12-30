@@ -27,7 +27,7 @@ public sealed class FileSystemAddinStore : IAddinStore
     /// <param name="localizer">Текст отказа при живом Revit.</param>
     /// <param name="userBaseDirectory">
     /// Корень пользовательской области (обычно %APPDATA%); переопределяется в тестах,
-    /// чтобы не трогать реальные папки Revit — тот же приём, что и в <c>AddinManager.Theming.ThemeService</c>
+    /// чтобы не трогать реальные папки Revit — тот же приём, что и в <c>AddinManager.Theming.ColorSchemeService</c>
     /// (другая сборка, отсюда без <c>cref</c>).
     /// </param>
     /// <param name="machineBaseDirectory">Корень машинной области (обычно %PROGRAMDATA%); переопределяется в тестах.</param>
@@ -234,22 +234,15 @@ public sealed class FileSystemAddinStore : IAddinStore
 
         var targetDirectory = Path.GetDirectoryName(fullPath);
 
-        // Уникальный временный файл в той же папке: File.Move в пределах одного тома атомарен,
-        // а уникальный суффикс не даёт двум параллельным восстановлениям затереть temp друг друга.
-        var temporaryPath = fullPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-
         try
         {
             if (!string.IsNullOrEmpty(targetDirectory))
                 Directory.CreateDirectory(targetDirectory);
 
-            File.WriteAllBytes(temporaryPath, content);
-            File.Move(temporaryPath, fullPath);
+            AtomicFile.WriteAllBytes(fullPath, content);
         }
         catch (Exception ex)
         {
-            TryDeleteTemporaryFile(temporaryPath);
-
             _logger.LogError(
                 ex,
                 "Restore({Path}): не удалось восстановить файл",
@@ -262,26 +255,6 @@ public sealed class FileSystemAddinStore : IAddinStore
         _logger.LogInformation(
             "Restore({Path}): восстановлено, {Length} байт",
             fullPath, content.Length);
-    }
-
-    /// <summary>
-    /// Best-effort cleanup of the temporary file left by a failed <see cref="Restore"/>: the
-    /// original failure is what the caller must see, so a cleanup failure stays silent.
-    /// </summary>
-    private static void TryDeleteTemporaryFile(string temporaryPath)
-    {
-        try
-        {
-            File.Delete(temporaryPath);
-        }
-        catch (IOException)
-        {
-            // Уборка временного файла — best effort: исходная ошибка важнее.
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Уборка временного файла — best effort: исходная ошибка важнее.
-        }
     }
 
     /// <inheritdoc />
@@ -329,17 +302,12 @@ public sealed class FileSystemAddinStore : IAddinStore
 
                 replacedPath = targetPath;
                 replacedContent = File.ReadAllBytes(targetPath);
-                if (_recycler is not null)
+                if (_recycler is null)
                 {
-                    _recycler.Recycle(targetPath);
-                }
-                else
-                {
-                    // Без корзины замена необратима — осознанный fallback ядра, но он обязан быть в логе.
+                    // Замена атомарна: старый файл остаётся доступен через undo, а не удаляется заранее.
                     _logger.LogWarning(
-                        "{Operation}({FileName}, {Scope}, {Version}): заменяемый файл {Path} удаляется безвозвратно — IFileRecycler не передан",
+                        "{Operation}({FileName}, {Scope}, {Version}): заменяемый файл {Path} не отправляется в корзину — IFileRecycler не передан",
                         copy ? "Copy" : "Move", file.FileName, file.Scope, file.Version, targetPath);
-                    File.Delete(targetPath);
                 }
             }
 
@@ -351,10 +319,14 @@ public sealed class FileSystemAddinStore : IAddinStore
                 "{Operation}({FileName}, {Scope}, {Version}): {From} -> {To}",
                 copy ? "Copy" : "Move", file.FileName, file.Scope, file.Version, file.FullPath, targetPath);
 
+            Action? beforeCommit = _recycler is not null && replacedPath is not null
+                ? () => _recycler.Recycle(replacedPath)
+                : null;
+
             if (copy)
-                File.Copy(file.FullPath, targetPath);
+                AtomicFile.Copy(file.FullPath, targetPath, overwrite: true, beforeCommit);
             else
-                File.Move(file.FullPath, targetPath);
+                AtomicFile.Move(file.FullPath, targetPath, overwrite: true, beforeCommit);
 
             var moved = file with
             {
@@ -385,8 +357,8 @@ public sealed class FileSystemAddinStore : IAddinStore
     }
 
     /// <summary>
-    /// Rejects a disk mutation while Revit runs: the log line and the exception carry the same
-    /// operation context as the former per-method copies.
+    /// Отклоняет изменение на диске, пока запущен Revit: строка лога и исключение несут тот же
+    /// контекст операции, что и прежние копии в каждом методе.
     /// </summary>
     private void ThrowIfRevitRunning(string operation, string fileName, AddinScope scope, string version)
     {
@@ -400,8 +372,8 @@ public sealed class FileSystemAddinStore : IAddinStore
     }
 
     /// <summary>
-    /// Same refusal for a mutation that addresses a bare path and therefore has no scope/version
-    /// context (see <see cref="Restore"/>).
+    /// Тот же отказ для изменения, которое адресует голый путь и поэтому не имеет контекста
+    /// области и версии (см. <see cref="Restore"/>).
     /// </summary>
     private void ThrowIfRevitRunning(string operation, string fileName)
     {
@@ -440,7 +412,7 @@ public sealed class FileSystemAddinStore : IAddinStore
         try
         {
             Directory.CreateDirectory(targetDirectory);
-            File.WriteAllText(targetPath, xml);
+            AtomicFile.WriteAllText(targetPath, xml);
         }
         catch (Exception ex)
         {

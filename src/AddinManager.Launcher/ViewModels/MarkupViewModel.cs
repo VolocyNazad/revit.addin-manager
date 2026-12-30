@@ -20,7 +20,7 @@ namespace AddinManager.Launcher.ViewModels;
 
 /// <summary>
 /// Подпанель разметки: сырой XML выбранного в списке файла — просмотр, правка, валидация и
-/// сохранение (план, раздел 6 — "The raw XML tab shows the whole file").
+/// сохранение (план, раздел 6 — «Вкладка сырого XML показывает весь файл»).
 /// </summary>
 public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
 {
@@ -300,8 +300,8 @@ public sealed partial class MarkupViewModel : ObservableObject, ISavablePane
 
     /// <summary>
     /// Сохраняет отредактированный XML (атомарно, с <c>.bak</c> — см. <see cref="IAddinMarkupService.Save"/>),
-    /// затем перечитывает диск через <see cref="IAddinFileCatalog.Refresh"/> — тот же "disk is the
-    /// truth" путь, что и у <see cref="FormViewModel.Save"/>: без этого список, панель записей
+    /// затем перечитывает диск через <see cref="IAddinFileCatalog.Refresh"/> — тот же путь
+    /// «диск — источник истины», что и у <see cref="FormViewModel.Save"/>: без этого список, панель записей
     /// и форма продолжали бы показывать манифест, прочитанный до правки в разметке, пока кто-то
     /// не нажмёт "Обновить" вручную.
     /// </summary>

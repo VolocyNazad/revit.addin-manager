@@ -3,19 +3,20 @@ using AddinManager.Core.Manifests;
 namespace AddinManager.Core.Storage;
 
 /// <summary>
-/// Cross-file <c>AddInId</c> rules shared by the plugin list, the entries zone and the markup editor.
-/// Duplicates are counted only inside one Revit version, and a file is identified by
-/// <see cref="AddinFileIdentity"/> rather than by path, because rows are refreshed and recreated.
+/// Межфайловые правила <c>AddInId</c>, общие для списка плагинов, зоны записей и редактора разметки.
+/// Дубликаты учитываются только внутри одной версии Revit, а файл определяется по
+/// <see cref="AddinFileIdentity"/>, а не по пути, потому что строки обновляются и пересоздаются.
 /// </summary>
 public static class AddinFileDuplicates
 {
     /// <summary>
-    /// Finds the identifiers that occur in another file of the same Revit version. The file itself is
-    /// excluded by identity, so its own entries never make an identifier a cross-file duplicate.
+    /// Находит идентификаторы, встречающиеся в другом файле той же версии Revit. Сам файл исключается
+    /// по идентичности, поэтому его собственные записи никогда не делают идентификатор межфайловым
+    /// дубликатом.
     /// </summary>
-    /// <param name="file">The file the caller is inspecting.</param>
-    /// <param name="files">Every scanned file, across all versions and scopes.</param>
-    /// <returns>The identifiers found in the other files of the same version; empty when there are none.</returns>
+    /// <param name="file">Файл, который проверяет вызывающий код.</param>
+    /// <param name="files">Все просканированные файлы всех версий и областей.</param>
+    /// <returns>Идентификаторы, найденные в других файлах той же версии; пусто, если таких нет.</returns>
     public static HashSet<Guid> FindInOtherFiles(AddinFile file, IEnumerable<AddinFile> files)
     {
         ArgumentNullException.ThrowIfNull(file);
@@ -36,12 +37,12 @@ public static class AddinFileDuplicates
     }
 
     /// <summary>
-    /// Finds the identifiers that occur in at least two distinct files of the same Revit version.
-    /// An identifier repeated inside one file is not a cross-file duplicate.
+    /// Находит идентификаторы, встречающиеся как минимум в двух разных файлах одной версии Revit.
+    /// Идентификатор, повторяющийся внутри одного файла, не является межфайловым дубликатом.
     /// </summary>
-    /// <param name="files">Every scanned file, across all versions and scopes.</param>
+    /// <param name="files">Все просканированные файлы всех версий и областей.</param>
     /// <returns>
-    /// The duplicated identifiers grouped by Revit version; versions without cross-file duplicates are omitted.
+    /// Продублированные идентификаторы, сгруппированные по версии Revit; версии без межфайловых дубликатов опускаются.
     /// </returns>
     public static Dictionary<string, HashSet<Guid>> FindDuplicatedByVersion(IEnumerable<AddinFile> files)
     {

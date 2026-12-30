@@ -67,6 +67,9 @@
   <data name="Layout_EditorOnlyTooltip" xml:space="preserve">
     <value>Editor only</value>
   </data>
+  <data name="ColorSchemeButtonTooltip" xml:space="preserve">
+    <value>Color scheme: {0}</value>
+  </data>
   <data name="ThemeButtonTooltip" xml:space="preserve">
     <value>Theme: {0}</value>
   </data>
@@ -78,6 +81,63 @@
   </data>
   <data name="ThemeName_Dark" xml:space="preserve">
     <value>Dark</value>
+  </data>
+  <data name="ColorSchemeSearchPlaceholder" xml:space="preserve">
+    <value>Search color schemes</value>
+  </data>
+  <data name="ColorSchemeName_natural" xml:space="preserve">
+    <value>Natural</value>
+  </data>
+  <data name="ColorSchemeName_alabaster" xml:space="preserve">
+    <value>Alabaster</value>
+  </data>
+  <data name="ColorSchemeName_amoled" xml:space="preserve">
+    <value>AMOLED</value>
+  </data>
+  <data name="ColorSchemeName_aura" xml:space="preserve">
+    <value>Aura</value>
+  </data>
+  <data name="ColorSchemeName_ayu" xml:space="preserve">
+    <value>Ayu</value>
+  </data>
+  <data name="ColorSchemeName_carbonfox" xml:space="preserve">
+    <value>Carbonfox</value>
+  </data>
+  <data name="ColorSchemeName_catppuccin" xml:space="preserve">
+    <value>Catppuccin</value>
+  </data>
+  <data name="ColorSchemeName_catppuccin_frappe" xml:space="preserve">
+    <value>Catppuccin Frappe</value>
+  </data>
+  <data name="ColorSchemeName_catppuccin_macchiato" xml:space="preserve">
+    <value>Catppuccin Macchiato</value>
+  </data>
+  <data name="ColorSchemeName_cobalt2" xml:space="preserve">
+    <value>Cobalt2</value>
+  </data>
+  <data name="ColorSchemeName_cursor" xml:space="preserve">
+    <value>Cursor</value>
+  </data>
+  <data name="FontSearchPlaceholder" xml:space="preserve">
+    <value>Search fonts</value>
+  </data>
+  <data name="FontChangedToast" xml:space="preserve">
+    <value>Font: {0}</value>
+  </data>
+  <data name="FontSettingsTooltip" xml:space="preserve">
+    <value>Fonts</value>
+  </data>
+  <data name="InterfaceFontLabel" xml:space="preserve">
+    <value>Interface font</value>
+  </data>
+  <data name="InterfaceFontDescription" xml:space="preserve">
+    <value>Font used across the interface</value>
+  </data>
+  <data name="CodeFontLabel" xml:space="preserve">
+    <value>Code font</value>
+  </data>
+  <data name="CodeFontDescription" xml:space="preserve">
+    <value>Font used in code blocks</value>
   </data>
   <data name="LanguageButtonTooltip" xml:space="preserve">
     <value>Language: {0}</value>
@@ -111,6 +171,18 @@
   </data>
   <data name="UpdateCheckError" xml:space="preserve">
     <value>Couldn't check for updates: {0}</value>
+  </data>
+  <data name="UpdateCheckBusy" xml:space="preserve">
+    <value>An update check is already running</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading update...</value>
+  </data>
+  <data name="UpdateRestartMessage" xml:space="preserve">
+    <value>Update {0} has been downloaded. Restart Revit Addin Manager and install it now?</value>
+  </data>
+  <data name="UpdateInstallError" xml:space="preserve">
+    <value>Couldn't install the update: {0}</value>
   </data>
   <data name="SupportButtonTooltip" xml:space="preserve">
     <value>Support</value>

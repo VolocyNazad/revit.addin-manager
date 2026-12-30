@@ -30,7 +30,7 @@ vocabulary in [GLOSSARY.md](../../GLOSSARY.md), and future work in [TODO.md](../
 | [Commit message policy](commits.md) | Conventional Commits, types, scope, body and footers | Review |
 | [Pull request policy](pull-requests.md) | Source branch and target, main-based maintenance and back-merge templates, required checks, review, author checklist | Review; `CI gate` in `.github/workflows/build-and-test.yml` and `.github/workflows/repository-policy.yml` are the required checks |
 | [Changelog policy](changelog.md) | `CHANGELOG.md` format, `changelog.d/` fragments, the compose and finalize tool, release section | `scripts/Update-Changelog.ps1 -Verify` and `scripts/Verify-Release.ps1` in `.github/workflows/repository-policy.yml`; `Verify-Release.ps1` in `publish-release.yml` also checks the tag |
-| [Release policy](releases.md) | Release channels, tags, versioning, release metadata, MSI artifacts, publish automation | `.github/workflows/publish-release.yml` and `scripts/Verify-Release.ps1` check the tag and the changelog |
+| [Release policy](releases.md) | Release channels, tags, versioning, release metadata, MSI and setup bootstrapper artifacts, publish automation | `.github/workflows/publish-release.yml` and `scripts/Verify-Release.ps1` check the tag and the changelog |
 | [Testing policy](testing.md) | Test kinds, what needs a test, determinism, running the tests, manual smoke checks | `.github/workflows/build-and-test.yml` and `scripts/Invoke-HeadlessTests.ps1` |
 | [Benchmark policy](benchmarks.md) | Benchmark kinds, when to measure, reporting | Review; benchmarks deliberately do not run in CI |
 | [Logging policy](logging.md) | Log levels, one log per failure, structured messages, privacy | Review |

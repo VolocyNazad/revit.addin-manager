@@ -8,4 +8,6 @@
     <File Path="nuget.config" />
   </Folder>
   <Project Path="Revit.AddinManager.Installer/Revit.AddinManager.Installer.csproj" />
+  <Project Path="Revit.AddinManager.Setup/Revit.AddinManager.Setup.csproj" />
+  <Project Path="Revit.AddinManager.Setup.Tests/Revit.AddinManager.Setup.Tests.csproj" />
 </Solution>

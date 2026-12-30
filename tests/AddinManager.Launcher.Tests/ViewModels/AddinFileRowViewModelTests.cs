@@ -222,6 +222,31 @@ public sealed class AddinFileRowViewModelTests
         });
     }
 
+    [Fact]
+    public void TooltipLabels_FollowCurrentUiCulture()
+    {
+        var row = NewRow(new FakeAddinStore(), NewFile("A.addin", AddinScope.User, "2025", enabled: true));
+
+        TestCulture.RunIn("ru", () =>
+        {
+            Assert.Equal("Путь", row.FilePathLabel);
+            Assert.Equal("Версия", row.FileVersionLabel);
+            Assert.Equal("Область", row.FileScopeLabel);
+            Assert.Equal("Тип", row.FileTypeLabel);
+            Assert.Equal("Издатель", row.FileVendorLabel);
+            Assert.Equal("Содержимое", row.FileContentsHeader);
+        });
+        TestCulture.RunIn("en", () =>
+        {
+            Assert.Equal("Path", row.FilePathLabel);
+            Assert.Equal("Version", row.FileVersionLabel);
+            Assert.Equal("Scope", row.FileScopeLabel);
+            Assert.Equal("Type", row.FileTypeLabel);
+            Assert.Equal("Vendor", row.FileVendorLabel);
+            Assert.Equal("Contents", row.FileContentsHeader);
+        });
+    }
+
     private static AddinFile NewFileMany(string fileName, int entryCount) =>
         new(fileName, AddinScope.User, "2025", Enabled: true,
             FullPath: $@"C:\fake\2025\{fileName}",

@@ -3,7 +3,7 @@
     <Style x:Key="SearchBoxStyle" TargetType="TextBox">
         <Setter Property="Padding" Value="0,7" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CaptionHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource AppForegroundBrush}" />
@@ -30,7 +30,7 @@
     <Style x:Key="FieldTextBoxStyle" TargetType="TextBox">
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CaptionHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource AppForegroundBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource AppForegroundBrush}" />

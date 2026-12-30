@@ -83,7 +83,7 @@
     <value>Версия</value>
   </data>
   <data name="ScopeLabel" xml:space="preserve">
-    <value>Scope</value>
+    <value>Область</value>
   </data>
   <data name="EnableAfterLabel" xml:space="preserve">
     <value>Включить после операции</value>

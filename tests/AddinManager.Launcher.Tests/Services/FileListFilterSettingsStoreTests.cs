@@ -25,8 +25,10 @@ public sealed class FileListFilterSettingsStoreTests : IDisposable
             GroupByScope: false,
             GroupByVersion: true);
 
-        new FileListFilterSettingsStore(path).Save(saved);
-        FileListQuery loaded = new FileListFilterSettingsStore(path).Load();
+        using (var store = new FileListFilterSettingsStore(path))
+            store.Save(saved);
+        using var loadedStore = new FileListFilterSettingsStore(path);
+        FileListQuery loaded = loadedStore.Load();
 
         Assert.Equal(saved, loaded);
     }
@@ -103,11 +105,24 @@ public sealed class FileListFilterSettingsStoreTests : IDisposable
     [Fact]
     public void EmptyPath_KeepsDefaultsAndDoesNotThrow()
     {
-        var store = new FileListFilterSettingsStore(string.Empty);
+        using var store = new FileListFilterSettingsStore(string.Empty);
 
         store.Save(FileListQuery.Default with { SearchText = "query" });
 
         Assert.Equal(FileListQuery.Default, store.Load());
+    }
+
+    [Fact]
+    public void Dispose_FlushesDebouncedFilters()
+    {
+        string path = NewPath();
+        var store = new FileListFilterSettingsStore(path);
+        store.Save(FileListQuery.Default with { SearchText = "accent" });
+
+        store.Dispose();
+
+        using var loaded = new FileListFilterSettingsStore(path);
+        Assert.Equal("accent", loaded.Load().SearchText);
     }
 
     private string NewPath()

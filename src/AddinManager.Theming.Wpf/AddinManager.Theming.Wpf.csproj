@@ -6,4 +6,8 @@
     <RootNamespace>AddinManager.Theming.Wpf</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\AddinManager.Theming\AddinManager.Theming.csproj" />
+  </ItemGroup>
+
 </Project>

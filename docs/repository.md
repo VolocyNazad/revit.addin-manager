@@ -14,7 +14,7 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 
 - `Revit.AddinManager.slnx` — solution (`src/` + `tests/`; `sandbox/`, `installer/` and
   `build/` each keep their own solution)
-- `src/` — projects (`AddinManager.Core`: manifest parsing, disk scanning, the headless text-search engine and Revit process guard, UI-framework-agnostic, plus `Abstractions/ProductIdentity` with the vendor, product, GitHub, MSI and synchronization names shared by the launcher, build pipeline and installer via source link; `AddinManager.Localization`: interface language choice (`System`/`Russian`/`English`) persistence and culture application, UI-framework-agnostic; `AddinManager.Scaling`: interface and markup editor scale ranges and persistence, UI-framework-agnostic; `AddinManager.Theming`: theme choice persistence, UI-framework-agnostic; `AddinManager.Theming.Wpf`: WPF theme resource dictionaries and the dictionary-switching helper; `AddinManager.Styling.Wpf`: WPF control styles, icon templates and the `PackIcon` primitive; `AddinManager.Launcher`: WPF shell on the built-in Fluent theme, including the Markup editor and its find bar)
+- `src/` — projects (`AddinManager.Core`: manifest parsing, disk scanning, the headless text-search engine and Revit process guard, UI-framework-agnostic, plus `Abstractions/ProductIdentity` with the vendor, product, GitHub, MSI and synchronization names shared by the launcher, build pipeline and installer via source link; `AddinManager.Localization`: interface language choice (`System`/`Russian`/`English`) persistence and culture application, UI-framework-agnostic; `AddinManager.Scaling`: interface and markup editor scale ranges and persistence, UI-framework-agnostic; `AddinManager.Theming`: theme mode and color scheme catalog/choice persistence, UI-framework-agnostic; `AddinManager.Theming.Wpf`: WPF palette dictionary construction and the color scheme switcher; `AddinManager.Fonts`: interface and code font choice persistence, UI-framework-agnostic; `AddinManager.Fonts.Wpf`: installed font catalog and WPF font resource applier; `AddinManager.Styling.Wpf`: WPF control styles, icon templates and the `PackIcon` primitive; `AddinManager.Launcher`: WPF shell on the built-in Fluent theme, including the Markup editor and its find bar)
 - `tests/` — headless tests (`*.Tests`); `tests/Shared/` holds the helpers linked into the
   test projects that need them (`TestCulture` pinning both UI cultures, `TestLocalization`,
   the structured `RecordingLogger`, `TempDirectorySet`, `TestManifestXml`), so a helper has
@@ -24,9 +24,11 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
   that references the product projects directly to measure hot paths; not part of the root
   solution or CI
 - `installer/` — separate solution (`Revit.AddinManager.Installer.slnx`) with the
-  WixSharp MSI generator: builds exactly one per-machine MSI for the launcher
+  WixSharp MSI generator and the WPF setup bootstrapper: builds one per-machine MSI and the
+  `RevitAddinManager-Setup-<version>.exe` wrapper that embeds the MSI
 - `build/` — separate solution (`Revit.AddinManager.Build.slnx`) with the ModularPipelines
-  release pipeline (compile the launcher, pack the MSI, publish the GitHub release)
+  release pipeline (compile the launcher, pack the MSI and setup bootstrapper, publish the
+  GitHub release)
 - `docs/` — contributor documentation and policies
 - `wiki/` — user documentation published to GitHub Wiki; open this folder as an Obsidian vault
   (`Home.md` is the entry point)
@@ -48,7 +50,7 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
 
 - .NET 11 (`net11.0` libraries; WPF launcher on `net11.0-windows`)
 - `Microsoft.Extensions.*` (DependencyInjection, Hosting, Localization, Logging.Abstractions) for composition
-- `CommunityToolkit.Mvvm` for view models (`MainViewModel`: layout, theme/language switching, toasts, update check and Revit-guard commands)
+- `CommunityToolkit.Mvvm` for view models (`MainViewModel`: layout, color scheme and theme mode switching, font selection, language switching, toasts, update check and Revit-guard commands)
 - `Microsoft.Xaml.Behaviors.Wpf` for view mechanics shared across views (window drag, dialog-result mirroring)
 - `VolocyNazad.Wpf.DependencyPropertyGenerator` for the dependency properties of the launcher's Markup
   editor behaviors and `DialogResultBehavior`, and `PackIcon` in `AddinManager.Styling.Wpf`: the
@@ -71,7 +73,10 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
   (`benchmark/`, `installer/` and `build/` manage their own package versions separately)
 - `GenerateDocumentationFile` with `CS1591` as error (tests exempt)
 - Installer: **WixSharp** (`WixSharp.Core`/`WixSharp.Msi.Core`, `WixToolset.UI.wixext`)
-  over the WiX 6 toolset (`dotnet tool install --global wix`); one MSI per product version
+  over the WiX 6 toolset (`dotnet tool install --global wix`); one MSI per product version, wrapped
+  by a WPF setup bootstrapper (`CommunityToolkit.Mvvm`, `Microsoft.Extensions.DependencyInjection`)
+  that source-links the launcher's theming, fonts, settings locator and control styles, follows
+  the saved language/palette/theme/font/scale, and calls `msiexec` silently
 - Release pipeline: **ModularPipelines** (+`ModularPipelines.DotNet/Git`, `Shouldly`);
   details in `build/README.md`
 
@@ -107,7 +112,7 @@ build at Information.
   localized. Pages link them as `assets/<file>`, and `scripts/Prepare-Wiki.ps1` writes the absolute
   URL into the published page; the [wiki policy](policies/wiki.md) defines the names and the rule
   to retake them when the interface changes.
-- `docs/architecture.md` records the fundamental decisions (MVVM, DI, themes, parser).
+- `docs/architecture.md` records the fundamental decisions (MVVM, DI, color schemes and fonts, parser).
 - `GLOSSARY.md` fixes the shared product vocabulary.
 - `TODO.md` lists agreed future work.
 - `changelog.d/<category>/<slug>.md` holds one changelog fragment per user-visible change; the
@@ -155,8 +160,9 @@ fails on a run without tests. See the [testing policy](policies/testing.md#test-
 
 The CI workflow builds Debug and Release on push to `main` and `dev` and on pull requests with
 `-warnaserror`, so compiler/analyzer warnings fail the build, then runs the headless tests through
-the repository script. It also builds the release pipeline, the installer generator and the sandbox
-solution in Release. A `CI gate` job aggregates those jobs and is the required check: a pull
+the repository script. It also builds the release pipeline, the installer solution (MSI generator,
+WPF setup bootstrapper and setup tests), runs the installer tests in Release and builds the sandbox
+solution. A `CI gate` job aggregates those jobs and is the required check: a pull
 request that only touches `docs/`, `wiki/`, `changelog.d/` or Markdown files skips the Windows jobs,
 since it cannot change the compiled product. The repository-policy workflow validates the documents,
 wiki sources, links, Solution Items, action pins, tracked generated files, encoding and resource-key
@@ -192,8 +198,10 @@ GitVersion in Continuous Delivery mode with patch increments. Stable releases ar
 manually; binaries and installers use the corresponding version. The release flow is:
 tag the commit (`v1.4.0`), push the commit and tag, run the `Publish release` workflow —
 GitVersion resolves the version from the tag, the pipeline builds the launcher with
-`-p:Version`, packs the single `RevitAddinManager-<version>.msi` and publishes it as
-the release asset (see `build/README.md`). The tagged commit must already contain the
+`-p:Version`, packs `RevitAddinManager-<version>.msi` and the embedding
+`RevitAddinManager-Setup-<version>.exe`, and publishes both as release assets (see
+`build/README.md`). Local and pre-release builds use the `preview.N` label in asset names; the
+publish workflow still requires a stable tag. The tagged commit must already contain the
 release section in `CHANGELOG.md` with an empty `Unreleased` section above it; the
 release section is composed from the `changelog.d/` fragments with
 `./scripts/Update-Changelog.ps1` and mirrors the changes since the previous stable tag.

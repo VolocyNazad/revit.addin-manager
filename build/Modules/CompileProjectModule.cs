@@ -23,6 +23,11 @@ public sealed class CompileProjectModule : Module<string>
                     "--nologo",
                     "--consoleLoggerParameters:ErrorsOnly;Summary",
                     $"-p:Version={versioning.Version}",
+                    // Временно, пока Setup.exe не подписан Authenticode: разрешаем лаунчеру
+                    // устанавливать неподписанное скачанное обновление после согласия пользователя.
+                    // Убрать вместе с ALLOW_UNSIGNED_UPDATES в AddinManager.Launcher.csproj,
+                    // когда подпись появится в пайплайне (docs/policies/releases.md).
+                    "-p:AllowUnsignedUpdates=true",
                     "-p:DebugType=None",
                     "-p:DebugSymbols=false",
                     "-p:GenerateDocumentationFile=false"

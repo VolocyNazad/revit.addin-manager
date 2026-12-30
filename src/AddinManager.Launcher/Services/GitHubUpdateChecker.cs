@@ -47,17 +47,42 @@ public sealed class GitHubUpdateChecker(HttpClient httpClient, ILogger<GitHubUpd
             if (tag is null || url is null)
             {
                 logger.LogWarning("CheckAsync: в ответе нет tag_name/html_url");
-                return new UpdateCheckResult(false, null, null, FormatVersion(current), "Unexpected GitHub response.");
+                return new UpdateCheckResult(false, null, null, FormatVersion(current), UpdateStrings.Get("UnexpectedGitHubResponse"));
             }
 
             var latest = StripVersionPrefix(tag);
-            return new UpdateCheckResult(IsNewerVersion(latest, current), latest, url, FormatVersion(current), null);
+            var installerUrl = FindSetupAssetUrl(root, latest);
+            return new UpdateCheckResult(IsNewerVersion(latest, current), latest, url, FormatVersion(current), null, installerUrl);
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
         {
             logger.LogWarning(ex, "CheckAsync: проверка обновлений не удалась");
             return new UpdateCheckResult(false, null, null, FormatVersion(current), ex.Message);
         }
+    }
+
+    private static string? FindSetupAssetUrl(JsonElement release, string? latestVersion)
+    {
+        if (string.IsNullOrWhiteSpace(latestVersion)
+            || !release.TryGetProperty("assets", out JsonElement assets)
+            || assets.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        string expectedName = ProductIdentity.GetSetupAssetName(latestVersion);
+        foreach (JsonElement asset in assets.EnumerateArray())
+        {
+            if (asset.ValueKind == JsonValueKind.Object
+                && asset.TryGetProperty("name", out JsonElement name)
+                && string.Equals(name.GetString(), expectedName, StringComparison.Ordinal)
+                && asset.TryGetProperty("browser_download_url", out JsonElement downloadUrl))
+            {
+                return downloadUrl.GetString();
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Текущая версия сборки (1.0.0.0 по умолчанию, если не задана).</summary>

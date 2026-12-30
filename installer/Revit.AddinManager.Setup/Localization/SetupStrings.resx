@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="InstallHeading" xml:space="preserve">
+    <value>Install Revit Addin Manager</value>
+  </data>
+  <data name="SubtitleFormat" xml:space="preserve">
+    <value>Version {0} · Pre-launch manager for Autodesk Revit .addin manifests.</value>
+  </data>
+  <data name="InstallLocationLabel" xml:space="preserve">
+    <value>Install location</value>
+  </data>
+  <data name="DesktopShortcutLabel" xml:space="preserve">
+    <value>Create a desktop shortcut</value>
+  </data>
+  <data name="StartMenuShortcutLabel" xml:space="preserve">
+    <value>Create a Start menu shortcut</value>
+  </data>
+  <data name="InstallButton" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="InstallingHeading" xml:space="preserve">
+    <value>Installing Revit Addin Manager</value>
+  </data>
+  <data name="InstallingSubtitle" xml:space="preserve">
+    <value>This takes a few seconds.</value>
+  </data>
+  <data name="StatusPreparing" xml:space="preserve">
+    <value>Preparing the installer...</value>
+  </data>
+  <data name="StatusClosing" xml:space="preserve">
+    <value>Closing running instances...</value>
+  </data>
+  <data name="StatusInstalling" xml:space="preserve">
+    <value>Installing files...</value>
+  </data>
+  <data name="InstalledHeading" xml:space="preserve">
+    <value>Revit Addin Manager is installed</value>
+  </data>
+  <data name="InstalledSubtitle" xml:space="preserve">
+    <value>You can find it in the Start menu.</value>
+  </data>
+  <data name="LaunchCheckbox" xml:space="preserve">
+    <value>Launch Revit Addin Manager</value>
+  </data>
+  <data name="FinishButton" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="FailedHeading" xml:space="preserve">
+    <value>Couldn't install Revit Addin Manager</value>
+  </data>
+  <data name="SetupLogLabel" xml:space="preserve">
+    <value>Setup log</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="InstallErrorExitCodeFormat" xml:space="preserve">
+    <value>The installer exited with code {0}. See the setup log for details.</value>
+  </data>
+  <data name="InstallCancelled" xml:space="preserve">
+    <value>The installation was cancelled.</value>
+  </data>
+  <data name="MissingPayloadError" xml:space="preserve">
+    <value>This setup was built without the Revit.AddinManager MSI. Build it with -p:MsiPath=&lt;path to the MSI&gt;.</value>
+  </data>
+  <data name="SetupFailedFormat" xml:space="preserve">
+    <value>The installation failed.</value>
+  </data>
+  <data name="MsiexecStartError" xml:space="preserve">
+    <value>msiexec.exe could not be started.</value>
+  </data>
+  <data name="MsiFileNotFoundFormat" xml:space="preserve">
+    <value>The MSI file was not found: {0}</value>
+  </data>
+  <data name="LauncherNotFoundFormat" xml:space="preserve">
+    <value>The installed launcher was not found: {0}</value>
+  </data>
+</root>

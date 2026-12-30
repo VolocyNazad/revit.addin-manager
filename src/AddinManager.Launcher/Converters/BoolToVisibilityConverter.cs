@@ -7,12 +7,12 @@ using AddinManager.Launcher.ViewModels;
 namespace AddinManager.Launcher.Converters;
 
 /// <summary>
-/// <see cref="Visibility.Visible"/> when the bound <see cref="bool"/> is <see langword="true"/>,
-/// otherwise <see cref="Visibility.Collapsed"/>; pass <c>ConverterParameter="Invert"</c> to flip
-/// both outcomes — the built-in <see cref="BooleanToVisibilityConverter"/>
-/// has no such parameter, so it can't cover the "hide when supported" half of a pair like
-/// <see cref="ManifestSettingsViewModel.IsSupported"/> without a second,
-/// separately-computed property.
+/// Возвращает <see cref="Visibility.Visible"/>, когда привязанное <see cref="bool"/> равно
+/// <see langword="true"/>, иначе <see cref="Visibility.Collapsed"/>; параметр
+/// <c>ConverterParameter="Invert"</c> меняет оба результата на противоположные — у встроенного
+/// <see cref="BooleanToVisibilityConverter"/> такого параметра нет, поэтому он не может покрыть
+/// половину пары «скрыть, когда поддерживается» вроде <see cref="ManifestSettingsViewModel.IsSupported"/>
+/// без второго отдельно вычисляемого свойства.
 /// </summary>
 public sealed class BoolToVisibilityConverter : IValueConverter
 {

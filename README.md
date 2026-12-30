@@ -21,18 +21,20 @@ on/off, and edit their manifests (structured form or raw XML) — all before Rev
 - **Guard rails** — all edits are blocked while any `Revit.exe` runs; `Machine`-scope files
   are read-only without administrator rights; duplicate `AddInId`, empty required fields and
   invalid XML are highlighted before saving.
-- **Looks and language** — `System`/`Light`/`Dark` themes, `System`/`Russian`/`English`
-  interface language, separate interface and markup editor scale.
+- **Looks and language** — `System`/`Light`/`Dark` theme modes, selectable color schemes with
+  light and dark palettes, interface and code fonts, `System`/`Russian`/`English` interface
+  language, separate interface and markup editor scale.
 
 ![Raw XML markup editor with search highlighting Assembly matches](wiki/assets/markup-search-en.png)
 
-![Dark theme with the markup editor and search](wiki/assets/dark-theme-en.png)
+![Dark theme with the Ayu color scheme and the open color scheme picker](wiki/assets/dark-theme-en.png)
 
 ## Installation
 
-Download the latest `RevitAddinManager-<version>.msi` from the
+Download the latest `RevitAddinManager-Setup-<version>.exe` from the
 [GitHub Releases](https://github.com/VolocyNazad/revit.addin-manager/releases) page and run
-the installer. The app requires Windows and the .NET 11 Desktop Runtime. The complete user
+the setup. The MSI stays available on the release page for silent and managed deployment. The
+app requires Windows and the .NET 11 Desktop Runtime. The complete user
 guide is in [English](wiki/English.md) and [Russian](wiki/ru/Русский.md); the `wiki/` folder is an
 Obsidian vault and the source of the published GitHub Wiki.
 
@@ -46,7 +48,7 @@ dotnet build Revit.AddinManager.slnx -c Release
 dotnet run --project src/AddinManager.Launcher -c Release
 ```
 
-Single MSI and releases: [build/README.md](build/README.md).
+Installer, setup bootstrapper and releases: [build/README.md](build/README.md).
 
 ## Documentation
 

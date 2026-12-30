@@ -1,4 +1,5 @@
 using System.IO;
+using AddinManager.Launcher.Services;
 using AddinManager.Theming;
 
 namespace AddinManager.Launcher.Tests.ViewModels;
@@ -83,7 +84,9 @@ public sealed class MainViewModelScaleTests
     }
 
     private static MainViewModel NewModel(FakeAppScaleService scale) => new(
+        new ColorSchemeService(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "color-scheme.txt")),
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
+        new AddinManager.Fonts.FontSettingsService(string.Empty),
         new FakeLocalizationService(),
         scale,
         TestLocalization.For<MainViewModel>(),
@@ -91,6 +94,6 @@ public sealed class MainViewModelScaleTests
         new FakeRevitProcessGuard(),
         new FakeToastService(),
         new FakeDialogService(),
-        new FakeUpdateChecker(),
+        new UpdateService(new FakeUpdateChecker(), Microsoft.Extensions.Logging.Abstractions.NullLogger<UpdateService>.Instance),
         new FakeUrlOpener());
 }

@@ -1,16 +1,15 @@
 namespace AddinManager.Theming.Abstractions;
 
-/// <summary>
-/// Абстракция управления темой. Реализация заменяема через DI.
-/// </summary>
+/// <summary>Хранит выбор режима темы и определяет его с учётом системного флага темы.</summary>
 public interface IThemeService
 {
-    /// <summary>Выбранная тема.</summary>
+    /// <summary>Возвращает выбранный режим темы.</summary>
     AppTheme Theme { get; }
 
-    /// <summary>Эффективно темная (с учетом системной).</summary>
+    /// <summary>Возвращает значение, указывающее, является ли определённый режим тёмным.</summary>
     bool IsDark { get; }
 
-    /// <summary>Выбрать и сохранить тему.</summary>
+    /// <summary>Выбирает и сохраняет режим темы.</summary>
+    /// <param name="theme">Режим темы.</param>
     void SetTheme(AppTheme theme);
 }

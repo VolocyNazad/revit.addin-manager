@@ -22,15 +22,14 @@ This document records stable architectural rules. Implementation details belong 
 - Runtime views expose parameterless design-time constructors and `d:DataContext` over `Design*` stubs; design-time data lives in `AddinManager.Launcher.Design`, and every composed view with bindings carries it (see the development policy).
 - Rows and option view models are created through DI factories because their data is runtime-specific.
 - UI-specific contracts (dialogs, clipboard, folder opener, editor dirty state) live in the launcher's `Abstractions/Services` tree and may use Core types; Core stays WPF- and Windows-UI-free.
-- Product-wide names and destinations (vendor, product directory, GitHub URLs, MSI asset, mutex/event names) live in `ProductIdentity` in `AddinManager.Core.Abstractions`. The launcher references Core normally; the build pipeline and installer compile the same file by source link because they are separate build units. Each module composes its own file-system paths from those segments.
+- Product-wide names and destinations (vendor, product directory, GitHub URLs, MSI and Setup asset names, mutex/event names) live in `ProductIdentity` in `AddinManager.Core.Abstractions`. The launcher references Core normally; the build pipeline and installer compile the same file by source link because they are separate build units. Each module composes its own file-system paths from those segments.
 - Dialogs are transient and created through `IDialogService`; composition registers them with `AddDialog<TViewModel, TView>()` (transient view model and view plus a `Func<TView>` factory), and views use `DialogResultBehavior` and bindings instead of code-behind state.
 
-## Themes
+## Color schemes and fonts
 
-- `ThemeService` persists `System`, `Light` or `Dark` in the resolved settings folder; a failed write keeps the in-memory choice. `IThemeService` exposes the chosen `Theme` and the effective `IsDark`. `MainWindow` applies the matching dictionary and re-applies it when the window reports a system theme change.
-- WPF dictionaries define the same keys for light and dark themes. Consumers use `DynamicResource`.
-- Each theme composes shared chrome (`Themes/Chrome/`, no application ties) and app-specific parts (`Themes/App/`, AvalonEdit highlighting); key parity inside both pairs is enforced by `AddinManager.Theming.Wpf.Tests`.
-- The system theme is read from the registry. Missing or invalid settings fall back to `System`.
+- `ThemeService` stores the theme mode (`System`/`Light`/`Dark`) in `theme.txt`; `IColorSchemeService` / `ColorSchemeService` stores the selected scheme identifier in `color-scheme.txt`, falling back to a legacy `theme.txt` that holds a known scheme id. A failed write keeps the in-memory choice.
+- Each scheme in `ColorSchemeCatalog` has both a light and a dark palette assembled from core colors by one palette builder, so every scheme has the same token set and follows the selected theme mode. Display names are localized resources. `MainWindow` resolves `Current.Resolve(themeService.IsDark)`, applies the palette dictionary and re-applies it when the window reports a system theme change; previews are refreshed for the new mode. Consumers use `DynamicResource`; the palette dictionary is rebuilt as one whole dictionary on change.
+- `AddinManager.Fonts` owns `IFontSettingsService` / `FontSettingsService` (interface and code font families persisted in `fonts.json`); `AddinManager.Fonts.Wpf` owns the installed font catalog and applies the `AppFontFamily` and `MonoFontFamily` resources. The font picker lists the installed fonts for the interface or code target. The system mode is read from the registry; missing or invalid settings fall back to Natural and the default fonts.
 
 ## Interface scale
 
@@ -42,8 +41,8 @@ This document records stable architectural rules. Implementation details belong 
 
 ## Styles
 
-- `AddinManager.Styling.Wpf` owns the reusable WPF visual layer: control styles in `Styles/` (`Buttons.xaml`, `Toggles.xaml`, `Inputs.xaml`, `Tooltips.xaml`, `Menus.xaml`, `Notifications.xaml`, `Windows.xaml`, `Icons.xaml`, `Lists.xaml`, `ScrollBars.xaml`), icon templates in `Resources/Icons.xaml` and the `PackIcon` control. Launcher `App.xaml` merges those dictionaries once by pack URI; views must not duplicate them. View-specific behavior goes into a small local `BasedOn` style (`OptionToggleStyle`, `OptionButtonStyle`), never into a full copy. Style dictionaries consume theme tokens (`Theming.Wpf`) and `AppScaleTransform` via `DynamicResource`; they do not reference launcher types. The monospace font is the shared `MonoFontFamily` resource.
-- `WarningCardStyle` in `AddinManager.Styling.Wpf/Styles/Notifications.xaml` is the only warning/error card geometry; views set only their local `Margin`/`Padding`/`CornerRadius`/`Visibility`. Colours come from the theme tokens (`ErrorBrush`, `WarningIconBrush`, `CaptionCloseHoverBrush`, `WarningBackgroundBrush`, `WarningBorderBrush`).
+- `AddinManager.Styling.Wpf` owns the reusable WPF visual layer: control styles in `Styles/` (`Buttons.xaml`, `Toggles.xaml`, `Inputs.xaml`, `Tooltips.xaml`, `Menus.xaml`, `Notifications.xaml`, `Windows.xaml`, `Icons.xaml`, `Lists.xaml`, `ScrollBars.xaml`), icon templates in `Resources/Icons.xaml` and the `PackIcon` control. Launcher `App.xaml` merges those dictionaries once by pack URI; views must not duplicate them. View-specific behavior goes into a small local `BasedOn` style (`OptionToggleStyle`, `OptionButtonStyle`), never into a full copy. Style dictionaries consume color scheme tokens (`Theming.Wpf`), `AppFontFamily`, `MonoFontFamily` (`Fonts.Wpf`) and `AppScaleTransform` via `DynamicResource`; they do not reference launcher types.
+- `WarningCardStyle` in `AddinManager.Styling.Wpf/Styles/Notifications.xaml` is the only warning/error card geometry; views set only their local `Margin`/`Padding`/`CornerRadius`/`Visibility`. Colours come from the color scheme tokens (`ErrorBrush`, `WarningIconBrush`, `CaptionCloseHoverBrush`, `WarningBackgroundBrush`, `WarningBorderBrush`).
 
 ## Localization
 
@@ -99,12 +98,29 @@ This document records stable architectural rules. Implementation details belong 
 - Serilog is configured once in `App.OnStartup`; application code uses `ILogger<T>`.
 - Log lifecycle events, user-visible disk mutations and failures once. Use structured placeholders and keep benign probes silent.
 
+## Updates
+
+- `UpdateService` wraps `IUpdateChecker` with a 15-second timeout and an overlap guard; `UpdateResultEvaluator` classifies the result for manual and startup checks and accepts only trusted HTTPS release-page and Setup-asset URLs of this repository. Startup checks stay silent unless a trusted update is available; manual checks report up-to-date, busy and error outcomes as toasts.
+- An in-app update downloads `RevitAddinManager-Setup-<version>.exe` into `%LOCALAPPDATA%\Volocy\Revit.AddinManager\updates\<version>\`, verifies Authenticode through `IUpdatePackageVerifier` (staged as `.partial` until verification succeeds), asks the user to confirm the restart, starts the downloaded setup with `--silent --launch --log ...` and shuts the launcher down through `IApplicationLifetime`. Without a trusted setup asset the launcher opens the trusted release page instead.
+- The temporary `ALLOW_UNSIGNED_UPDATES` build switch allows an unsigned downloaded setup after confirmation until the release pipeline signs the artifacts; strict verification remains the default.
+
 ## Installer and release
 
-- `installer/` builds one per-machine WixSharp MSI for the launcher with an Apache 2.0 license
-  agreement page and Start Menu and Desktop shortcuts; only runtime files are installed (symbols
-  and XML documentation are filtered out).
-- `build/` resolves GitVersion, builds the launcher without symbol/documentation files, packs the MSI and publishes releases. The pipeline mode is an explicit first argument (`compile` default, `pack`, `publish`, `version`); an unknown mode fails instead of silently compiling.
+- `installer/Revit.AddinManager.Installer` builds one per-machine WixSharp MSI for the launcher
+  with an Apache 2.0 license agreement page and Start Menu and Desktop shortcuts; only runtime
+  files are installed (symbols and XML documentation are filtered out). `UpgradeCode` stays
+  stable, while `ProductCode` is derived from the full SemVer string and same-version upgrades
+  are allowed so preview builds replace each other; the MSI `ProductVersion` is the numeric
+  `MAJOR.MINOR.PATCH` part.
+- `installer/Revit.AddinManager.Setup` is the WPF setup bootstrapper embedding that MSI. It
+  requests elevation once, mirrors the saved language/theme/color scheme/fonts/scale, offers
+  shortcut choices, closes running launcher copies, runs `msiexec` silently and can launch the
+  installed app; command-line switches support silent and managed deployment.
+- `build/` resolves GitVersion, builds the launcher without symbol/documentation files, packs
+  the MSI and setup executable and publishes both release assets. The pipeline mode is an
+  explicit first argument (`compile` default, `pack`, `publish`, `version`); an unknown mode
+  fails instead of silently compiling. Local and pre-release versions carry the `preview.N`
+  label in asset names while the release publish workflow still requires a stable tag.
 - A release is described by its `CHANGELOG.md` version section: the tagged commit carries that
   section with an empty `Unreleased`, and the pipeline publishes it, plus a link to the full
   changelog, as the GitHub release notes.

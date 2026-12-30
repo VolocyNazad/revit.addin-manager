@@ -5,9 +5,10 @@ using System.Windows.Data;
 namespace AddinManager.Launcher.Converters;
 
 /// <summary>
-/// <see cref="Visibility.Collapsed"/> when the bound value is <see langword="null"/>, otherwise
-/// <see cref="Visibility.Visible"/>; pass <c>ConverterParameter="Invert"</c> to flip both outcomes.
-/// For non-string values — see <see cref="NullOrEmptyToVisibilityConverter"/> for strings.
+/// Возвращает <see cref="Visibility.Collapsed"/>, когда привязанное значение равно
+/// <see langword="null"/>, иначе <see cref="Visibility.Visible"/>; параметр
+/// <c>ConverterParameter="Invert"</c> меняет оба результата на противоположные.
+/// Для нестроковых значений; для строк используйте <see cref="NullOrEmptyToVisibilityConverter"/>.
 /// </summary>
 public sealed class NullToVisibilityConverter : IValueConverter
 {

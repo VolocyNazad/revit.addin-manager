@@ -82,11 +82,17 @@
   <data name="SortByNameOption" xml:space="preserve">
     <value>Name</value>
   </data>
+  <data name="SortByScopeOption" xml:space="preserve">
+    <value>Scope</value>
+  </data>
   <data name="SortByVersionOption" xml:space="preserve">
     <value>Version</value>
   </data>
   <data name="GroupByLabel" xml:space="preserve">
     <value>Group by:</value>
+  </data>
+  <data name="GroupByScopeOption" xml:space="preserve">
+    <value>Scope</value>
   </data>
   <data name="GroupByVersionOption" xml:space="preserve">
     <value>Version</value>

@@ -957,11 +957,17 @@ public sealed partial class ListViewModel : ObservableObject, IFileSelection, IA
     /// <summary>Сортировка по имени.</summary>
     public string SortNameLabel => _localizer["SortByNameOption"];
 
+    /// <summary>Сортировка по области.</summary>
+    public string SortScopeLabel => _localizer["SortByScopeOption"];
+
     /// <summary>Сортировка по версии.</summary>
     public string SortVersionLabel => _localizer["SortByVersionOption"];
 
     /// <summary>Подпись "Группировать:".</summary>
     public string GroupLabel => _localizer["GroupByLabel"];
+
+    /// <summary>Группировка по области.</summary>
+    public string GroupScopeLabel => _localizer["GroupByScopeOption"];
 
     /// <summary>Группировка по версии.</summary>
     public string GroupVersionLabel => _localizer["GroupByVersionOption"];

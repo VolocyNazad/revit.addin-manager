@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Revit.AddinManager.Benchmark.Support;
 
-/// <summary>Realistic manifests shared by the benchmarks.</summary>
+/// <summary>Реалистичные манифесты, общие для бенчмарков.</summary>
 internal static class ManifestSamples
 {
     internal const string SharedAddInId = "11111111-1111-1111-1111-111111111111";

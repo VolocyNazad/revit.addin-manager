@@ -1,6 +1,10 @@
+using System.Collections.ObjectModel;
 using AddinManager.Core.Abstractions;
 using AddinManager.Core.Abstractions.Guard;
+using AddinManager.Fonts.Abstractions;
+using AddinManager.Fonts.Wpf;
 using AddinManager.Launcher.Abstractions.Services;
+using AddinManager.Launcher.Services;
 using AddinManager.Localization;
 using AddinManager.Localization.Abstractions;
 using AddinManager.Scaling;
@@ -17,23 +21,33 @@ namespace AddinManager.Launcher.ViewModels;
 /// Состояние главного окна: раскладка, тема, язык и масштаб. Зонные ViewModel (Toolbar/List/Editor/...) в композицию
 /// главного окна не входят — каждый вид получает свою ViewModel напрямую через DependencyInjection/ViewModelLocator.
 /// </summary>
-public sealed partial class MainViewModel : ObservableObject
+public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     /// <summary>Сколько висит тост-подтверждение смены темы/языка/масштаба.</summary>
     private static readonly TimeSpan ToastLifetime = TimeSpan.FromSeconds(2.5);
 
+    private readonly IColorSchemeService _colorSchemeService;
     private readonly IThemeService _themeService;
+    private readonly IFontSettingsService _fontSettingsService;
     private readonly ILocalizationService _localizationService;
     private readonly IAppScaleService _appScaleService;
     private readonly IStringLocalizer<MainViewModel> _localizer;
     private readonly IUiDispatcher _dispatcher;
     private readonly IRevitProcessGuard _guard;
     private readonly IDialogService _dialogService;
-    private readonly IUpdateChecker _updateChecker;
+    private readonly IUpdateService _updateService;
+    private readonly IToastService _toastService;
     private readonly IUrlOpener _urlOpener;
+    private readonly IUpdateDownloader? _updateDownloader;
+    private readonly IUpdateLauncher? _updateLauncher;
+    private readonly IApplicationLifetime? _applicationLifetime;
     private readonly IWindowSettings? _windowSettings;
+    private readonly CancellationTokenSource _lifetimeCancellation = new();
     private CancellationTokenSource? _toastLifetime;
+    private IReadOnlyList<string>? _availableFonts;
+    private bool _isInterfaceFontTarget = true;
     private int _toastGeneration;
+    private bool _disposed;
 
     [ObservableProperty]
     private MainLayout _mainLayout;
@@ -55,8 +69,26 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _isRevitWarningDismissed;
 
+    /// <summary>Возвращает или задаёт текст поиска по цветовым схемам.</summary>
+    [ObservableProperty]
+    private string _colorSchemeSearchText = string.Empty;
+
+    /// <summary>Возвращает или задаёт, открыт ли выбор цветовой схемы.</summary>
+    [ObservableProperty]
+    private bool _isColorSchemePickerOpen;
+
+    /// <summary>Возвращает или задаёт, открыто ли всплывающее окно настроек шрифтов.</summary>
+    [ObservableProperty]
+    private bool _isFontSettingsOpen;
+
+    /// <summary>Возвращает или задаёт текст поиска по шрифтам.</summary>
+    [ObservableProperty]
+    private string _fontSearchText = string.Empty;
+
     /// <summary>Создает модель.</summary>
+    /// <param name="colorSchemeService">Сервис цветовой схемы.</param>
     /// <param name="themeService">Сервис темы.</param>
+    /// <param name="fontSettingsService">Сервис шрифтов.</param>
     /// <param name="localizationService">Сервис языка.</param>
     /// <param name="appScaleService">Сервис масштаба интерфейса.</param>
     /// <param name="localizer">Строки шапки окна.</param>
@@ -64,11 +96,16 @@ public sealed partial class MainViewModel : ObservableObject
     /// <param name="guard">Сторож запущенного Revit — баннер сам появляется/исчезает.</param>
     /// <param name="toastService">Шина тостов — чужие просьбы показываем как свои.</param>
     /// <param name="dialogService">Диалог "доступно обновление".</param>
-    /// <param name="updateChecker">Проверка новой версии.</param>
+    /// <param name="updateService">Проверка новой версии.</param>
     /// <param name="urlOpener">Открытие ссылок поддержки/скачивания в браузере.</param>
-    /// <param name="windowSettings">Persists the layout, editor mode and window bounds.</param>
+    /// <param name="updateDownloader">Загрузка и проверка подписи Setup.exe для обновления из приложения.</param>
+    /// <param name="updateLauncher">Тихий запуск скачанного Setup.exe.</param>
+    /// <param name="applicationLifetime">Завершение лаунчера перед заменой файлов установщиком.</param>
+    /// <param name="windowSettings">Сохраняет раскладку, режим редактора и границы окна.</param>
     public MainViewModel(
+        IColorSchemeService colorSchemeService,
         IThemeService themeService,
+        IFontSettingsService fontSettingsService,
         ILocalizationService localizationService,
         IAppScaleService appScaleService,
         IStringLocalizer<MainViewModel> localizer,
@@ -76,57 +113,232 @@ public sealed partial class MainViewModel : ObservableObject
         IRevitProcessGuard guard,
         IToastService toastService,
         IDialogService dialogService,
-        IUpdateChecker updateChecker,
+        IUpdateService updateService,
         IUrlOpener urlOpener,
+        IUpdateDownloader? updateDownloader = null,
+        IUpdateLauncher? updateLauncher = null,
+        IApplicationLifetime? applicationLifetime = null,
         IWindowSettings? windowSettings = null)
     {
         _windowSettings = windowSettings;
         _mainLayout = _windowSettings?.MainLayout ?? MainLayout.Split;
         _listFraction = _windowSettings?.ListFraction ?? 0.30;
+        _colorSchemeService = colorSchemeService;
         _themeService = themeService;
+        _fontSettingsService = fontSettingsService;
+        _localizer = localizer;
+        ColorSchemeOptions =
+        [
+            .. ColorSchemeCatalog.All.Select(scheme =>
+            {
+                ColorSchemePalette palette = scheme.Resolve(themeService.IsDark);
+                return new ColorSchemeOptionViewModel(
+                    scheme.Id,
+                    ColorSchemeDisplayName(scheme.Id),
+                    palette.PreviewBackground,
+                    palette.PreviewAccent,
+                    string.Equals(scheme.Id, colorSchemeService.CurrentId, StringComparison.OrdinalIgnoreCase));
+            }),
+        ];
+        RefreshColorSchemeFilter();
+        RefreshFontFilter();
         _localizationService = localizationService;
         _appScaleService = appScaleService;
-        _localizer = localizer;
         _dispatcher = dispatcher;
         _guard = guard;
         _dialogService = dialogService;
-        _updateChecker = updateChecker;
+        _updateService = updateService;
+        _toastService = toastService;
         _urlOpener = urlOpener;
-        _localizationService.LanguageChanged += (_, _) => RefreshSnapshot();
+        _updateDownloader = updateDownloader;
+        _updateLauncher = updateLauncher;
+        _applicationLifetime = applicationLifetime;
+        _localizationService.LanguageChanged += OnLanguageChanged;
         // Событие сторожа может прийти не из потока UI (таймер опроса) — маршалим так же,
         // как ListViewModel маршалит FileSystemWatcher.
-        _guard.Changed += (_, _) => _dispatcher.Invoke(SyncRevitState);
+        _guard.Changed += OnGuardChanged;
         _guard.Start();
         SyncRevitState();
-        toastService.ToastRequested += (_, e) => ShowToast(e.Message);
+        _toastService.ToastRequested += OnToastRequested;
     }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _lifetimeCancellation.Cancel();
+        _toastLifetime?.Cancel();
+        _toastLifetime?.Dispose();
+        _toastLifetime = null;
+        _localizationService.LanguageChanged -= OnLanguageChanged;
+        _guard.Changed -= OnGuardChanged;
+        _toastService.ToastRequested -= OnToastRequested;
+        _lifetimeCancellation.Dispose();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        RefreshColorSchemeNames();
+        RefreshColorSchemeFilter();
+        RefreshSnapshot();
+    }
+
+    private void OnGuardChanged(object? sender, EventArgs e) => _dispatcher.Invoke(SyncRevitState);
+
+    private void OnToastRequested(object? sender, ToastRequestedEventArgs e) => ShowToast(e.Message);
 
     /// <summary>Переключить раскладку главных зон.</summary>
     [RelayCommand]
     public void SetMainLayout(MainLayout layout) => MainLayout = layout;
 
-    /// <summary>Выбранная тема оформления.</summary>
-    public AppTheme AppTheme
+    /// <summary>Возвращает все доступные цветовые схемы.</summary>
+    public IReadOnlyList<ColorSchemeOptionViewModel> ColorSchemeOptions { get; }
+
+    /// <summary>Возвращает цветовые схемы, подходящие под текущий текст поиска.</summary>
+    public ObservableCollection<ColorSchemeOptionViewModel> FilteredColorSchemes { get; } = [];
+
+    /// <summary>Возвращает или задаёт выбранный режим темы.</summary>
+    public AppTheme ThemeMode
     {
         get => _themeService.Theme;
         set
         {
             _themeService.SetTheme(value);
-            RefreshSnapshot();
+            RefreshColorSchemePreviews();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ThemeButtonTooltip));
         }
     }
 
-    /// <summary>Круговая смена темы: система, светлая, темная.</summary>
+    /// <summary>Циклически переключает режим темы: системный, светлый, тёмный.</summary>
     [RelayCommand]
     public void CycleTheme()
     {
-        AppTheme = AppTheme switch
+        ThemeMode = ThemeMode switch
         {
             AppTheme.System => AppTheme.Light,
             AppTheme.Light => AppTheme.Dark,
             _ => AppTheme.System,
         };
         ShowToast(ThemeButtonTooltip);
+    }
+
+    /// <summary>Обновляет образцы предпросмотра схем для текущего светлого или тёмного режима.</summary>
+    public void RefreshColorSchemePreviews()
+    {
+        foreach (ColorSchemeOptionViewModel option in ColorSchemeOptions)
+        {
+            ColorSchemePalette palette = ColorSchemeCatalog.GetOrDefault(option.Id).Resolve(_themeService.IsDark);
+            option.PreviewBackground = palette.PreviewBackground;
+            option.PreviewAccent = palette.PreviewAccent;
+        }
+    }
+
+    /// <summary>Возвращает идентификатор выбранной цветовой схемы.</summary>
+    public string CurrentColorSchemeId => _colorSchemeService.CurrentId;
+
+    /// <summary>Возвращает установленные шрифты, подходящие под текст поиска для активной цели шрифта.</summary>
+    public ObservableCollection<FontOptionViewModel> FilteredFonts { get; } = [];
+
+    /// <summary>Возвращает или задаёт, активен ли список шрифтов интерфейса.</summary>
+    public bool IsInterfaceFontTarget
+    {
+        get => _isInterfaceFontTarget;
+        set
+        {
+            if (_isInterfaceFontTarget == value) return;
+            _isInterfaceFontTarget = value;
+            FontSearchText = string.Empty;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsCodeFontTarget));
+            RefreshFontFilter();
+        }
+    }
+
+    /// <summary>Возвращает или задаёт, активен ли список шрифтов кода.</summary>
+    public bool IsCodeFontTarget
+    {
+        get => !_isInterfaceFontTarget;
+        set
+        {
+            if (!value || !_isInterfaceFontTarget) return;
+            _isInterfaceFontTarget = false;
+            FontSearchText = string.Empty;
+            OnPropertyChanged(nameof(IsInterfaceFontTarget));
+            OnPropertyChanged();
+            RefreshFontFilter();
+        }
+    }
+
+    /// <summary>Возвращает или задаёт имя семейства шрифтов интерфейса.</summary>
+    public string InterfaceFont
+    {
+        get => _fontSettingsService.InterfaceFont;
+        set
+        {
+            _fontSettingsService.SetInterfaceFont(value ?? string.Empty);
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Возвращает или задаёт имя семейства шрифтов кода.</summary>
+    public string CodeFont
+    {
+        get => _fontSettingsService.CodeFont;
+        set
+        {
+            _fontSettingsService.SetCodeFont(value ?? string.Empty);
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Переключает всплывающее окно выбора цветовой схемы.</summary>
+    [RelayCommand]
+    public void ToggleColorSchemePicker()
+    {
+        IsColorSchemePickerOpen = !IsColorSchemePickerOpen;
+        if (IsColorSchemePickerOpen)
+            RefreshColorSchemeFilter();
+    }
+
+    /// <summary>Выбирает цветовую схему и закрывает окно выбора.</summary>
+    /// <param name="option">Выбранная строка схемы.</param>
+    [RelayCommand]
+    public void SelectColorScheme(ColorSchemeOptionViewModel? option)
+    {
+        if (option is null) return;
+        _colorSchemeService.SetScheme(option.Id);
+        foreach (ColorSchemeOptionViewModel item in ColorSchemeOptions)
+            item.IsSelected = string.Equals(item.Id, option.Id, StringComparison.OrdinalIgnoreCase);
+        OnPropertyChanged(nameof(CurrentColorSchemeId));
+        OnPropertyChanged(nameof(ColorSchemeButtonTooltip));
+        IsColorSchemePickerOpen = false;
+        ShowToast(ColorSchemeButtonTooltip);
+    }
+
+    /// <summary>Переключает всплывающее окно настроек шрифтов.</summary>
+    [RelayCommand]
+    public void ToggleFontSettings()
+    {
+        IsFontSettingsOpen = !IsFontSettingsOpen;
+        if (IsFontSettingsOpen)
+            RefreshFontFilter();
+    }
+
+    /// <summary>Выбирает установленный шрифт для активной цели шрифта.</summary>
+    /// <param name="option">Выбранная строка шрифта.</param>
+    [RelayCommand]
+    public void SelectFont(FontOptionViewModel? option)
+    {
+        if (option is null) return;
+        if (IsInterfaceFontTarget)
+            InterfaceFont = option.Name;
+        else
+            CodeFont = option.Name;
+        RefreshFontFilter();
+        IsFontSettingsOpen = false;
+        ShowToast(string.Format(_localizer["FontChangedToast"], option.Name));
     }
 
     /// <summary>Выбранный язык интерфейса.</summary>
@@ -228,8 +440,34 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Тултип кнопки раскладки "только редактор" (хоткей: Ctrl+3).</summary>
     public string EditorOnlyTooltip => $"{_localizer["Layout_EditorOnlyTooltip"]} (Ctrl+3)";
 
-    /// <summary>Тултип кнопки темы ("Тема: ...").</summary>
-    public string ThemeButtonTooltip => string.Format(_localizer["ThemeButtonTooltip"], ThemeDisplayName(AppTheme));
+    /// <summary>Тултип кнопки цветовой схемы ("Цветовая схема: ...").</summary>
+    public string ColorSchemeButtonTooltip =>
+        string.Format(_localizer["ColorSchemeButtonTooltip"], ColorSchemeDisplayName(_colorSchemeService.CurrentId));
+
+    /// <summary>Возвращает тултип кнопки режима темы.</summary>
+    public string ThemeButtonTooltip =>
+        string.Format(_localizer["ThemeButtonTooltip"], ThemeDisplayName(ThemeMode));
+
+    /// <summary>Возвращает тултип кнопки настроек шрифтов.</summary>
+    public string FontSettingsTooltip => _localizer["FontSettingsTooltip"];
+
+    /// <summary>Возвращает плейсхолдер поиска по цветовым схемам.</summary>
+    public string ColorSchemeSearchPlaceholder => _localizer["ColorSchemeSearchPlaceholder"];
+
+    /// <summary>Возвращает плейсхолдер поиска по шрифтам.</summary>
+    public string FontSearchPlaceholder => _localizer["FontSearchPlaceholder"];
+
+    /// <summary>Возвращает подпись шрифта интерфейса.</summary>
+    public string InterfaceFontLabel => _localizer["InterfaceFontLabel"];
+
+    /// <summary>Возвращает описание шрифта интерфейса.</summary>
+    public string InterfaceFontDescription => _localizer["InterfaceFontDescription"];
+
+    /// <summary>Возвращает подпись шрифта кода.</summary>
+    public string CodeFontLabel => _localizer["CodeFontLabel"];
+
+    /// <summary>Возвращает описание шрифта кода.</summary>
+    public string CodeFontDescription => _localizer["CodeFontDescription"];
 
     /// <summary>Тултип кнопки языка ("Язык: ...").</summary>
     public string LanguageButtonTooltip =>
@@ -248,9 +486,49 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Тултип кнопки спонсорства.</summary>
     public string SponsorButtonTooltip => _localizer["SponsorButtonTooltip"];
 
+    private string LanguageDisplayName(AppLanguage language) => _localizer[$"LanguageName_{language}"];
+
     private string ThemeDisplayName(AppTheme theme) => _localizer[$"ThemeName_{theme}"];
 
-    private string LanguageDisplayName(AppLanguage language) => _localizer[$"LanguageName_{language}"];
+    private string ColorSchemeDisplayName(string id) =>
+        _localizer[$"ColorSchemeName_{id.Replace('-', '_')}"];
+
+    private void RefreshColorSchemeNames()
+    {
+        foreach (ColorSchemeOptionViewModel option in ColorSchemeOptions)
+            option.Name = ColorSchemeDisplayName(option.Id);
+    }
+
+    private void RefreshColorSchemeFilter()
+    {
+        string query = ColorSchemeSearchText.Trim();
+        FilteredColorSchemes.Clear();
+        foreach (ColorSchemeOptionViewModel option in ColorSchemeOptions)
+        {
+            if (query.Length == 0
+                || option.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || option.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
+                FilteredColorSchemes.Add(option);
+        }
+    }
+
+    private void RefreshFontFilter()
+    {
+        string query = FontSearchText.Trim();
+        string current = IsInterfaceFontTarget ? InterfaceFont : CodeFont;
+        IEnumerable<string> names = _availableFonts ??= FontCatalog.InstalledFontNames;
+        if (!names.Contains(current, StringComparer.OrdinalIgnoreCase))
+            names = names.Prepend(current);
+
+        FilteredFonts.Clear();
+        foreach (string name in names)
+        {
+            if (query.Length == 0 || name.Contains(query, StringComparison.OrdinalIgnoreCase))
+                FilteredFonts.Add(new FontOptionViewModel(
+                    name,
+                    string.Equals(name, current, StringComparison.OrdinalIgnoreCase)));
+        }
+    }
 
     /// <summary>
     /// Показывает тост и гасит через <see cref="ToastLifetime"/>: повторный показ отменяет
@@ -258,6 +536,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     private void ShowToast(string message)
     {
+        if (_disposed) return;
         _toastLifetime?.Cancel();
         _toastLifetime?.Dispose();
         ToastMessage = message;
@@ -279,7 +558,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        if (generation == _toastGeneration)
+        if (!_disposed && generation == _toastGeneration)
             _dispatcher.Invoke(() => IsToastVisible = false);
     }
 
@@ -307,23 +586,86 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task CheckForUpdatesAsync()
     {
-        var result = await _updateChecker.CheckAsync(CancellationToken.None);
-
-        if (result.Error is not null)
+        if (_disposed) return;
+        try
         {
-            ShowToast(string.Format(_localizer["UpdateCheckError"], result.Error));
+            UpdateOutcome outcome = await _updateService.CheckAsync(manualCheck: true, _lifetimeCancellation.Token);
+            if (_disposed) return;
+            await ShowManualUpdateOutcomeAsync(outcome);
+        }
+        catch (OperationCanceledException) when (_disposed)
+        {
+            // The launcher is closing.
+        }
+    }
+
+    private async Task ShowManualUpdateOutcomeAsync(UpdateOutcome outcome)
+    {
+        switch (outcome.Kind)
+        {
+            case UpdateOutcomeKind.UpdateAvailable when outcome.ReleasePage is not null:
+                await OfferUpdateAsync(outcome);
+                return;
+            case UpdateOutcomeKind.UpToDate:
+                ShowToast(_localizer["UpdateUpToDate"]);
+                return;
+            case UpdateOutcomeKind.Busy:
+                ShowToast(_localizer["UpdateCheckBusy"]);
+                return;
+            case UpdateOutcomeKind.Error:
+                ShowToast(string.Format(_localizer["UpdateCheckError"], outcome.Error));
+                return;
+        }
+    }
+
+    private async Task OfferUpdateAsync(UpdateOutcome outcome)
+    {
+        if (outcome.ReleasePage is null)
+            return;
+
+        string message = string.Format(
+            _localizer["UpdateAvailableMessage"],
+            outcome.Version,
+            outcome.CurrentVersion);
+        if (!_dialogService.PromptUpdate(message))
+            return;
+
+        // Без доверенного ассета или сервисов обновления остаётся ручной путь через страницу релиза.
+        if (outcome.InstallerUrl is null
+            || outcome.Version is null
+            || _updateDownloader is null
+            || _updateLauncher is null
+            || _applicationLifetime is null)
+        {
+            _urlOpener.Open(outcome.ReleasePage);
             return;
         }
 
-        if (result.HasUpdate)
+        try
         {
-            var message = string.Format(
-                _localizer["UpdateAvailableMessage"], result.LatestVersion, result.CurrentVersion);
-            _dialogService.PromptUpdate(message, result.DownloadUrl!);
+            ShowToast(_localizer["UpdateDownloading"]);
+            string setupPath = await _updateDownloader.DownloadAsync(
+                outcome.InstallerUrl,
+                outcome.Version,
+                progress: null,
+                _lifetimeCancellation.Token);
+            if (_disposed)
+                return;
+
+            string confirmMessage = string.Format(_localizer["UpdateRestartMessage"], outcome.Version);
+            if (!_dialogService.Confirm(confirmMessage))
+                return;
+
+            _updateLauncher.Start(setupPath);
+            _applicationLifetime.Shutdown();
         }
-        else
+        catch (OperationCanceledException) when (_disposed)
         {
-            ShowToast(_localizer["UpdateUpToDate"]);
+            // The launcher is closing.
+        }
+        catch (Exception exception)
+        {
+            ShowToast(string.Format(_localizer["UpdateInstallError"], exception.Message));
         }
     }
 
@@ -342,19 +684,19 @@ public sealed partial class MainViewModel : ObservableObject
         await Task.CompletedTask;
         return;
 #else
+        if (_disposed) return;
         try
         {
-            var result = await _updateChecker.CheckAsync(CancellationToken.None);
-            if (result is not { HasUpdate: true, DownloadUrl: not null })
+            UpdateOutcome outcome = await _updateService.CheckAsync(manualCheck: false, _lifetimeCancellation.Token);
+            if (_disposed) return;
+            if (outcome is not { Kind: UpdateOutcomeKind.UpdateAvailable, ReleasePage: not null })
                 return;
 
-            var message = string.Format(
-                _localizer["UpdateAvailableMessage"], result.LatestVersion, result.CurrentVersion);
-            _dialogService.PromptUpdate(message, result.DownloadUrl);
+            await OfferUpdateAsync(outcome);
         }
-        catch (Exception)
+        catch (OperationCanceledException) when (_disposed)
         {
-            // См. политику логирования: benign documented fallback — молча, с комментарием.
+            // The launcher is closing.
         }
 #endif
     }
@@ -387,6 +729,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnIsRevitWarningDismissedChanged(bool value) => RefreshSnapshot();
 
+    partial void OnColorSchemeSearchTextChanged(string value) => RefreshColorSchemeFilter();
+
+    partial void OnFontSearchTextChanged(string value) => RefreshFontFilter();
+
     private void SyncRevitState()
     {
         IsRevitRunning = _guard.IsRunning;
@@ -398,5 +744,5 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <inheritdoc />
     public override string ToString() =>
-        $"Main(Layout={MainLayout}, Split={ListFraction:0.##}, Theme={AppTheme}, Scale={AppScalePercent}%)";
+        $"Main(Layout={MainLayout}, Split={ListFraction:0.##}, Theme={ThemeMode}, ColorScheme={CurrentColorSchemeId}, Scale={AppScalePercent}%)";
 }

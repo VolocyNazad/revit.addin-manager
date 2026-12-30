@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Revit.AddinManager.Benchmark.Support;
 
-/// <summary>Creates real resource-backed localizers for the production types under test.</summary>
+/// <summary>Создаёт реальные локализаторы на основе ресурсов для проверяемых рабочих типов.</summary>
 internal static class BenchmarkLocalization
 {
     private static readonly ServiceProvider Provider = new ServiceCollection()

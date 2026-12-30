@@ -1,12 +1,13 @@
 namespace AddinManager.Core.Search;
 
-/// <summary>Controls how <see cref="TextSearchEngine.Find"/> interprets the query.</summary>
-/// <param name="MatchCase">Whether the search distinguishes upper- and lower-case letters.</param>
-/// <param name="WholeWords">Whether a match must occupy a whole word, so it may not start or end inside a word.</param>
-/// <param name="UseRegex">Whether the query is a .NET regular expression instead of literal text.</param>
+/// <summary>Управляет тем, как <see cref="TextSearchEngine.Find"/> истолковывает запрос.</summary>
+/// <param name="MatchCase">Учитывает ли поиск регистр букв.</param>
+/// <param name="WholeWords">Должно ли совпадение занимать целое слово, то есть не начинаться и не заканчиваться внутри слова.</param>
+/// <param name="UseRegex">Является ли запрос регулярным выражением .NET, а не буквальным текстом.</param>
 /// <remarks>
-/// In literal mode a whole word is delimited by characters that are not a letter, a digit or an underscore, which keeps
-/// numeric and snake_case identifiers as words. In regular-expression mode the query is wrapped in
-/// <c>(?&lt;!\w)(?:...)(?!\w)</c>, so the boundary check uses the regular-expression definition of a word character.
+/// В буквальном режиме целое слово ограничивается символами, не являющимися буквой, цифрой или
+/// подчёркиванием, что сохраняет числовые идентификаторы и идентификаторы в snake_case словами.
+/// В режиме регулярного выражения запрос оборачивается в
+/// <c>(?&lt;!\w)(?:...)(?!\w)</c>, поэтому проверка границ использует определение слова из регулярных выражений.
 /// </remarks>
 public sealed record TextSearchOptions(bool MatchCase = false, bool WholeWords = false, bool UseRegex = false);

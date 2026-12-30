@@ -10,10 +10,22 @@ files and edit their manifests — everything happens before Revit starts.
 
 ## Installation
 
-- One MSI per product version (`RevitAddinManager-<version>.msi`, from the GitHub
-  release): a wizard with the Apache 2.0 license agreement, per-machine install with Start
-  Menu and Desktop shortcuts, only runtime files in Program Files, in-place upgrades. See
-  `build/README.md` for how the installer is produced.
+- The user-facing download is the WPF setup bootstrapper
+  `RevitAddinManager-Setup-<version>.exe`: it follows the app's saved language, theme, color
+  scheme, fonts and scale, asks for elevation once, lets the user choose desktop and Start
+  menu shortcuts, and installs `RevitAddinManager-<version>.msi` silently per-machine. The
+  setup closes a running launcher before replacing the previous version and offers to launch
+  the installed app when it finishes.
+- The MSI stays on the GitHub release for silent and corporate deployment: a per-machine
+  Installer with the Apache 2.0 license agreement, Start Menu and Desktop shortcut properties
+  (`DESKTOPSHORTCUT`, `STARTMENUSHORTCUT`, `INSTALLDIR`), only runtime files in Program Files
+  and in-place major upgrades. The setup bootstrapper also accepts `--silent`, `--dir`,
+  `--desktop-shortcut`/`--no-desktop-shortcut`, `--start-menu-shortcut`/
+  `--no-start-menu-shortcut`, `--launch`, `--log` and the development-only `--msi <path>`
+  override. See `build/README.md` for how the artifacts are produced.
+- Preview builds keep the `preview.N` label in the MSI/Setup asset names, the Setup window and
+  the assembly informational version; the MSI product version stays numeric and preview builds
+  replace each other through their version-derived `ProductCode` with the stable `UpgradeCode`.
 
 ## Plugin list
 
@@ -123,7 +135,7 @@ files and edit their manifests — everything happens before Revit starts.
 ## Raw XML markup
 
 - Full-file editor with line numbers, undo/redo and XML highlighting that follows the
-  Light/Dark theme. Live validation reuses the same parser as saving, so malformed XML
+  selected color scheme. Live validation reuses the same parser as saving, so malformed XML
   blocks the save immediately. Empty required fields and duplicate `AddInId` values are
   additionally underlined red right in the text, as you type; they are warnings, not a
   reason to refuse saving the raw text.
@@ -151,8 +163,12 @@ files and edit their manifests — everything happens before Revit starts.
 
 ## Appearance
 
-- Themes `System`/`Light`/`Dark` (toolbar button cycles them), persisted across restarts;
-  the whole UI including the XML highlighting follows the choice.
+- Theme mode: the toolbar button cycles `System`/`Light`/`Dark`, persisted across restarts.
+- Color schemes: the toolbar button opens a searchable list of localized named schemes with
+  preview swatches; every scheme has its own light and dark palette, previews follow the current
+  mode, and the whole UI including XML highlighting follows the choice.
+- Font settings: interface and code fonts are picked from a searchable list of fonts installed
+  on this computer, applied live and persisted in `fonts.json`.
 - Interface languages `System`/`Russian`/`English` (toolbar globe button cycles them),
   switched live without restart, persisted across restarts. `System` follows the Windows display
   language: Russian for Russian Windows and English otherwise. Field names stay English in
@@ -164,11 +180,15 @@ files and edit their manifests — everything happens before Revit starts.
   zones, dialogs, context menus and tooltips — inside the current window without resizing it,
   as an extra multiplier on top of Windows display scaling; the choice is persisted across
   restarts.
-- Short self-dismissing toasts confirm theme/language/scale switches and manual list refreshes.
-- A "Check for updates" toolbar button queries the latest GitHub release: if a newer
-  version exists it offers to download it (opening the release page in the browser),
-  otherwise it confirms "up to date" — and reports check failures as a toast.
-  The same check runs automatically at startup: a newer release opens the download
+- Short self-dismissing toasts confirm color scheme/font/language/scale switches and manual list refreshes.
+- A "Check for updates" toolbar button queries the latest stable GitHub release: if a newer
+  version exists it offers to update in place by downloading the release's
+  `RevitAddinManager-Setup-<version>.exe`, verifying its Authenticode signature (with a
+  temporary build switch allowing an unsigned setup after user confirmation until code
+  signing is configured), then closing the launcher so the setup installs silently and
+  starts the new version (falling back to the release page when the asset is absent), otherwise it confirms
+  "up to date" — and reports check/update failures as a toast.
+  The same check runs automatically at startup: a newer release opens the update
   dialog over the just-opened window, up-to-date and offline starts stay silent. Debug
   builds skip the startup dialog; the manual `Ctrl+U` check still works there.
 - A "Support" toolbar button opens the repository's issue tracker in the browser for
@@ -195,8 +215,9 @@ files and edit their manifests — everything happens before Revit starts.
 - Choices persist in the first writable settings folder: `%APPDATA%\Volocy\Revit.AddinManager\`
   first, then `%LOCALAPPDATA%`, the executable `settings` folder and its `temp\settings` fallback;
   known files migrate to the chosen folder without overwriting newer values. Files are
-  `theme.txt`, `language.txt`, `scale.txt`, `editor-scale.txt`, `list-filters.json` and
-  `window-settings.json`; a missing, corrupt or out-of-range value falls back to the default value,
+  `theme.txt`, `color-scheme.txt`, `fonts.json`, `language.txt`, `scale.txt`, `editor-scale.txt`,
+  `list-filters.json` and `window-settings.json`; a missing, corrupt or out-of-range value falls back
+  to the default value,
   and a failed write keeps the in-memory choice. Layout, editor mode, split fractions, window bounds
   and maximized state are restored between launches.
 

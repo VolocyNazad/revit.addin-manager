@@ -1,3 +1,9 @@
+# Версия вычисляется из тегов: последний стабильный тег vX.Y.Z + коммиты после него.
+# На main после тега GitVersion даёт следующую числовую версию (1.10.0),
+# на dev — превью с меткой из branches.develop.label (1.10.0-preview.N).
+# Пайплайн передаёт полную SemVer-строку в имена файлов/Setup.exe и ProductCode MSI,
+# а из числовой части MAJOR.MINOR.PATCH строится MSI ProductVersion.
+# Подробности — в docs/policies/releases.md, раздел «Development and pre-release builds».
 mode: ContinuousDelivery
 increment: Patch
 branches:

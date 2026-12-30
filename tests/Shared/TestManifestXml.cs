@@ -1,13 +1,13 @@
 namespace AddinManager.Testing;
 
 /// <summary>
-/// Manifest XML builders shared by the headless tests. One definition keeps every test on the same
-/// valid shape instead of ten near-identical local copies.
+/// Конструкторы XML-разметки манифеста, общие для headless-тестов. Одно определение удерживает все тесты на одной и той же
+/// допустимой форме вместо десяти почти одинаковых локальных копий.
 /// </summary>
 public static class TestManifestXml
 {
-    /// <summary>Builds one valid <c>Application</c> entry with the given display name.</summary>
-    /// <param name="name">The <c>Name</c> element value.</param>
+    /// <summary>Создаёт одну допустимую запись <c>Application</c> с заданным отображаемым именем.</summary>
+    /// <param name="name">Значение элемента <c>Name</c>.</param>
     public static string ValidAddin(string name) => $"""
         <RevitAddIns>
           <AddIn Type="Application">

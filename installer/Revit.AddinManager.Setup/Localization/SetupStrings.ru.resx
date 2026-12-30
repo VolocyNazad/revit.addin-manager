@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="InstallHeading" xml:space="preserve">
+    <value>Установка Revit Addin Manager</value>
+  </data>
+  <data name="SubtitleFormat" xml:space="preserve">
+    <value>Версия {0} · Менеджер манифестов .addin Revit до запуска.</value>
+  </data>
+  <data name="InstallLocationLabel" xml:space="preserve">
+    <value>Каталог установки</value>
+  </data>
+  <data name="DesktopShortcutLabel" xml:space="preserve">
+    <value>Создать ярлык на рабочем столе</value>
+  </data>
+  <data name="StartMenuShortcutLabel" xml:space="preserve">
+    <value>Создать ярлык в меню «Пуск»</value>
+  </data>
+  <data name="InstallButton" xml:space="preserve">
+    <value>Установить</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="InstallingHeading" xml:space="preserve">
+    <value>Установка Revit Addin Manager</value>
+  </data>
+  <data name="InstallingSubtitle" xml:space="preserve">
+    <value>Это займёт несколько секунд.</value>
+  </data>
+  <data name="StatusPreparing" xml:space="preserve">
+    <value>Подготовка установщика...</value>
+  </data>
+  <data name="StatusClosing" xml:space="preserve">
+    <value>Закрытие запущенных экземпляров...</value>
+  </data>
+  <data name="StatusInstalling" xml:space="preserve">
+    <value>Установка файлов...</value>
+  </data>
+  <data name="InstalledHeading" xml:space="preserve">
+    <value>Revit Addin Manager установлен</value>
+  </data>
+  <data name="InstalledSubtitle" xml:space="preserve">
+    <value>Вы можете найти его в меню «Пуск».</value>
+  </data>
+  <data name="LaunchCheckbox" xml:space="preserve">
+    <value>Запустить Revit Addin Manager</value>
+  </data>
+  <data name="FinishButton" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="FailedHeading" xml:space="preserve">
+    <value>Не удалось установить Revit Addin Manager</value>
+  </data>
+  <data name="SetupLogLabel" xml:space="preserve">
+    <value>Журнал установки</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="InstallErrorExitCodeFormat" xml:space="preserve">
+    <value>Установщик завершился с кодом {0}. Подробности в журнале установки.</value>
+  </data>
+  <data name="InstallCancelled" xml:space="preserve">
+    <value>Установка отменена.</value>
+  </data>
+  <data name="MissingPayloadError" xml:space="preserve">
+    <value>Установщик собран без MSI Revit.AddinManager. Соберите его с -p:MsiPath=&lt;путь к MSI&gt;.</value>
+  </data>
+  <data name="SetupFailedFormat" xml:space="preserve">
+    <value>Установка не удалась.</value>
+  </data>
+  <data name="MsiexecStartError" xml:space="preserve">
+    <value>Не удалось запустить msiexec.exe.</value>
+  </data>
+  <data name="MsiFileNotFoundFormat" xml:space="preserve">
+    <value>Файл MSI не найден: {0}</value>
+  </data>
+  <data name="LauncherNotFoundFormat" xml:space="preserve">
+    <value>Установленный лаунчер не найден: {0}</value>
+  </data>
+</root>

@@ -77,22 +77,22 @@
     <value>Удалить файл</value>
   </data>
   <data name="FileTooltip_PathLabel" xml:space="preserve">
-    <value>Path</value>
+    <value>Путь</value>
   </data>
   <data name="FileTooltip_VersionLabel" xml:space="preserve">
-    <value>Version</value>
+    <value>Версия</value>
   </data>
   <data name="FileTooltip_ScopeLabel" xml:space="preserve">
-    <value>Scope</value>
+    <value>Область</value>
   </data>
   <data name="FileTooltip_TypeLabel" xml:space="preserve">
-    <value>Type</value>
+    <value>Тип</value>
   </data>
   <data name="FileTooltip_VendorLabel" xml:space="preserve">
-    <value>Vendor</value>
+    <value>Издатель</value>
   </data>
   <data name="FileTooltip_ContentsHeader" xml:space="preserve">
-    <value>Contents</value>
+    <value>Содержимое</value>
   </data>
   <data name="WarningTooltipTitle" xml:space="preserve">
     <value>Предупреждение</value>

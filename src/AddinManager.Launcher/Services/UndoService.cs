@@ -42,7 +42,7 @@ public sealed class UndoService(
         ArgumentNullException.ThrowIfNull(resolveCurrentFile);
 
         if (_lastAction is not { } action)
-            throw new InvalidOperationException("There is no action to undo.");
+            throw new InvalidOperationException(localizer["UndoNoAction"]);
 
         // Стек очищается до выполнения: неудачная отмена не должна оставлять действие,
         // которое нельзя повторить (то же поведение, что было у списка).

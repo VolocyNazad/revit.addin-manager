@@ -205,8 +205,30 @@ public sealed class FileSystemAddinChangeWatcher : IAddinChangeWatcher
         TryWatchAllRoots();
     }
 
-    private void OnError(object sender, ErrorEventArgs e) =>
-        _logger.LogWarning(e.GetException(), "Watch: FileSystemWatcher сообщил об ошибке (переполнение буфера или доступ пропал)");
+    private void OnError(object sender, ErrorEventArgs e) => HandleWatcherError(e.GetException());
+
+    /// <summary>Логирует ошибку наблюдателя и пересоздаёт все наблюдатели, чтобы слежение за изменениями восстановилось.</summary>
+    /// <param name="exception">Ошибка наблюдателя или <see langword="null"/>.</param>
+    internal void HandleWatcherError(Exception? exception)
+    {
+        _logger.LogWarning(exception, "Watch: FileSystemWatcher сообщил об ошибке, пересоздаём наблюдатели");
+
+        List<FileSystemWatcher> watchers;
+        lock (_gate)
+        {
+            if (_disposed)
+                return;
+            watchers = [.. _watchers];
+            _watchers.Clear();
+            _watchedRoots.Clear();
+            _debounceTimer.Change(DebounceInterval, Timeout.InfiniteTimeSpan);
+        }
+
+        foreach (var watcher in watchers)
+            DetachWatcher(watcher);
+
+        TryWatchAllRoots();
+    }
 
     private void OnDebounceElapsed(object? state)
     {
@@ -242,17 +264,28 @@ public sealed class FileSystemAddinChangeWatcher : IAddinChangeWatcher
         _logger.LogInformation("Dispose: останавливаем слежение ({Count} наблюдателей)", watchers.Count);
 
         foreach (var watcher in watchers)
-        {
-            watcher.EnableRaisingEvents = false;
-            watcher.Changed -= OnRawEvent;
-            watcher.Created -= OnRawEvent;
-            watcher.Deleted -= OnRawEvent;
-            watcher.Renamed -= OnRawEvent;
-            watcher.Error -= OnError;
-            watcher.Dispose();
-        }
+            DetachWatcher(watcher);
 
         _retryTimer.Dispose();
         _debounceTimer.Dispose();
+    }
+
+    private void DetachWatcher(FileSystemWatcher watcher)
+    {
+        try
+        {
+            watcher.EnableRaisingEvents = false;
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+
+        watcher.Changed -= OnRawEvent;
+        watcher.Created -= OnRawEvent;
+        watcher.Deleted -= OnRawEvent;
+        watcher.Renamed -= OnRawEvent;
+        watcher.Error -= OnError;
+        watcher.Dispose();
     }
 }

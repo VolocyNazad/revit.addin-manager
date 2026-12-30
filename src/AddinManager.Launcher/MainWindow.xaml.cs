@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using AddinManager.Fonts.Abstractions;
+using AddinManager.Fonts.Wpf;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Launcher.Behaviors;
 using AddinManager.Launcher.Composition;
@@ -23,7 +25,9 @@ public partial class MainWindow
     private const uint MonitorDefaultToNearest = 0x00000002;
 
     private readonly MainViewModel _viewModel;
+    private readonly IColorSchemeService _colorSchemeService;
     private readonly IThemeService _themeService;
+    private readonly IFontSettingsService _fontSettingsService;
 
     private HwndSource? _windowSource;
 
@@ -35,26 +39,35 @@ public partial class MainWindow
     public MainWindow()
     {
         _viewModel = null!;
+        _colorSchemeService = null!;
         _themeService = null!;
+        _fontSettingsService = null!;
         InitializeComponent();
     }
 
     /// <summary>Создает окно. Дочерние виды (шапка, список, редактор) подставляются в XAML через <see cref="ViewModelLocator"/>.</summary>
     /// <param name="viewModel">Модель раскладки.</param>
+    /// <param name="colorSchemeService">Сервис цветовой схемы.</param>
     /// <param name="themeService">Сервис темы.</param>
-    /// <param name="windowSettings">Window settings restored and saved by <see cref="WindowSettingsBehavior"/>.</param>
+    /// <param name="fontSettingsService">Сервис шрифтов.</param>
+    /// <param name="windowSettings">Настройки окна, восстанавливаемые и сохраняемые через <see cref="WindowSettingsBehavior"/>.</param>
     [ActivatorUtilitiesConstructor]
     public MainWindow(
         MainViewModel viewModel,
+        IColorSchemeService colorSchemeService,
         IThemeService themeService,
+        IFontSettingsService fontSettingsService,
         IWindowSettings windowSettings)
     {
         _viewModel = viewModel;
+        _colorSchemeService = colorSchemeService;
         _themeService = themeService;
+        _fontSettingsService = fontSettingsService;
         InitializeComponent();
         DataContext = _viewModel;
         WindowSettingsBehavior.SetSettings(this, windowSettings);
-        ApplyTheme();
+        ApplyColorScheme();
+        ApplyFonts();
         SyncLayout(_viewModel);
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
@@ -99,15 +112,20 @@ public partial class MainWindow
     {
         if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.VisualStyle)
         {
-            ApplyTheme();
+            ApplyColorScheme();
+            _viewModel?.RefreshColorSchemePreviews();
         }
     }
 
     /// <summary>
-    /// Подставляет словарь кистей нужной темы (см. AddinManager.Theming.Wpf/Themes). Все цвета —
+    /// Подставляет словарь кистей нужной темы (см. AddinManager.Theming.Wpf). Все цвета —
     /// в самих словарях; здесь только решение, какой из них сейчас активен.
     /// </summary>
-    private void ApplyTheme() => ThemeDictionaries.Apply(_themeService.IsDark);
+    private void ApplyColorScheme() =>
+        ColorSchemeDictionaries.Apply(_colorSchemeService.Current.Resolve(_themeService.IsDark));
+
+    private void ApplyFonts() =>
+        FontResourceApplier.Apply(_fontSettingsService.InterfaceFont, _fontSettingsService.CodeFont);
 
     private void OnMinimize(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
 
@@ -115,8 +133,10 @@ public partial class MainWindow
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(MainViewModel.AppTheme) or null)
-            ApplyTheme();
+        if (e.PropertyName is nameof(MainViewModel.CurrentColorSchemeId) or nameof(MainViewModel.ThemeMode) or null)
+            ApplyColorScheme();
+        if (e.PropertyName is nameof(MainViewModel.InterfaceFont) or nameof(MainViewModel.CodeFont) or null)
+            ApplyFonts();
         if (e.PropertyName is nameof(MainViewModel.MainLayout) or null)
             SyncLayout(_viewModel);
     }

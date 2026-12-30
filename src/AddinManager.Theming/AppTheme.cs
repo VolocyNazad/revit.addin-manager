@@ -1,14 +1,14 @@
 namespace AddinManager.Theming;
 
-/// <summary>Выбор темы оформления.</summary>
+/// <summary>Режим темы приложения: системный, светлый или тёмный.</summary>
 public enum AppTheme
 {
-    /// <summary>За системной темой Windows.</summary>
+    /// <summary>Следует теме Windows.</summary>
     System,
 
-    /// <summary>Всегда светлая.</summary>
+    /// <summary>Светлый вариант выбранной цветовой схемы.</summary>
     Light,
 
-    /// <summary>Всегда темная.</summary>
+    /// <summary>Тёмный вариант выбранной цветовой схемы.</summary>
     Dark,
 }

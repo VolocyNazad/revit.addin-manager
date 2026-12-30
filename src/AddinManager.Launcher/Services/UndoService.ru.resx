@@ -61,4 +61,7 @@
   <data name="UndoFileMissing" xml:space="preserve">
     <value>Файл для отмены больше не существует.</value>
   </data>
+  <data name="UndoNoAction" xml:space="preserve">
+    <value>Нет действия для отмены.</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using System.IO;
+using AddinManager.Launcher.Services;
 using AddinManager.Theming;
 
 namespace AddinManager.Launcher.Tests.ViewModels;
@@ -118,7 +119,9 @@ public sealed class MainViewModelRevitGuardTests
         NewModel(guard, new RecordingUiDispatcher());
 
     private static MainViewModel NewModel(FakeRevitProcessGuard guard, RecordingUiDispatcher dispatcher) => new(
+        new ColorSchemeService(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "color-scheme.txt")),
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
+        new AddinManager.Fonts.FontSettingsService(string.Empty),
         new FakeLocalizationService(),
         new FakeAppScaleService(),
         TestLocalization.For<MainViewModel>(),
@@ -126,6 +129,6 @@ public sealed class MainViewModelRevitGuardTests
         guard,
         new FakeToastService(),
         new FakeDialogService(),
-        new FakeUpdateChecker(),
+        new UpdateService(new FakeUpdateChecker(), Microsoft.Extensions.Logging.Abstractions.NullLogger<UpdateService>.Instance),
         new FakeUrlOpener());
 }

@@ -28,7 +28,45 @@ maintenance branches, and the [testing policy](testing.md) owns what must be gre
 - The build uses the tagged version without the `v` prefix for the binaries and the MSI. The MSI
   product version is the numeric `MAJOR.MINOR.PATCH`; the assemblies keep the GitVersion semantic
   version.
-- The repository publishes a GitHub release with an MSI instead of a NuGet package.
+- The repository publishes a GitHub release with an MSI and a setup bootstrapper instead of a NuGet package.
+
+## Development and pre-release builds
+
+- GitVersion resolves a SemVer for every commit. On `dev` after a stable tag it produces the next
+  version with the `preview.N` label from `GitVersion.yml` (for example `1.10.0-preview.6`); after
+  a stable tag on `main` it produces the next numeric version. `pack` works on both without an
+  override; `--Publish:Version=<semver>` overrides the resolved version for a local experiment.
+- Windows Installer accepts only a numeric `MAJOR.MINOR.PATCH` as `ProductVersion`, so the
+  pre-release label lives only in the MSI and Setup asset names, the assembly informational
+  version and the Setup window; the MSI product version is the numeric part (`1.10.0`).
+  Programs and features shows that numeric version.
+- `ProductCode` is derived from the full SemVer string, while `UpgradeCode` stays stable. Together
+  with `AllowSameVersionUpgrades` this lets a preview build replace another preview build with the
+  same numeric version (`preview.5` → `preview.6`) as a major upgrade instead of a repair of the
+  same product; see the comments in `installer/Revit.AddinManager.Installer/Program.cs`.
+- Development and preview builds are not published by the release automation yet; the `publish`
+  pipeline still requires a stable `vMAJOR.MINOR.PATCH` tag.
+- **Temporary unsigned-update mode:** until Authenticode signing is added to the pipeline, the
+  launcher is built with `-p:AllowUnsignedUpdates=true`
+  (`build/Modules/CompileProjectModule.cs`). In that mode it still downloads the release's
+  `Setup.exe` and asks the user, but a missing or untrusted signature is logged as a warning and
+  does not block the setup; Windows shows the unknown-publisher UAC warning. Remove the build
+  property, the `ALLOW_UNSIGNED_UPDATES` constant and the `allowUnsignedUpdates` branch in
+  `SetupUpdateDownloader` once the pipeline signs the MSI and setup executable; the default
+  remains strict verification.
+
+### Future preview channel
+
+If a public preview channel is added later:
+
+- give it a separate stable `UpgradeCode`, product name and optionally install directory, and its
+  own numeric version sequence, so previews never replace a stable install and can coexist with
+  it;
+- publish previews as GitHub pre-releases only after extending the publish workflow and the
+  changelog rules for them; the launcher's `/releases/latest` check must be extended to read a
+  preview feed or an opt-in channel;
+- keep the same artifact naming (`RevitAddinManager-Setup-<semver>.exe`), signing and setup
+  bootstrapper; the preview channel then upgrades only previews through its own `UpgradeCode`.
 
 ## Tags
 
@@ -63,6 +101,10 @@ Before creating the tag:
   asset name matches the product identity helper (`RevitAddinManager-<version>.msi`) and whose
   `UpgradeCode` stays stable across releases. The MSI accepts only a numeric `MAJOR.MINOR.PATCH`
   version, which is also the product version Windows shows.
+- Wrap that MSI in the WPF setup bootstrapper (`RevitAddinManager-Setup-<version>.exe`) built from
+  `installer/Revit.AddinManager.Setup`: it is the user-facing download, asks for elevation once,
+  passes shortcut, launch directory and silent options to `msiexec`, and keeps the MSI as the
+  separate asset for silent and corporate deployment.
 - The installer installs the launcher; it does not add, enable or edit `.addin` manifests, because
   managing those is the product's job.
 - After the pipeline, inspect the release build, the installer and the published artifacts.
@@ -84,6 +126,7 @@ The workflow:
 
 The `repository-policy` workflow runs the structural part of the same script on every push and pull
 request, so a malformed changelog is reported before the immutable tag exists. The pipeline publishes
-the changelog version section as the GitHub release description and attaches the MSI.
+the changelog version section as the GitHub release description and attaches the MSI and the setup
+bootstrapper.
 
 The rest of the contributor workflow is defined by the [development policy](development.md).

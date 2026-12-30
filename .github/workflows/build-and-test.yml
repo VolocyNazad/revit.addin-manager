@@ -44,7 +44,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) {
               throw "Cannot fetch the base branch '$base'; refusing to guess the changed files."
             }
-            $changed = @(& git diff --name-only "origin/$base...HEAD")
+            $changed = @(& git -c core.quotepath=false diff --name-only "origin/$base...HEAD")
             if ($LASTEXITCODE -ne 0) {
               throw "Cannot diff against 'origin/$base'; refusing to guess the changed files."
             }
@@ -122,6 +122,10 @@ jobs:
       - name: Build installer generator
         shell: pwsh
         run: dotnet build installer/Revit.AddinManager.Installer.slnx --configuration Release /nologo -warnaserror
+
+      - name: Run installer tests
+        shell: pwsh
+        run: ./scripts/Invoke-HeadlessTests.ps1 -Configuration Release -TestsDirectory installer -ResultsDirectory TestResults/Release/installer
 
       - name: Build sandbox solution
         shell: pwsh

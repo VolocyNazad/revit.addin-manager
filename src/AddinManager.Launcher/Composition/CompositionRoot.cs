@@ -11,6 +11,8 @@ using AddinManager.Core.Guard;
 using AddinManager.Core.Manifests;
 using AddinManager.Core.Parsing;
 using AddinManager.Core.Storage;
+using AddinManager.Fonts;
+using AddinManager.Fonts.Abstractions;
 using AddinManager.Launcher.Abstractions.Composition;
 using AddinManager.Launcher.Abstractions.Services;
 using AddinManager.Launcher.Services;
@@ -69,10 +71,15 @@ public static class CompositionRoot
             Path.Combine(settingsDirectory, ProductIdentity.LanguageFileName));
         localizationService.ApplyCurrentCulture();
         services.AddSingleton<ILocalizationService>(localizationService);
-        // Темы
+        // Тема и цветовая схема
         services.AddSingleton<IThemeService>(_ => new ThemeService(
             ThemeHelper.IsSystemDark,
             Path.Combine(settingsDirectory, ProductIdentity.ThemeFileName)));
+        services.AddSingleton<IColorSchemeService>(_ => new ColorSchemeService(
+            Path.Combine(settingsDirectory, ProductIdentity.ColorSchemeFileName),
+            Path.Combine(settingsDirectory, ProductIdentity.ThemeFileName)));
+        services.AddSingleton<IFontSettingsService>(_ => new FontSettingsService(
+            Path.Combine(settingsDirectory, ProductIdentity.FontSettingsFileName)));
         // Масштаб интерфейса: дополнительный множитель поверх системного DPI.
         services.AddSingleton<IAppScaleService>(_ => new AppScaleService(
             Path.Combine(settingsDirectory, ProductIdentity.ScaleFileName)));
@@ -124,6 +131,20 @@ public static class CompositionRoot
             return client;
         });
         services.AddSingleton<IUpdateChecker, GitHubUpdateChecker>();
+        services.AddSingleton<IUpdateService, UpdateService>();
+        services.AddSingleton<IUpdatePackageVerifier, AuthenticodeUpdatePackageVerifier>();
+        services.AddSingleton<IUpdateDownloader>(provider => new SetupUpdateDownloader(
+            provider.GetRequiredService<HttpClient>(),
+            provider.GetRequiredService<IUpdatePackageVerifier>(),
+            provider.GetRequiredService<ILogger<SetupUpdateDownloader>>(),
+            Path.Combine(localSettings, "updates"),
+#if ALLOW_UNSIGNED_UPDATES
+            allowUnsignedUpdates: true));
+#else
+            allowUnsignedUpdates: false));
+#endif
+        services.AddSingleton<IUpdateLauncher, SetupUpdateLauncher>();
+        services.AddSingleton<IApplicationLifetime, WpfApplicationLifetime>();
         services.AddSingleton<IAddinFileRowViewModelFactory, AddinFileRowViewModelFactory>();
         services.AddSingleton<IAddinEntryRowViewModelFactory, AddinEntryRowViewModelFactory>();
         services.AddSingleton<ISelectableOptionViewModelFactory, SelectableOptionViewModelFactory>();

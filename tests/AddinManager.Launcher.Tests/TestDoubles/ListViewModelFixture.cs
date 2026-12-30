@@ -12,8 +12,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace AddinManager.Launcher.Tests.TestDoubles;
 
 /// <summary>
-/// Builds <see cref="ListViewModel"/> with the fake graph the tests share, so a test passes only the
-/// dependencies it actually asserts on. Defaults mirror the wiring the tests used to repeat inline.
+/// Строит <see cref="ListViewModel"/> с общим для тестов графом подделок, чтобы тест передавал только те
+/// зависимости, на которых он действительно проверяет утверждения. Значения по умолчанию повторяют связывание, которое тесты раньше дублировали вручную.
 /// </summary>
 internal static class ListViewModelFixture
 {

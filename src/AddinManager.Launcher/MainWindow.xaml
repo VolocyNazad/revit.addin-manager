@@ -16,6 +16,7 @@
     d:DataContext="{d:DesignInstance Type=design:DesignMainViewModel,
                                      IsDesignTimeCreatable=True}"
     Background="{DynamicResource AppBackgroundBrush}"
+    FontFamily="{DynamicResource AppFontFamily}"
     Foreground="{DynamicResource AppForegroundBrush}"
     Icon="Resources/Icon.ico"
     ResizeMode="CanResize"
@@ -218,13 +219,22 @@
                         Kind="Editor" />
                 </Button>
                 <Button
-                    x:Name="CycleThemeButton"
+                    x:Name="ThemeModeButton"
                     Margin="8,0,0,0"
                     Command="{Binding CycleThemeCommand}"
                     Style="{StaticResource LayoutIconButton}"
                     ToolTip="{Binding ThemeButtonTooltip}">
                     <controls:PackIcon
                         Kind="Theme" />
+                </Button>
+                <Button
+                    x:Name="ColorSchemeButton"
+                    Margin="4,0,0,0"
+                    Command="{Binding ToggleColorSchemePickerCommand}"
+                    Style="{StaticResource LayoutIconButton}"
+                    ToolTip="{Binding ColorSchemeButtonTooltip}">
+                    <controls:PackIcon
+                        Kind="Palette" />
                 </Button>
                 <Button
                     x:Name="CycleLanguageButton"
@@ -235,6 +245,13 @@
                     <controls:PackIcon
                         Kind="Language" />
                 </Button>
+                <Button
+                    x:Name="FontSettingsButton"
+                    Margin="4,0,0,0"
+                    Command="{Binding ToggleFontSettingsCommand}"
+                    Content="Aa"
+                    Style="{StaticResource LayoutIconButton}"
+                    ToolTip="{Binding FontSettingsTooltip}" />
                 <Button
                     x:Name="ScaleButton"
                     Margin="4,0,0,0"
@@ -367,7 +384,7 @@
                     Padding="14,8"
                     HorizontalAlignment="Center"
                     Background="{DynamicResource AppBackgroundBrush}"
-                    BorderBrush="{DynamicResource CaptionHoverBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10"
                     Visibility="{Binding IsToastVisible, Converter={StaticResource BoolToVisibility}}">
@@ -379,6 +396,191 @@
                 </Border>
             </StackPanel>
         </Grid>
+
+        <Popup
+            x:Name="ColorSchemePopup"
+            AllowsTransparency="True"
+            IsOpen="{Binding IsColorSchemePickerOpen, Mode=TwoWay}"
+            Placement="Bottom"
+            PlacementTarget="{Binding ElementName=ColorSchemeButton}"
+            StaysOpen="False">
+            <Grid Margin="6">
+                <Border
+                    Background="{DynamicResource AppBackgroundBrush}"
+                    CornerRadius="8"
+                    Effect="{DynamicResource DialogShadowEffect}" />
+                <Border
+                    Width="236"
+                    Padding="8,8,8,4"
+                    Background="{DynamicResource AppBackgroundBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBox
+                                Style="{StaticResource SearchBoxStyle}"
+                                Text="{Binding ColorSchemeSearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{DynamicResource TooltipLabelBrush}"
+                                IsHitTestVisible="False"
+                                Text="{Binding ColorSchemeSearchPlaceholder}"
+                                Visibility="{Binding ColorSchemeSearchText, Converter={StaticResource EmptyToVisibility}}" />
+                        </Grid>
+                        <ListBox
+                            MaxHeight="280"
+                            Padding="0,0,12,0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ItemContainerStyle="{StaticResource RowContainerStyle}"
+                            ItemsSource="{Binding FilteredColorSchemes}"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Button
+                                        Command="{Binding DataContext.SelectColorSchemeCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}"
+                                        Style="{StaticResource ColorSchemeItemButtonStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid
+                                                Width="32"
+                                                Height="14"
+                                                Margin="0,0,8,0"
+                                                VerticalAlignment="Center">
+                                                <Border
+                                                    Background="{Binding PreviewBackground}"
+                                                    BorderBrush="{DynamicResource CaptionHoverBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="3" />
+                                                <Border
+                                                    Width="5"
+                                                    HorizontalAlignment="Right"
+                                                    Background="{Binding PreviewAccent}"
+                                                    CornerRadius="0,3,3,0" />
+                                            </Grid>
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                FontSize="11"
+                                                Text="{Binding Name}" />
+                                            <controls:PackIcon
+                                                Grid.Column="2"
+                                                Width="12"
+                                                Height="12"
+                                                Margin="6,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Kind="Check"
+                                                Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Popup>
+
+        <Popup
+            x:Name="FontSettingsPopup"
+            AllowsTransparency="True"
+            IsOpen="{Binding IsFontSettingsOpen, Mode=TwoWay}"
+            Placement="Bottom"
+            PlacementTarget="{Binding ElementName=FontSettingsButton}"
+            StaysOpen="False">
+            <Grid Margin="6">
+                <Border
+                    Background="{DynamicResource AppBackgroundBrush}"
+                    CornerRadius="8"
+                    Effect="{DynamicResource DialogShadowEffect}" />
+                <Border
+                    Width="260"
+                    Padding="8,8,8,4"
+                    Background="{DynamicResource AppBackgroundBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <StackPanel>
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <RadioButton
+                                Content="{Binding InterfaceFontLabel}"
+                                GroupName="FontTarget"
+                                IsChecked="{Binding IsInterfaceFontTarget, Mode=TwoWay}"
+                                Style="{StaticResource ChipRadioButtonStyle}"
+                                ToolTip="{Binding InterfaceFontDescription}" />
+                            <RadioButton
+                                Margin="0"
+                                Content="{Binding CodeFontLabel}"
+                                GroupName="FontTarget"
+                                IsChecked="{Binding IsCodeFontTarget, Mode=TwoWay}"
+                                Style="{StaticResource ChipRadioButtonStyle}"
+                                ToolTip="{Binding CodeFontDescription}" />
+                        </StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBox
+                                Style="{StaticResource SearchBoxStyle}"
+                                Text="{Binding FontSearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{DynamicResource TooltipLabelBrush}"
+                                IsHitTestVisible="False"
+                                Text="{Binding FontSearchPlaceholder}"
+                                Visibility="{Binding FontSearchText, Converter={StaticResource EmptyToVisibility}}" />
+                        </Grid>
+                        <ListBox
+                            MaxHeight="280"
+                            Padding="0,0,12,0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ItemContainerStyle="{StaticResource RowContainerStyle}"
+                            ItemsSource="{Binding FilteredFonts}"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Button
+                                        Command="{Binding DataContext.SelectFontCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}"
+                                        Style="{StaticResource ColorSchemeItemButtonStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontFamily="{Binding Name}"
+                                                FontSize="12"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <controls:PackIcon
+                                                Grid.Column="1"
+                                                Width="12"
+                                                Height="12"
+                                                Margin="6,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Kind="Check"
+                                                Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Popup>
     </Grid>
 </Window>
 

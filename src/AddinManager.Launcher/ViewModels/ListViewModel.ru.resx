@@ -80,16 +80,22 @@
     <value>Сортировка:</value>
   </data>
   <data name="SortByNameOption" xml:space="preserve">
-    <value>Name</value>
+    <value>Имя</value>
+  </data>
+  <data name="SortByScopeOption" xml:space="preserve">
+    <value>Область</value>
   </data>
   <data name="SortByVersionOption" xml:space="preserve">
-    <value>Version</value>
+    <value>Версия</value>
   </data>
   <data name="GroupByLabel" xml:space="preserve">
     <value>Группировать:</value>
   </data>
+  <data name="GroupByScopeOption" xml:space="preserve">
+    <value>Область</value>
+  </data>
   <data name="GroupByVersionOption" xml:space="preserve">
-    <value>Version</value>
+    <value>Версия</value>
   </data>
   <data name="SelectionSummary" xml:space="preserve">
     <value>Выбрано: {0}</value>
