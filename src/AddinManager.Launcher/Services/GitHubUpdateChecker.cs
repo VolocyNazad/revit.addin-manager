@@ -11,6 +11,8 @@ namespace AddinManager.Launcher.Services;
 /// <summary>
 /// Проверка обновлений через GitHub API: последний релиз <c>releases/latest</c>, версия из
 /// <c>tag_name</c> (префикс <c>v</c> срезается), ссылка на скачивание — <c>html_url</c>.
+/// Если API недоступен или ограничен по частоте (403), проверка повторяется через публичную
+/// страницу <c>releases/latest</c> и её перенаправление на тег релиза.
 /// </summary>
 public sealed class GitHubUpdateChecker(HttpClient httpClient, ILogger<GitHubUpdateChecker> logger) : IUpdateChecker
 {
@@ -35,7 +37,7 @@ public sealed class GitHubUpdateChecker(HttpClient httpClient, ILogger<GitHubUpd
             {
                 logger.LogWarning(
                     "CheckAsync: GitHub вернул {StatusCode}", (int)response.StatusCode);
-                return new UpdateCheckResult(false, null, null, FormatVersion(current), $"HTTP {(int)response.StatusCode}");
+                return await CheckViaLatestReleasePageAsync(current, cancellationToken);
             }
 
             var json = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -59,6 +61,63 @@ public sealed class GitHubUpdateChecker(HttpClient httpClient, ILogger<GitHubUpd
             logger.LogWarning(ex, "CheckAsync: проверка обновлений не удалась");
             return new UpdateCheckResult(false, null, null, FormatVersion(current), ex.Message);
         }
+    }
+
+    private async Task<UpdateCheckResult> CheckViaLatestReleasePageAsync(
+        Version? current,
+        CancellationToken cancellationToken)
+    {
+        using var response = await httpClient.GetAsync(
+            ProductIdentity.LatestReleasePageUrl,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            logger.LogWarning(
+                "CheckAsync: страница релизов вернула {StatusCode}", (int)response.StatusCode);
+            return new UpdateCheckResult(false, null, null, FormatVersion(current), $"HTTP {(int)response.StatusCode}");
+        }
+
+        Uri? finalUri = response.RequestMessage?.RequestUri;
+        string? tag = TryGetTagFromReleaseUri(finalUri);
+        if (tag is null)
+        {
+            logger.LogWarning("CheckAsync: страница релизов не указывает на тег релиза");
+            return new UpdateCheckResult(false, null, null, FormatVersion(current), UpdateStrings.Get("UnexpectedGitHubResponse"));
+        }
+
+        var latest = StripVersionPrefix(tag);
+        var releasePage = finalUri!.GetLeftPart(UriPartial.Path).TrimEnd('/');
+        var installerUrl =
+            $"{ProductIdentity.ReleasesUrl}/download/v{latest}/{ProductIdentity.GetSetupAssetName(latest)}";
+        return new UpdateCheckResult(
+            IsNewerVersion(latest, current),
+            latest,
+            releasePage,
+            FormatVersion(current),
+            null,
+            installerUrl);
+    }
+
+    internal static string? TryGetTagFromReleaseUri(Uri? uri)
+    {
+        if (uri is null || !uri.IsAbsoluteUri || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            return null;
+        if (!Uri.TryCreate(ProductIdentity.ReleasesUrl, UriKind.Absolute, out Uri? releases))
+            return null;
+        if (!string.Equals(uri.Host, releases.Host, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(uri.Authority, releases.Authority, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        string prefix = $"{releases.AbsolutePath.TrimEnd('/')}/tag/";
+        if (!uri.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal))
+            return null;
+
+        string tag = uri.AbsolutePath[prefix.Length..].TrimEnd('/');
+        if (tag.Length == 0 || tag.Contains('/'))
+            return null;
+
+        return Uri.UnescapeDataString(tag);
     }
 
     private static string? FindSetupAssetUrl(JsonElement release, string? latestVersion)
