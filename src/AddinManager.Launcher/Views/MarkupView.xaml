@@ -49,7 +49,7 @@
                     Margin="0,0,6,0"
                     Click="OnEditorScaleButtonClick"
                     Content="{Binding EditorScaleButtonLabel}"
-                    Style="{StaticResource ChipButtonStyle}"
+                    Style="{StaticResource ActionChipButtonStyle}"
                     ToolTip="{Binding EditorScaleTooltip}">
                     <Button.ContextMenu>
                         <ContextMenu ItemsSource="{Binding EditorScaleOptions}">
