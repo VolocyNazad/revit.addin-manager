@@ -131,6 +131,20 @@ public static class CompositionRoot
             return client;
         });
         services.AddSingleton<IUpdateChecker, GitHubUpdateChecker>();
+        services.AddSingleton<IUpdateService, UpdateService>();
+        services.AddSingleton<IUpdatePackageVerifier, AuthenticodeUpdatePackageVerifier>();
+        services.AddSingleton<IUpdateDownloader>(provider => new SetupUpdateDownloader(
+            provider.GetRequiredService<HttpClient>(),
+            provider.GetRequiredService<IUpdatePackageVerifier>(),
+            provider.GetRequiredService<ILogger<SetupUpdateDownloader>>(),
+            Path.Combine(localSettings, "updates"),
+#if ALLOW_UNSIGNED_UPDATES
+            allowUnsignedUpdates: true));
+#else
+            allowUnsignedUpdates: false));
+#endif
+        services.AddSingleton<IUpdateLauncher, SetupUpdateLauncher>();
+        services.AddSingleton<IApplicationLifetime, WpfApplicationLifetime>();
         services.AddSingleton<IAddinFileRowViewModelFactory, AddinFileRowViewModelFactory>();
         services.AddSingleton<IAddinEntryRowViewModelFactory, AddinEntryRowViewModelFactory>();
         services.AddSingleton<ISelectableOptionViewModelFactory, SelectableOptionViewModelFactory>();

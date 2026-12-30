@@ -9,9 +9,11 @@ namespace AddinManager.Launcher.Services;
 /// <param name="DownloadUrl">Ссылка на страницу релиза (скачивание).</param>
 /// <param name="CurrentVersion">Текущая версия приложения.</param>
 /// <param name="Error">Ошибка проверки; <see langword="null"/> — всё прошло.</param>
+/// <param name="InstallerUrl">Прямая ссылка на Setup.exe последнего релиза, если ассет найден.</param>
 public sealed record UpdateCheckResult(
     bool HasUpdate,
     string? LatestVersion,
     string? DownloadUrl,
     string? CurrentVersion,
-    string? Error);
+    string? Error,
+    string? InstallerUrl = null);

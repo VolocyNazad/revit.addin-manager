@@ -170,9 +170,13 @@ files and edit their manifests — everything happens before Revit starts.
   restarts.
 - Short self-dismissing toasts confirm color scheme/font/language/scale switches and manual list refreshes.
 - A "Check for updates" toolbar button queries the latest GitHub release: if a newer
-  version exists it offers to download it (opening the release page in the browser),
-  otherwise it confirms "up to date" — and reports check failures as a toast.
-  The same check runs automatically at startup: a newer release opens the download
+  version exists it offers to update in place by downloading the release's
+  `RevitAddinManager-Setup-<version>.exe`, verifying its Authenticode signature (with a
+  temporary build switch allowing an unsigned setup after user confirmation until code
+  signing is configured), then closing the launcher so the setup installs silently and
+  starts the new version (falling back to the release page when the asset is absent), otherwise it confirms
+  "up to date" — and reports check/update failures as a toast.
+  The same check runs automatically at startup: a newer release opens the update
   dialog over the just-opened window, up-to-date and offline starts stay silent. Debug
   builds skip the startup dialog; the manual `Ctrl+U` check still works there.
 - A "Support" toolbar button opens the repository's issue tracker in the browser for
