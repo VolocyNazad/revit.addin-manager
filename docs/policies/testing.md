@@ -75,7 +75,7 @@ from its build output with the same runner arguments (`-noLogo -noColor -result-
 A UI change is not done because the XAML compiles. For a change that affects the user interface,
 start the product, run the main scenario and repeat the file operation that the change touches:
 open the affected menu or dialog, check focus and keyboard paths (`Enter`, `Esc`, `F2`, `Ctrl+Z`),
-switch theme and language, and confirm the empty, disabled and conflict states. Confirm that nothing
+switch color scheme and language, and confirm the empty, disabled and conflict states. Confirm that nothing
 is left in a broken state. Automatic startup update checks must not block local checks: Debug builds
 skip the startup update dialog, while the manual `Ctrl+U` check still works. A library without a UI
 has no manual step.

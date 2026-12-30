@@ -48,7 +48,10 @@ public static class ProductIdentity
     /// <summary>Gets the language preference file name below the product settings folder.</summary>
     public const string LanguageFileName = "language.txt";
 
-    /// <summary>Gets the theme preference file name below the product settings folder.</summary>
+    /// <summary>Gets the color scheme preference file name below the product settings folder.</summary>
+    public const string ColorSchemeFileName = "color-scheme.txt";
+
+    /// <summary>Gets the theme mode preference file name below the product settings folder.</summary>
     public const string ThemeFileName = "theme.txt";
 
     /// <summary>Gets the interface scale preference file name below the product settings folder.</summary>

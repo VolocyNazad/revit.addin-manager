@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using AddinManager.Core.Abstractions;
 using AddinManager.Core.Abstractions.Guard;
 using AddinManager.Launcher.Abstractions.Services;
@@ -22,6 +23,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Сколько висит тост-подтверждение смены темы/языка/масштаба.</summary>
     private static readonly TimeSpan ToastLifetime = TimeSpan.FromSeconds(2.5);
 
+    private readonly IColorSchemeService _colorSchemeService;
     private readonly IThemeService _themeService;
     private readonly ILocalizationService _localizationService;
     private readonly IAppScaleService _appScaleService;
@@ -55,7 +57,16 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _isRevitWarningDismissed;
 
+    /// <summary>Gets or sets the color scheme search text.</summary>
+    [ObservableProperty]
+    private string _colorSchemeSearchText = string.Empty;
+
+    /// <summary>Gets or sets whether the color scheme picker is open.</summary>
+    [ObservableProperty]
+    private bool _isColorSchemePickerOpen;
+
     /// <summary>Создает модель.</summary>
+    /// <param name="colorSchemeService">Сервис цветовой схемы.</param>
     /// <param name="themeService">Сервис темы.</param>
     /// <param name="localizationService">Сервис языка.</param>
     /// <param name="appScaleService">Сервис масштаба интерфейса.</param>
@@ -68,6 +79,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <param name="urlOpener">Открытие ссылок поддержки/скачивания в браузере.</param>
     /// <param name="windowSettings">Persists the layout, editor mode and window bounds.</param>
     public MainViewModel(
+        IColorSchemeService colorSchemeService,
         IThemeService themeService,
         ILocalizationService localizationService,
         IAppScaleService appScaleService,
@@ -83,6 +95,7 @@ public sealed partial class MainViewModel : ObservableObject
         _windowSettings = windowSettings;
         _mainLayout = _windowSettings?.MainLayout ?? MainLayout.Split;
         _listFraction = _windowSettings?.ListFraction ?? 0.30;
+        _colorSchemeService = colorSchemeService;
         _themeService = themeService;
         _localizationService = localizationService;
         _appScaleService = appScaleService;
@@ -92,7 +105,26 @@ public sealed partial class MainViewModel : ObservableObject
         _dialogService = dialogService;
         _updateChecker = updateChecker;
         _urlOpener = urlOpener;
-        _localizationService.LanguageChanged += (_, _) => RefreshSnapshot();
+        ColorSchemeOptions =
+        [
+            .. ColorSchemeCatalog.All.Select(scheme =>
+            {
+                ColorSchemePalette palette = scheme.Resolve(themeService.IsDark);
+                return new ColorSchemeOptionViewModel(
+                    scheme.Id,
+                    ColorSchemeDisplayName(scheme.Id),
+                    palette.PreviewBackground,
+                    palette.PreviewAccent,
+                    string.Equals(scheme.Id, colorSchemeService.CurrentId, StringComparison.OrdinalIgnoreCase));
+            }),
+        ];
+        RefreshColorSchemeFilter();
+        _localizationService.LanguageChanged += (_, _) =>
+        {
+            RefreshColorSchemeNames();
+            RefreshColorSchemeFilter();
+            RefreshSnapshot();
+        };
         // Событие сторожа может прийти не из потока UI (таймер опроса) — маршалим так же,
         // как ListViewModel маршалит FileSystemWatcher.
         _guard.Changed += (_, _) => _dispatcher.Invoke(SyncRevitState);
@@ -105,28 +137,74 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     public void SetMainLayout(MainLayout layout) => MainLayout = layout;
 
-    /// <summary>Выбранная тема оформления.</summary>
-    public AppTheme AppTheme
+    /// <summary>Gets all available color schemes.</summary>
+    public IReadOnlyList<ColorSchemeOptionViewModel> ColorSchemeOptions { get; }
+
+    /// <summary>Gets the color schemes matching the current search text.</summary>
+    public ObservableCollection<ColorSchemeOptionViewModel> FilteredColorSchemes { get; } = [];
+
+    /// <summary>Gets or sets the selected theme mode.</summary>
+    public AppTheme ThemeMode
     {
         get => _themeService.Theme;
         set
         {
             _themeService.SetTheme(value);
-            RefreshSnapshot();
+            RefreshColorSchemePreviews();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ThemeButtonTooltip));
         }
     }
 
-    /// <summary>Круговая смена темы: система, светлая, темная.</summary>
+    /// <summary>Cycles the theme mode: system, light, dark.</summary>
     [RelayCommand]
     public void CycleTheme()
     {
-        AppTheme = AppTheme switch
+        ThemeMode = ThemeMode switch
         {
             AppTheme.System => AppTheme.Light,
             AppTheme.Light => AppTheme.Dark,
             _ => AppTheme.System,
         };
         ShowToast(ThemeButtonTooltip);
+    }
+
+    /// <summary>Updates the scheme previews for the current light or dark mode.</summary>
+    public void RefreshColorSchemePreviews()
+    {
+        foreach (ColorSchemeOptionViewModel option in ColorSchemeOptions)
+        {
+            ColorSchemePalette palette = ColorSchemeCatalog.GetOrDefault(option.Id).Resolve(_themeService.IsDark);
+            option.PreviewBackground = palette.PreviewBackground;
+            option.PreviewAccent = palette.PreviewAccent;
+        }
+    }
+
+    /// <summary>Gets the identifier of the selected color scheme.</summary>
+    public string CurrentColorSchemeId => _colorSchemeService.CurrentId;
+
+    /// <summary>Toggles the color scheme picker popup.</summary>
+    [RelayCommand]
+    public void ToggleColorSchemePicker()
+    {
+        IsColorSchemePickerOpen = !IsColorSchemePickerOpen;
+        if (IsColorSchemePickerOpen)
+            RefreshColorSchemeFilter();
+    }
+
+    /// <summary>Selects a color scheme and closes the picker.</summary>
+    /// <param name="option">The chosen scheme row.</param>
+    [RelayCommand]
+    public void SelectColorScheme(ColorSchemeOptionViewModel? option)
+    {
+        if (option is null) return;
+        _colorSchemeService.SetScheme(option.Id);
+        foreach (ColorSchemeOptionViewModel item in ColorSchemeOptions)
+            item.IsSelected = string.Equals(item.Id, option.Id, StringComparison.OrdinalIgnoreCase);
+        OnPropertyChanged(nameof(CurrentColorSchemeId));
+        OnPropertyChanged(nameof(ColorSchemeButtonTooltip));
+        IsColorSchemePickerOpen = false;
+        ShowToast(ColorSchemeButtonTooltip);
     }
 
     /// <summary>Выбранный язык интерфейса.</summary>
@@ -228,8 +306,16 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Тултип кнопки раскладки "только редактор" (хоткей: Ctrl+3).</summary>
     public string EditorOnlyTooltip => $"{_localizer["Layout_EditorOnlyTooltip"]} (Ctrl+3)";
 
-    /// <summary>Тултип кнопки темы ("Тема: ...").</summary>
-    public string ThemeButtonTooltip => string.Format(_localizer["ThemeButtonTooltip"], ThemeDisplayName(AppTheme));
+    /// <summary>Тултип кнопки цветовой схемы ("Цветовая схема: ...").</summary>
+    public string ColorSchemeButtonTooltip =>
+        string.Format(_localizer["ColorSchemeButtonTooltip"], ColorSchemeDisplayName(_colorSchemeService.CurrentId));
+
+    /// <summary>Gets the theme mode button tooltip.</summary>
+    public string ThemeButtonTooltip =>
+        string.Format(_localizer["ThemeButtonTooltip"], ThemeDisplayName(ThemeMode));
+
+    /// <summary>Gets the color scheme search placeholder.</summary>
+    public string ColorSchemeSearchPlaceholder => _localizer["ColorSchemeSearchPlaceholder"];
 
     /// <summary>Тултип кнопки языка ("Язык: ...").</summary>
     public string LanguageButtonTooltip =>
@@ -248,9 +334,31 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Тултип кнопки спонсорства.</summary>
     public string SponsorButtonTooltip => _localizer["SponsorButtonTooltip"];
 
+    private string LanguageDisplayName(AppLanguage language) => _localizer[$"LanguageName_{language}"];
+
     private string ThemeDisplayName(AppTheme theme) => _localizer[$"ThemeName_{theme}"];
 
-    private string LanguageDisplayName(AppLanguage language) => _localizer[$"LanguageName_{language}"];
+    private string ColorSchemeDisplayName(string id) =>
+        _localizer[$"ColorSchemeName_{id.Replace('-', '_')}"];
+
+    private void RefreshColorSchemeNames()
+    {
+        foreach (ColorSchemeOptionViewModel option in ColorSchemeOptions)
+            option.Name = ColorSchemeDisplayName(option.Id);
+    }
+
+    private void RefreshColorSchemeFilter()
+    {
+        string query = ColorSchemeSearchText.Trim();
+        FilteredColorSchemes.Clear();
+        foreach (ColorSchemeOptionViewModel option in ColorSchemeOptions)
+        {
+            if (query.Length == 0
+                || option.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || option.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
+                FilteredColorSchemes.Add(option);
+        }
+    }
 
     /// <summary>
     /// Показывает тост и гасит через <see cref="ToastLifetime"/>: повторный показ отменяет
@@ -387,6 +495,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnIsRevitWarningDismissedChanged(bool value) => RefreshSnapshot();
 
+    partial void OnColorSchemeSearchTextChanged(string value) => RefreshColorSchemeFilter();
+
     private void SyncRevitState()
     {
         IsRevitRunning = _guard.IsRunning;
@@ -398,5 +508,5 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <inheritdoc />
     public override string ToString() =>
-        $"Main(Layout={MainLayout}, Split={ListFraction:0.##}, Theme={AppTheme}, Scale={AppScalePercent}%)";
+        $"Main(Layout={MainLayout}, Split={ListFraction:0.##}, Theme={ThemeMode}, ColorScheme={CurrentColorSchemeId}, Scale={AppScalePercent}%)";
 }

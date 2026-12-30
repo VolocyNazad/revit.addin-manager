@@ -9,6 +9,7 @@ public static class SettingsLocator
     [
         "language.txt",
         "theme.txt",
+        "color-scheme.txt",
         "scale.txt",
         "editor-scale.txt",
         "list-filters.json",

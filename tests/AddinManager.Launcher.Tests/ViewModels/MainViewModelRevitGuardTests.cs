@@ -118,6 +118,7 @@ public sealed class MainViewModelRevitGuardTests
         NewModel(guard, new RecordingUiDispatcher());
 
     private static MainViewModel NewModel(FakeRevitProcessGuard guard, RecordingUiDispatcher dispatcher) => new(
+        new ColorSchemeService(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "color-scheme.txt")),
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
         new FakeLocalizationService(),
         new FakeAppScaleService(),
