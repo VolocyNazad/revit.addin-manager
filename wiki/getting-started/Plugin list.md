@@ -86,7 +86,7 @@ Right-click a row for "Show in folder", "Rename", "Move to…", "Copy to…", "E
 
 If the editor has unsaved changes, save, discard or cancel the operation before the dialog opens. If a file with the same name already exists in the target, a separate dialog asks whether to replace it; the old file goes to the Recycle Bin. Missing folders are created. If you lack rights for `Machine`, the dialog explains what to do. The folder where the file already lives cannot be selected. Both actions are undone with [[Keyboard shortcuts|Ctrl+Z]]; after copying, the source stays selected and a toast appears.
 
-![Move file dialog: version and scope selection, target path, replacing an existing file and warnings](assets/move-dialog-en.png)
+![Move file dialog: version and scope selection and compatibility warnings](assets/move-dialog-en.png)
 
 List shortcuts are on the [[Keyboard shortcuts]] page.
 
