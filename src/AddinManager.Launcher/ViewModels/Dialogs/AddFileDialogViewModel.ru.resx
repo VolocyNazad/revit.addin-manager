@@ -62,13 +62,13 @@
     <value>Имя файла</value>
   </data>
   <data name="ScopeLabel" xml:space="preserve">
-    <value>Scope</value>
+    <value>Область</value>
   </data>
   <data name="VersionLabel" xml:space="preserve">
-    <value>Version</value>
+    <value>Версия</value>
   </data>
   <data name="DisabledLabel" xml:space="preserve">
-    <value>Disabled</value>
+    <value>Отключён</value>
   </data>
   <data name="AddButton" xml:space="preserve">
     <value>Добавить</value>

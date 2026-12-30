@@ -152,8 +152,24 @@ public sealed class ListViewModelChangeWatcherTests
     {
         var list = NewListViewModel(new FakeAddinStore(), new FakeAddinChangeWatcher(), out _);
 
-        TestCulture.RunIn("ru", () => Assert.Equal("Поиск по имени", list.SearchPlaceholder));
-        TestCulture.RunIn("en", () => Assert.Equal("Search by name", list.SearchPlaceholder));
+        TestCulture.RunIn("ru", () =>
+        {
+            Assert.Equal("Поиск по имени", list.SearchPlaceholder);
+            Assert.Equal("Имя", list.SortNameLabel);
+            Assert.Equal("Область", list.SortScopeLabel);
+            Assert.Equal("Версия", list.SortVersionLabel);
+            Assert.Equal("Область", list.GroupScopeLabel);
+            Assert.Equal("Версия", list.GroupVersionLabel);
+        });
+        TestCulture.RunIn("en", () =>
+        {
+            Assert.Equal("Search by name", list.SearchPlaceholder);
+            Assert.Equal("Name", list.SortNameLabel);
+            Assert.Equal("Scope", list.SortScopeLabel);
+            Assert.Equal("Version", list.SortVersionLabel);
+            Assert.Equal("Scope", list.GroupScopeLabel);
+            Assert.Equal("Version", list.GroupVersionLabel);
+        });
     }
 
     /// <summary>

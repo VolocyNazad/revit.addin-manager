@@ -49,6 +49,27 @@ public sealed class AddFileDialogViewModelTests
     }
 
     [Fact]
+    public void Labels_FollowCurrentUiCulture()
+    {
+        AddFileDialogViewModel model = null!;
+        TestCulture.RunIn("ru", () =>
+        {
+            model = NewModel();
+            Assert.Equal("Имя файла", model.FileNameLabel);
+            Assert.Equal("Область", model.ScopeLabel);
+            Assert.Equal("Версия", model.VersionLabel);
+            Assert.Equal("Отключён", model.DisabledLabel);
+        });
+        TestCulture.RunIn("en", () =>
+        {
+            Assert.Equal("File name", model.FileNameLabel);
+            Assert.Equal("Scope", model.ScopeLabel);
+            Assert.Equal("Version", model.VersionLabel);
+            Assert.Equal("Disabled", model.DisabledLabel);
+        });
+    }
+
+    [Fact]
     public void Add_EmptyName_ShowsErrorAndStaysOpen()
     {
         var model = NewModel();
