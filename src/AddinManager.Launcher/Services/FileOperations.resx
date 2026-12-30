@@ -73,4 +73,13 @@
   <data name="DiscardBeforeMoveConfirm" xml:space="preserve">
     <value>Continue without saving the changes?</value>
   </data>
+  <data name="ConflictConfirm" xml:space="preserve">
+    <value>A file with this name already exists in the target folder: {0}. Replace it? The old file will move to the Recycle Bin.</value>
+  </data>
+  <data name="ReplaceAction" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="CancelAction" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
 </root>

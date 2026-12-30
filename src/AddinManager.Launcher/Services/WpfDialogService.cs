@@ -15,14 +15,11 @@ public sealed class WpfDialogService(
     Func<MoveCopyDialogView> moveCopyViewFactory) : IDialogService
 {
     /// <inheritdoc />
-    public bool Confirm(string message)
-    {
-        var view = confirmViewFactory();
-        var model = (ConfirmDialogViewModel)view.DataContext;
-        model.Message = message;
-        view.Owner = Application.Current?.MainWindow;
-        return view.ShowDialog() == true;
-    }
+    public bool Confirm(string message) => ShowConfirm(message);
+
+    /// <inheritdoc />
+    public bool Confirm(string message, string yesLabel, string noLabel) =>
+        ShowConfirm(message, yesLabel, noLabel);
 
     /// <inheritdoc />
     public NewFileOptions? PromptNewFile()
@@ -58,7 +55,7 @@ public sealed class WpfDialogService(
         if (view.ShowDialog() != true)
             return null;
 
-        return new MoveCopyOptions(model.Version, model.Scope, model.EnableAfter, model.Overwrite);
+        return new MoveCopyOptions(model.Version, model.Scope, model.EnableAfter);
     }
 
     /// <inheritdoc />
@@ -67,6 +64,15 @@ public sealed class WpfDialogService(
         var view = updateViewFactory();
         var model = (UpdateDialogViewModel)view.DataContext;
         model.Message = message;
+        view.Owner = Application.Current?.MainWindow;
+        return view.ShowDialog() == true;
+    }
+
+    private bool ShowConfirm(string message, string? yesLabel = null, string? noLabel = null)
+    {
+        var view = confirmViewFactory();
+        var model = (ConfirmDialogViewModel)view.DataContext;
+        model.Show(message, yesLabel, noLabel);
         view.Owner = Application.Current?.MainWindow;
         return view.ShowDialog() == true;
     }

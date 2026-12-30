@@ -111,11 +111,23 @@ public sealed class FileOperations(
         if (options is null)
             return FileOperationOutcome.None;
 
+        bool overwrite = false;
+        if (store.TargetExists(row.File.FileName, options.Version, options.Scope, options.EnableAfter))
+        {
+            if (!dialogService.Confirm(
+                localizer["ConflictConfirm", row.File.FileName],
+                localizer["ReplaceAction"],
+                localizer["CancelAction"]))
+                return FileOperationOutcome.None;
+
+            overwrite = true;
+        }
+
         try
         {
             if (kind == MoveCopyKind.Move)
             {
-                var result = store.Move(row.File, options.Version, options.Scope, options.EnableAfter, options.Overwrite);
+                var result = store.Move(row.File, options.Version, options.Scope, options.EnableAfter, overwrite);
                 undoService.Record(new UndoMove(result.File, row.File, result.ReplacedPath, result.ReplacedContent));
                 return new FileOperationOutcome(
                     RefreshNeeded: true,
@@ -123,7 +135,7 @@ public sealed class FileOperations(
                     RevealTarget: result.File);
             }
 
-            var copy = store.Copy(row.File, options.Version, options.Scope, options.EnableAfter, options.Overwrite);
+            var copy = store.Copy(row.File, options.Version, options.Scope, options.EnableAfter, overwrite);
             undoService.Record(new UndoCopy(row.File, copy.File, copy.ReplacedPath, copy.ReplacedContent));
             return new FileOperationOutcome(
                 RefreshNeeded: true,

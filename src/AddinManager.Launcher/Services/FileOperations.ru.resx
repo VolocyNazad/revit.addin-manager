@@ -73,4 +73,13 @@
   <data name="DiscardBeforeMoveConfirm" xml:space="preserve">
     <value>Продолжить без сохранения изменений?</value>
   </data>
+  <data name="ConflictConfirm" xml:space="preserve">
+    <value>В целевой папке уже есть файл с таким именем: {0}. Заменить его? Старый файл уйдёт в Корзину.</value>
+  </data>
+  <data name="ReplaceAction" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="CancelAction" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
 </root>

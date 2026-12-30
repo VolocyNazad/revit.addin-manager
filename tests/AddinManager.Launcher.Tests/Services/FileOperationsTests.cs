@@ -71,7 +71,7 @@ public sealed class FileOperationsTests
         store.SetFiles("2025", NewFile("A.addin"));
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.Machine, EnableAfter: true, Overwrite: false),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.Machine, EnableAfter: true),
         };
         var undo = ListViewModelFixture.CreateUndoService(store);
         IFileOperations operations = NewOperations(store, dialog, undo);
@@ -86,13 +86,64 @@ public sealed class FileOperationsTests
     }
 
     [Fact]
+    public void MoveCopy_TargetExists_Confirmed_OverwritesTarget()
+    {
+        var store = new FakeAddinStore();
+        store.SetFiles("2025", NewFile("A.addin"));
+        store.SetFiles("2026", new AddinFile(
+            "A.addin", AddinScope.User, "2026", Enabled: true,
+            FullPath: store.GetTargetPath("A.addin", "2026", AddinScope.User, enabled: true),
+            VersionRootDirectory: @"C:\fake\2026",
+            Manifest: new AddinManifest([], null, null, null, null, [], [], [])));
+        var dialog = new FakeDialogService
+        {
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true),
+            Result = true,
+        };
+        var undo = ListViewModelFixture.CreateUndoService(store);
+        IFileOperations operations = NewOperations(store, dialog, undo);
+        AddinFileRowViewModel row = NewRow(store, "A.addin");
+
+        FileOperationOutcome outcome = operations.MoveCopy(row, MoveCopyKind.Move);
+
+        Assert.True(outcome.RefreshNeeded);
+        Assert.Single(dialog.ShownMessages);
+        Assert.Contains("A.addin", dialog.ShownMessages[0]);
+        Assert.Equal(1, store.MoveCallCount);
+    }
+
+    [Fact]
+    public void MoveCopy_TargetExists_Cancelled_ReturnsNoneAndDoesNotMove()
+    {
+        var store = new FakeAddinStore();
+        store.SetFiles("2025", NewFile("A.addin"));
+        store.SetFiles("2026", new AddinFile(
+            "A.addin", AddinScope.User, "2026", Enabled: true,
+            FullPath: store.GetTargetPath("A.addin", "2026", AddinScope.User, enabled: true),
+            VersionRootDirectory: @"C:\fake\2026",
+            Manifest: new AddinManifest([], null, null, null, null, [], [], [])));
+        var dialog = new FakeDialogService
+        {
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true),
+            Result = false,
+        };
+        IFileOperations operations = NewOperations(store, dialog);
+        AddinFileRowViewModel row = NewRow(store, "A.addin");
+
+        FileOperationOutcome outcome = operations.MoveCopy(row, MoveCopyKind.Move);
+
+        Assert.Same(FileOperationOutcome.None, outcome);
+        Assert.Equal(0, store.MoveCallCount);
+    }
+
+    [Fact]
     public void MoveCopy_DirtyEditorCancelled_ReturnsNoneAndDoesNotMove()
     {
         var store = new FakeAddinStore();
         store.SetFiles("2025", NewFile("A.addin"));
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true, Overwrite: false),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true),
         };
         dialog.ConfirmResults.Enqueue(false);
         dialog.ConfirmResults.Enqueue(false);

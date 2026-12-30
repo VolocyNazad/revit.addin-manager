@@ -36,4 +36,16 @@ public sealed class ConfirmDialogViewModelTests
             Assert.Equal("No", model.NoLabel);
         });
     }
+
+    [Fact]
+    public void Show_WithCustomLabels_OverridesButtonCaptions()
+    {
+        var model = new ConfirmDialogViewModel(TestLocalization.For<ConfirmDialogViewModel>());
+
+        model.Show("Заменить файл?", "Заменить", "Отмена");
+
+        Assert.Equal("Заменить файл?", model.Message);
+        Assert.Equal("Заменить", model.YesLabel);
+        Assert.Equal("Отмена", model.NoLabel);
+    }
 }

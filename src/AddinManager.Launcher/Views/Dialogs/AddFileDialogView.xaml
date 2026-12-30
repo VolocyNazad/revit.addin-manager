@@ -27,42 +27,56 @@
             <behaviors:WindowDragBehavior />
         </i:Interaction.Behaviors>
         <StackPanel>
-            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{Binding FileNameLabel}" />
-            <TextBox Style="{StaticResource FieldTextBoxStyle}" Text="{Binding FileName, UpdateSourceTrigger=PropertyChanged}" />
-
-            <TextBlock Margin="0,8,0,0" Style="{StaticResource FieldLabelStyle}" Text="{Binding ScopeLabel}" />
-            <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
-                <Button
-                    Command="{Binding SetScopeCommand}"
-                    CommandParameter="{x:Static storage:AddinScope.User}"
-                    Content="User"
-                    Opacity="{Binding Scope, Converter={StaticResource ActiveOpacity}, ConverterParameter={x:Static storage:AddinScope.User}}"
-                    Style="{StaticResource ChipButtonStyle}" />
-                <Button
-                    Command="{Binding SetScopeCommand}"
-                    CommandParameter="{x:Static storage:AddinScope.Machine}"
-                    Content="Machine"
-                    Opacity="{Binding Scope, Converter={StaticResource ActiveOpacity}, ConverterParameter={x:Static storage:AddinScope.Machine}}"
-                    Style="{StaticResource ChipButtonStyle}" />
+            <StackPanel Style="{StaticResource FieldGroupStyle}">
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{Binding FileNameLabel}" />
+                <TextBox Style="{StaticResource FieldTextBoxStyle}" Text="{Binding FileName, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
-            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{Binding VersionLabel}" />
-            <ItemsControl ItemsSource="{Binding VersionChips}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel Margin="0,0,0,8" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
+            <!--  Версия и область в одной строке: диалог компактнее по высоте.  -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{Binding VersionLabel}" />
+                    <ItemsControl ItemsSource="{Binding VersionChips}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Margin="0,0,0,2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button
+                                    Command="{Binding DataContext.SetVersionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding Value}"
+                                    Content="{Binding Label}"
+                                    Style="{StaticResource VersionChipButtonStyle}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    Margin="12,0,0,0">
+                    <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{Binding ScopeLabel}" />
+                    <StackPanel Orientation="Horizontal">
                         <Button
-                            Command="{Binding DataContext.SetVersionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                            CommandParameter="{Binding Value}"
-                            Content="{Binding Label}"
-                            Style="{StaticResource VersionChipButtonStyle}" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                            Command="{Binding SetScopeCommand}"
+                            CommandParameter="{x:Static storage:AddinScope.User}"
+                            Content="User"
+                            Opacity="{Binding Scope, Converter={StaticResource ActiveOpacity}, ConverterParameter={x:Static storage:AddinScope.User}}"
+                            Style="{StaticResource ChipButtonStyle}" />
+                        <Button
+                            Command="{Binding SetScopeCommand}"
+                            CommandParameter="{x:Static storage:AddinScope.Machine}"
+                            Content="Machine"
+                            Opacity="{Binding Scope, Converter={StaticResource ActiveOpacity}, ConverterParameter={x:Static storage:AddinScope.Machine}}"
+                            Style="{StaticResource ChipButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
 
             <ToggleButton
                 Content="{Binding DisabledLabel}"

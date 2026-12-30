@@ -414,7 +414,6 @@ public sealed class DesignUpdateDialogViewModel
 public sealed class DesignMoveCopyDialogViewModel
 {
     public string Title { get; set; } = "Переместить файл";
-    public string SourceLabel { get; set; } = "Источник";
     public string FileName { get; set; } = "pyRevit.addin";
     public string VersionLabel { get; set; } = "Версия Revit";
     public List<FilterChipViewModel> VersionChips { get; } =
@@ -425,15 +424,12 @@ public sealed class DesignMoveCopyDialogViewModel
     ];
     public string ScopeLabel { get; set; } = "Область";
     public AddinScope Scope { get; set; } = AddinScope.User;
-    public string EnableAfterLabel { get; set; } = "Включить после переноса";
+    public string EnableAfterHeader { get; set; } = "После переноса";
+    public string EnableAfterLabel { get; set; } = "Включить";
     public bool EnableAfter { get; set; } = true;
-    public string TargetLabel { get; set; } = "Целевой путь";
     public string TargetPath { get; set; } =
         @"C:\Users\you\AppData\Roaming\Autodesk\Revit\Addins\2026\pyRevit.addin";
     public string? SameFolderError { get; set; }
-    public string? ConflictWarning { get; set; } = "Файл с таким именем уже есть в 2026 — он будет заменён.";
-    public string OverwriteLabel { get; set; } = "Заменить существующий файл";
-    public bool Overwrite { get; set; } = true;
     public string? CrossVersionWarning { get; set; } = "Перенос между версиями Revit: проверьте совместимость сборки.";
     public string? SettingsWarning { get; set; }
     public string? ErrorMessage { get; set; }
