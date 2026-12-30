@@ -22,6 +22,7 @@ public sealed class MainViewModelSupportTests
     private static MainViewModel NewModel(FakeUrlOpener opener) => new(
         new ColorSchemeService(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "color-scheme.txt")),
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
+        new AddinManager.Fonts.FontSettingsService(string.Empty),
         new FakeLocalizationService(),
         new FakeAppScaleService(),
         TestLocalization.For<MainViewModel>(),

@@ -27,6 +27,7 @@
                 масштаба, а корни диалогов, меню и тултипы получают его через DynamicResource.
                 Замороженный Freezable можно безопасно разделять между несколькими элементами.
             -->
+            <FontFamily x:Key="AppFontFamily">Segoe UI</FontFamily>
             <ScaleTransform x:Key="AppScaleTransform" po:Freeze="True" ScaleX="1" ScaleY="1" />
             <DrawingImage x:Key="ApplicationIcon">
                 <DrawingImage.Drawing>

@@ -16,6 +16,7 @@
     d:DataContext="{d:DesignInstance Type=design:DesignMainViewModel,
                                      IsDesignTimeCreatable=True}"
     Background="{DynamicResource AppBackgroundBrush}"
+    FontFamily="{DynamicResource AppFontFamily}"
     Foreground="{DynamicResource AppForegroundBrush}"
     Icon="Resources/Icon.ico"
     ResizeMode="CanResize"
@@ -245,6 +246,13 @@
                         Kind="Language" />
                 </Button>
                 <Button
+                    x:Name="FontSettingsButton"
+                    Margin="4,0,0,0"
+                    Command="{Binding ToggleFontSettingsCommand}"
+                    Content="Aa"
+                    Style="{StaticResource LayoutIconButton}"
+                    ToolTip="{Binding FontSettingsTooltip}" />
+                <Button
                     x:Name="ScaleButton"
                     Margin="4,0,0,0"
                     Click="OnScaleButtonClick"
@@ -466,6 +474,98 @@
                                                 Text="{Binding Name}" />
                                             <controls:PackIcon
                                                 Grid.Column="2"
+                                                Width="12"
+                                                Height="12"
+                                                Margin="6,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Kind="Check"
+                                                Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Popup>
+
+        <Popup
+            x:Name="FontSettingsPopup"
+            AllowsTransparency="True"
+            IsOpen="{Binding IsFontSettingsOpen, Mode=TwoWay}"
+            Placement="Bottom"
+            PlacementTarget="{Binding ElementName=FontSettingsButton}"
+            StaysOpen="False">
+            <Grid Margin="6">
+                <Border
+                    Background="{DynamicResource AppBackgroundBrush}"
+                    CornerRadius="8"
+                    Effect="{DynamicResource DialogShadowEffect}" />
+                <Border
+                    Width="260"
+                    Padding="8,8,8,4"
+                    Background="{DynamicResource AppBackgroundBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <StackPanel>
+                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                            <RadioButton
+                                Content="{Binding InterfaceFontLabel}"
+                                GroupName="FontTarget"
+                                IsChecked="{Binding IsInterfaceFontTarget, Mode=TwoWay}"
+                                Style="{StaticResource ChipRadioButtonStyle}"
+                                ToolTip="{Binding InterfaceFontDescription}" />
+                            <RadioButton
+                                Margin="0"
+                                Content="{Binding CodeFontLabel}"
+                                GroupName="FontTarget"
+                                IsChecked="{Binding IsCodeFontTarget, Mode=TwoWay}"
+                                Style="{StaticResource ChipRadioButtonStyle}"
+                                ToolTip="{Binding CodeFontDescription}" />
+                        </StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBox
+                                Style="{StaticResource SearchBoxStyle}"
+                                Text="{Binding FontSearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{DynamicResource TooltipLabelBrush}"
+                                IsHitTestVisible="False"
+                                Text="{Binding FontSearchPlaceholder}"
+                                Visibility="{Binding FontSearchText, Converter={StaticResource EmptyToVisibility}}" />
+                        </Grid>
+                        <ListBox
+                            MaxHeight="280"
+                            Padding="0,0,12,0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ItemContainerStyle="{StaticResource RowContainerStyle}"
+                            ItemsSource="{Binding FilteredFonts}"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Button
+                                        Command="{Binding DataContext.SelectFontCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}"
+                                        Style="{StaticResource ColorSchemeItemButtonStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontFamily="{Binding Name}"
+                                                FontSize="12"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <controls:PackIcon
+                                                Grid.Column="1"
                                                 Width="12"
                                                 Height="12"
                                                 Margin="6,0,0,0"

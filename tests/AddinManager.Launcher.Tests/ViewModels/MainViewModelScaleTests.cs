@@ -85,6 +85,7 @@ public sealed class MainViewModelScaleTests
     private static MainViewModel NewModel(FakeAppScaleService scale) => new(
         new ColorSchemeService(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "color-scheme.txt")),
         new ThemeService(static () => false, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "theme.txt")),
+        new AddinManager.Fonts.FontSettingsService(string.Empty),
         new FakeLocalizationService(),
         scale,
         TestLocalization.For<MainViewModel>(),

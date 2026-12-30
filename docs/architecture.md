@@ -25,11 +25,11 @@ This document records stable architectural rules. Implementation details belong 
 - Product-wide names and destinations (vendor, product directory, GitHub URLs, MSI asset, mutex/event names) live in `ProductIdentity` in `AddinManager.Core.Abstractions`. The launcher references Core normally; the build pipeline and installer compile the same file by source link because they are separate build units. Each module composes its own file-system paths from those segments.
 - Dialogs are transient and created through `IDialogService`; composition registers them with `AddDialog<TViewModel, TView>()` (transient view model and view plus a `Func<TView>` factory), and views use `DialogResultBehavior` and bindings instead of code-behind state.
 
-## Color schemes
+## Color schemes and fonts
 
 - `ThemeService` stores the theme mode (`System`/`Light`/`Dark`) in `theme.txt`; `IColorSchemeService` / `ColorSchemeService` stores the selected scheme identifier in `color-scheme.txt`, falling back to a legacy `theme.txt` that holds a known scheme id. A failed write keeps the in-memory choice.
 - Each scheme in `ColorSchemeCatalog` has both a light and a dark palette assembled from core colors by one palette builder, so every scheme has the same token set and follows the selected theme mode. Display names are localized resources. `MainWindow` resolves `Current.Resolve(themeService.IsDark)`, applies the palette dictionary and re-applies it when the window reports a system theme change; previews are refreshed for the new mode. Consumers use `DynamicResource`; the palette dictionary is rebuilt as one whole dictionary on change.
-- The system mode is read from the registry. Missing or invalid settings fall back to the `natural` scheme and the `System` theme mode.
+- `AddinManager.Fonts` owns `IFontSettingsService` / `FontSettingsService` (interface and code font families persisted in `fonts.json`); `AddinManager.Fonts.Wpf` owns the installed font catalog and applies the `AppFontFamily` and `MonoFontFamily` resources. The font picker lists the installed fonts for the interface or code target. The system mode is read from the registry; missing or invalid settings fall back to Natural and the default fonts.
 
 ## Interface scale
 
@@ -41,7 +41,7 @@ This document records stable architectural rules. Implementation details belong 
 
 ## Styles
 
-- `AddinManager.Styling.Wpf` owns the reusable WPF visual layer: control styles in `Styles/` (`Buttons.xaml`, `Toggles.xaml`, `Inputs.xaml`, `Tooltips.xaml`, `Menus.xaml`, `Notifications.xaml`, `Windows.xaml`, `Icons.xaml`, `Lists.xaml`, `ScrollBars.xaml`), icon templates in `Resources/Icons.xaml` and the `PackIcon` control. Launcher `App.xaml` merges those dictionaries once by pack URI; views must not duplicate them. View-specific behavior goes into a small local `BasedOn` style (`OptionToggleStyle`, `OptionButtonStyle`), never into a full copy. Style dictionaries consume color scheme tokens (`Theming.Wpf`) and `AppScaleTransform` via `DynamicResource`; they do not reference launcher types. The monospace font is the shared `MonoFontFamily` resource.
+- `AddinManager.Styling.Wpf` owns the reusable WPF visual layer: control styles in `Styles/` (`Buttons.xaml`, `Toggles.xaml`, `Inputs.xaml`, `Tooltips.xaml`, `Menus.xaml`, `Notifications.xaml`, `Windows.xaml`, `Icons.xaml`, `Lists.xaml`, `ScrollBars.xaml`), icon templates in `Resources/Icons.xaml` and the `PackIcon` control. Launcher `App.xaml` merges those dictionaries once by pack URI; views must not duplicate them. View-specific behavior goes into a small local `BasedOn` style (`OptionToggleStyle`, `OptionButtonStyle`), never into a full copy. Style dictionaries consume color scheme tokens (`Theming.Wpf`), `AppFontFamily`, `MonoFontFamily` (`Fonts.Wpf`) and `AppScaleTransform` via `DynamicResource`; they do not reference launcher types.
 - `WarningCardStyle` in `AddinManager.Styling.Wpf/Styles/Notifications.xaml` is the only warning/error card geometry; views set only their local `Margin`/`Padding`/`CornerRadius`/`Visibility`. Colours come from the color scheme tokens (`ErrorBrush`, `WarningIconBrush`, `CaptionCloseHoverBrush`, `WarningBackgroundBrush`, `WarningBorderBrush`).
 
 ## Localization

@@ -118,6 +118,27 @@
   <data name="ColorSchemeName_cursor" xml:space="preserve">
     <value>Cursor</value>
   </data>
+  <data name="FontSearchPlaceholder" xml:space="preserve">
+    <value>Search fonts</value>
+  </data>
+  <data name="FontChangedToast" xml:space="preserve">
+    <value>Font: {0}</value>
+  </data>
+  <data name="FontSettingsTooltip" xml:space="preserve">
+    <value>Fonts</value>
+  </data>
+  <data name="InterfaceFontLabel" xml:space="preserve">
+    <value>Interface font</value>
+  </data>
+  <data name="InterfaceFontDescription" xml:space="preserve">
+    <value>Font used across the interface</value>
+  </data>
+  <data name="CodeFontLabel" xml:space="preserve">
+    <value>Code font</value>
+  </data>
+  <data name="CodeFontDescription" xml:space="preserve">
+    <value>Font used in code blocks</value>
+  </data>
   <data name="LanguageButtonTooltip" xml:space="preserve">
     <value>Language: {0}</value>
   </data>

@@ -27,6 +27,24 @@ public sealed class DesignMainViewModel
     ];
     public IReadOnlyList<ColorSchemeOptionViewModel> FilteredColorSchemes => ColorSchemeOptions;
     public bool IsColorSchemePickerOpen { get; set; }
+    public string FontSettingsTooltip { get; set; } = "Шрифты";
+    public string FontSearchPlaceholder { get; set; } = "Поиск шрифтов";
+    public string FontSearchText { get; set; } = string.Empty;
+    public IReadOnlyList<FontOptionViewModel> FilteredFonts { get; } =
+    [
+        new("Segoe UI", true),
+        new("Consolas", false),
+        new("Arial", false),
+    ];
+    public bool IsInterfaceFontTarget { get; set; } = true;
+    public bool IsCodeFontTarget { get; set; }
+    public string InterfaceFontLabel { get; set; } = "Шрифт интерфейса";
+    public string InterfaceFontDescription { get; set; } = "Настройте шрифт, используемый во всём интерфейсе";
+    public string CodeFontLabel { get; set; } = "Шрифт кода";
+    public string CodeFontDescription { get; set; } = "Настройте шрифт, используемый в блоках кода";
+    public string InterfaceFont { get; set; } = "Segoe UI";
+    public string CodeFont { get; set; } = "Consolas";
+    public bool IsFontSettingsOpen { get; set; }
     public string LanguageButtonTooltip { get; set; } = "Язык: Русский";
     public string ScaleButtonLabel { get; set; } = "100%";
     public string ScaleButtonTooltip { get; set; } = "Масштаб: 100%";
@@ -54,6 +72,8 @@ public sealed class DesignMainViewModel
     public ICommand? CycleThemeCommand { get; set; }
     public ICommand? ToggleColorSchemePickerCommand { get; set; }
     public ICommand? SelectColorSchemeCommand { get; set; }
+    public ICommand? ToggleFontSettingsCommand { get; set; }
+    public ICommand? SelectFontCommand { get; set; }
     public ICommand? CycleLanguageCommand { get; set; }
     public ICommand? DismissRevitWarningCommand { get; set; }
 }

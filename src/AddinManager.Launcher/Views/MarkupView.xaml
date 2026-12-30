@@ -135,7 +135,7 @@
             <!--
                 TextEditor.Padding (22 = 12 + 10 скроллбара) уходит во внутренний ScrollViewer
                 AvalonEdit и держит текст от нахлёста; Padding внешнего Border — только зазор
-                до скругления. Механизм — см. architecture.md, Color schemes.
+                до скругления. Механизм — см. architecture.md, Color schemes and fonts.
             -->
             <Border
                 Margin="10"

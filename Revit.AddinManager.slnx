@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AddinManager.Core/AddinManager.Core.csproj" />
+    <Project Path="src/AddinManager.Fonts/AddinManager.Fonts.csproj" />
+    <Project Path="src/AddinManager.Fonts.Wpf/AddinManager.Fonts.Wpf.csproj" />
     <Project Path="src/AddinManager.Launcher/AddinManager.Launcher.csproj" />
     <Project Path="src/AddinManager.Localization/AddinManager.Localization.csproj" />
     <Project Path="src/AddinManager.Scaling/AddinManager.Scaling.csproj" />
@@ -10,6 +12,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AddinManager.Core.Tests/AddinManager.Core.Tests.csproj" />
+    <Project Path="tests/AddinManager.Fonts.Tests/AddinManager.Fonts.Tests.csproj" />
     <Project Path="tests/AddinManager.Launcher.Tests/AddinManager.Launcher.Tests.csproj" />
     <Project Path="tests/AddinManager.Localization.Tests/AddinManager.Localization.Tests.csproj" />
     <Project Path="tests/AddinManager.Scaling.Tests/AddinManager.Scaling.Tests.csproj" />
