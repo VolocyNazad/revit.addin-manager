@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="AddinManager.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!--
       resx лежат рядом с классом и отображаются вложенными под него в Solution
       Explorer: нейтральный (английский) — под Class.cs как есть, культурный

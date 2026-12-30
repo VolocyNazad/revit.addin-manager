@@ -32,7 +32,7 @@ public sealed record WindowSettings(
 /// values fall back to defaults; a failed write keeps the in-memory choice.
 /// </summary>
 /// <param name="storagePath">The settings file, or <see langword="null"/> for in-memory use.</param>
-public sealed class WindowSettingsService(string? storagePath) : IWindowSettings
+public sealed class WindowSettingsService(string? storagePath) : IWindowSettings, IDisposable
 {
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
@@ -40,6 +40,7 @@ public sealed class WindowSettingsService(string? storagePath) : IWindowSettings
         Converters = { new JsonStringEnumConverter() },
     };
 
+    private readonly DebouncedSettingsWriter _writer = new();
     private WindowSettings _settings = Load(storagePath);
 
     /// <summary>Gets or sets the main layout.</summary>
@@ -105,21 +106,19 @@ public sealed class WindowSettingsService(string? storagePath) : IWindowSettings
         set => Update(_settings with { IsWindowMaximized = value });
     }
 
+    /// <inheritdoc />
+    public void Dispose() => _writer.Dispose();
+
     private void Update(WindowSettings next)
     {
         if (next == _settings) return;
         _settings = next;
-        Save();
-    }
-
-    private void Save()
-    {
         if (string.IsNullOrWhiteSpace(storagePath)) return;
         try
         {
             string? directory = Path.GetDirectoryName(storagePath);
             if (directory is not null) Directory.CreateDirectory(directory);
-            File.WriteAllText(storagePath, JsonSerializer.Serialize(_settings, SerializerOptions));
+            _writer.Schedule(storagePath, JsonSerializer.Serialize(_settings, SerializerOptions));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {

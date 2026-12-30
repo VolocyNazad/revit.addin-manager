@@ -104,6 +104,34 @@ public sealed class FileAddinMarkupServiceTests : IDisposable
     }
 
     [Fact]
+    public void Save_PreservesExistingUtf8Bom()
+    {
+        var root = NewRoot();
+        Directory.CreateDirectory(root);
+        var path = Path.Combine(root, "Bom.addin");
+        var bom = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+        File.WriteAllText(path, ValidXml, bom);
+        const string updated = """
+            <RevitAddIns>
+              <AddIn Type="Application">
+                <Name>BomUpdated</Name>
+                <Assembly>a.dll</Assembly>
+                <AddInId>11111111-1111-1111-1111-111111111111</AddInId>
+                <FullClassName>A.App</FullClassName>
+              </AddIn>
+            </RevitAddIns>
+            """;
+
+        _sut.Save(FileAt(path), updated);
+
+        byte[] bytes = File.ReadAllBytes(path);
+        Assert.True(bytes.Length >= 3);
+        Assert.Equal([0xEF, 0xBB, 0xBF], bytes[..3]);
+        Assert.Equal(updated, File.ReadAllText(path));
+        Assert.Empty(Directory.GetFiles(root, "*.tmp"));
+    }
+
+    [Fact]
     public void Save_NoExistingFile_WritesWithoutBackup()
     {
         var root = NewRoot();
