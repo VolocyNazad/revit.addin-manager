@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-30
+
+### Added
+
+- The update dialog downloads `RevitAddinManager-Setup-<version>.exe` from the latest release, verifies its signature, installs the update silently and restarts the launcher with saved settings. Until code signing is configured, a temporary build switch accepts an unsigned setup after the user confirms.
+- The release ships a WPF setup bootstrapper (`RevitAddinManager-Setup-<version>.exe`) in the app's visual style: it follows the saved language, color scheme, theme, fonts and interface scale, installs the embedded MSI with one elevation prompt, offers desktop and Start menu shortcuts and launch after install, and accepts `--silent`, `--dir`, `--log` and shortcut options.
+
+### Changed
+
+- The theme mode has its own System/Light/Dark control, and a searchable localized color scheme picker with previews offers every scheme in light and dark palettes. Light and dark themes use a cooler, higher-contrast palette with dedicated borders, clearer surface layers and distinct selected-chip states, so panels and inputs no longer blend together.
+- The interface and code fonts are chosen from a searchable list of installed fonts, applied live and persisted in `fonts.json`.
+- Local and preview builds keep their `preview.N` label in MSI and Setup asset names, the Setup window and assembly metadata, while the MSI product version stays numeric and preview builds replace each other through their `ProductCode`.
+
+### Fixed
+
+- Settings, add-in files and markup saves are written atomically, recover after file watcher failures and preserve existing UTF-8 BOM markers.
+- The Russian interface translates the list sorting and grouping controls, the new-file dialog labels, the file tooltip captions and the update and setup error messages instead of leaving English labels among the Russian text.
+- A second update check started while one is already running reports that it is busy instead of starting another check.
+
 ## [1.9.0] - 2026-12-29
 
 ### Added

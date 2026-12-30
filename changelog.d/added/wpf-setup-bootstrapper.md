@@ -1,1 +1,0 @@
-Added a WPF setup bootstrapper (`RevitAddinManager-Setup-<version>.exe`) in the app's visual style that reuses the launcher's saved language, color scheme, theme, fonts, UI scale and shared control styles, installs the embedded MSI with one elevation prompt, offers shortcut and launch options, and supports `--silent`, `--dir`, `--log` and shortcut switches.
