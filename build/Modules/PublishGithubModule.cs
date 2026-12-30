@@ -22,6 +22,8 @@ public sealed class PublishGithubModule(
         string outputDirectory = Path.GetFullPath(buildOptions.Value.OutputDirectory, BuildPaths.Root);
         string installer = BuildPaths.MsiPath(outputDirectory, versioning.Version);
         File.Exists(installer).ShouldBeTrue($"MSI was not created: {installer}");
+        string setup = BuildPaths.SetupAssetPath(outputDirectory, versioning.Version);
+        File.Exists(setup).ShouldBeTrue($"Setup executable was not created: {setup}");
 
         string notesPath = BuildPaths.ReleaseNotesPath(outputDirectory, versioning.Version);
         await File.WriteAllTextAsync(
@@ -41,6 +43,7 @@ public sealed class PublishGithubModule(
             arguments.Add("--draft");
 
         arguments.Add(installer);
+        arguments.Add(setup);
         await context.Shell.Command.ExecuteCommandLineTool(
             new GenericCommandLineToolOptions("gh") { Arguments = arguments },
             new CommandExecutionOptions { WorkingDirectory = BuildPaths.Root },

@@ -24,7 +24,8 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
   that references the product projects directly to measure hot paths; not part of the root
   solution or CI
 - `installer/` — separate solution (`Revit.AddinManager.Installer.slnx`) with the
-  WixSharp MSI generator: builds exactly one per-machine MSI for the launcher
+  WixSharp MSI generator and the WPF setup bootstrapper: builds one per-machine MSI and the
+  `RevitAddinManager-Setup-<version>.exe` wrapper that embeds the MSI
 - `build/` — separate solution (`Revit.AddinManager.Build.slnx`) with the ModularPipelines
   release pipeline (compile the launcher, pack the MSI, publish the GitHub release)
 - `docs/` — contributor documentation and policies
@@ -71,7 +72,10 @@ Detailed behavior is defined in [FEATURES.md](FEATURES.md).
   (`benchmark/`, `installer/` and `build/` manage their own package versions separately)
 - `GenerateDocumentationFile` with `CS1591` as error (tests exempt)
 - Installer: **WixSharp** (`WixSharp.Core`/`WixSharp.Msi.Core`, `WixToolset.UI.wixext`)
-  over the WiX 6 toolset (`dotnet tool install --global wix`); one MSI per product version
+  over the WiX 6 toolset (`dotnet tool install --global wix`); one MSI per product version, wrapped
+  by a WPF setup bootstrapper (`CommunityToolkit.Mvvm`, `Microsoft.Extensions.DependencyInjection`)
+  that source-links the launcher's theming, fonts, settings locator and control styles, follows
+  the saved language/palette/theme/font/scale, and calls `msiexec` silently
 - Release pipeline: **ModularPipelines** (+`ModularPipelines.DotNet/Git`, `Shouldly`);
   details in `build/README.md`
 

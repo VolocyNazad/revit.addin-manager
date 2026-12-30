@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Revit.AddinManager.Setup</RootNamespace>
+    <AssemblyName>Revit.AddinManager.Setup</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\src\AddinManager.Launcher\Resources\Icon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\AddinManager.Core\Abstractions\ProductIdentity.cs" Link="ProductIdentity.cs" />
+    <Compile Include="..\..\src\AddinManager.Theming\AppTheme.cs" Link="Theming\AppTheme.cs" />
+    <Compile Include="..\..\src\AddinManager.Theming\ColorSchemeCatalog.cs" Link="Theming\ColorSchemeCatalog.cs" />
+    <Compile Include="..\..\src\AddinManager.Theming\ColorSchemeDefinition.cs" Link="Theming\ColorSchemeDefinition.cs" />
+    <Compile Include="..\..\src\AddinManager.Theming\ColorSchemePalette.cs" Link="Theming\ColorSchemePalette.cs" />
+    <Compile Include="..\..\src\AddinManager.Theming\ThemeService.cs" Link="Theming\ThemeService.cs" />
+    <Compile Include="..\..\src\AddinManager.Theming\Abstractions\IThemeService.cs" Link="Theming\IThemeService.cs" />
+    <Compile Include="..\..\src\AddinManager.Theming.Wpf\ColorSchemeDictionaries.cs" Link="Theming\ColorSchemeDictionaries.cs" />
+    <Compile Include="..\..\src\AddinManager.Fonts\FontSettingsService.cs" Link="Fonts\FontSettingsService.cs" />
+    <Compile Include="..\..\src\AddinManager.Fonts\Abstractions\IFontSettingsService.cs" Link="Fonts\IFontSettingsService.cs" />
+    <Compile Include="..\..\src\AddinManager.Fonts.Wpf\FontResourceApplier.cs" Link="Fonts\FontResourceApplier.cs" />
+    <Compile Include="..\..\src\AddinManager.Launcher\Services\SettingsLocator.cs" Link="Services\SettingsLocator.cs" />
+    <Resource Include="..\..\src\AddinManager.Launcher\Resources\Icon.ico" Link="Resources\Icon.ico" />
+    <Resource Include="..\..\src\AddinManager.Launcher\Resources\Icon.png" Link="Resources\Icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--  Общие стили лаунчера: те же кнопки, переключатели, карточки и окна, что у основного приложения.  -->
+    <Page Include="..\..\src\AddinManager.Styling.Wpf\Styles\Buttons.xaml" Link="Styles\Buttons.xaml" />
+    <Page Include="..\..\src\AddinManager.Styling.Wpf\Styles\Toggles.xaml" Link="Styles\Toggles.xaml" />
+    <Page Include="..\..\src\AddinManager.Styling.Wpf\Styles\Inputs.xaml" Link="Styles\Inputs.xaml" />
+    <Page Include="..\..\src\AddinManager.Styling.Wpf\Styles\Windows.xaml" Link="Styles\Windows.xaml" />
+    <Page Include="..\..\src\AddinManager.Styling.Wpf\Styles\Tooltips.xaml" Link="Styles\Tooltips.xaml" />
+    <Page Include="..\..\src\AddinManager.Styling.Wpf\Styles\Notifications.xaml" Link="Styles\Notifications.xaml" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MsiPath)' != '' and Exists('$(MsiPath)')">
+    <EmbeddedResource Include="$(MsiPath)" LogicalName="Revit.AddinManager.Setup.Resources.RevitAddinManager.msi" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Revit.AddinManager.Setup.Tests" />
+  </ItemGroup>
+
+</Project>

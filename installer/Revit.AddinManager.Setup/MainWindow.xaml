@@ -1,0 +1,261 @@
+<Window
+    x:Class="Revit.AddinManager.Setup.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="clr-namespace:Revit.AddinManager.Setup.Design"
+    xmlns:identity="clr-namespace:AddinManager.Core.Abstractions"
+    xmlns:loc="clr-namespace:Revit.AddinManager.Setup.Localization"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="Revit Addin Manager Setup"
+    Width="560"
+    Height="430"
+    Background="{DynamicResource AppBackgroundBrush}"
+    FontFamily="{DynamicResource AppFontFamily}"
+    Foreground="{DynamicResource AppForegroundBrush}"
+    Icon="pack://application:,,,/Revit.AddinManager.Setup;component/Resources/Icon.ico"
+    ResizeMode="NoResize"
+    WindowStartupLocation="CenterScreen"
+    WindowStyle="None"
+    d:DataContext="{d:DesignInstance Type=design:DesignSetupViewModel,
+                                     IsDesignTimeCreatable=True}"
+    mc:Ignorable="d">
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="40"
+            CornerRadius="8,8,8,8"
+            GlassFrameThickness="0"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Grid LayoutTransform="{DynamicResource AppScaleTransform}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Background="Transparent">
+            <StackPanel
+                Margin="12,0,0,0"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <Image
+                    Width="38"
+                    Height="38"
+                    Margin="0,4,8,0"
+                    RenderOptions.BitmapScalingMode="HighQuality"
+                    Source="pack://application:,,,/Revit.AddinManager.Setup;component/Resources/Icon.png" />
+                <TextBlock
+                    Margin="0,6,0,0"
+                    VerticalAlignment="Center"
+                    FontWeight="SemiBold"
+                    Text="{x:Static identity:ProductIdentity.DisplayName}" />
+            </StackPanel>
+            <Button
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                WindowChrome.IsHitTestVisibleInChrome="True"
+                Command="{Binding CancelCommand}"
+                Content="&#xE8BB;"
+                IsEnabled="{Binding CanClose}"
+                Style="{StaticResource CloseCaptionButton}" />
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="30,6,30,26">
+            <!--  Welcome  -->
+            <Grid Visibility="{Binding IsWelcome, Converter={StaticResource BooleanToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Text="{loc:Loc InstallHeading}" />
+                    <TextBlock
+                        Margin="0,6,0,0"
+                        Foreground="{DynamicResource MutedForegroundBrush}"
+                        Text="{Binding Subtitle}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                <Border
+                    Grid.Row="1"
+                    Margin="0,20,0,20"
+                    Padding="18,14"
+                    Background="{DynamicResource SectionSurfaceBrush}"
+                    BorderBrush="{DynamicResource SectionBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock
+                            FontSize="11"
+                            Foreground="{DynamicResource MutedForegroundBrush}"
+                            Text="{loc:Loc InstallLocationLabel}" />
+                        <TextBlock
+                            Margin="0,4,0,14"
+                            Text="{Binding InstallDirectory}"
+                            TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding DesktopShortcut}"
+                                Style="{StaticResource ToggleSwitchStyle}" />
+                            <TextBlock
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="{loc:Loc DesktopShortcutLabel}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                            <CheckBox
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding StartMenuShortcut}"
+                                Style="{StaticResource ToggleSwitchStyle}" />
+                            <TextBlock
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="{loc:Loc StartMenuShortcutLabel}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <StackPanel
+                    Grid.Row="2"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        Command="{Binding CancelCommand}"
+                        Content="{loc:Loc CancelButton}"
+                        IsCancel="True"
+                        Style="{StaticResource EditorButtonStyle}" />
+                    <Button
+                        Margin="6,0,0,0"
+                        Command="{Binding InstallCommand}"
+                        Content="{loc:Loc InstallButton}"
+                        IsDefault="True"
+                        Style="{StaticResource EditorButtonStyle}" />
+                </StackPanel>
+            </Grid>
+
+            <!--  Installing  -->
+            <Grid Visibility="{Binding IsInstalling, Converter={StaticResource BooleanToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Text="{loc:Loc InstallingHeading}" />
+                    <TextBlock
+                        Margin="0,6,0,0"
+                        Foreground="{DynamicResource MutedForegroundBrush}"
+                        Text="{loc:Loc InstallingSubtitle}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                    <ProgressBar
+                        Height="6"
+                        Foreground="{DynamicResource AccentBrush}"
+                        IsIndeterminate="True"
+                        Maximum="100" />
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        Foreground="{DynamicResource MutedForegroundBrush}"
+                        Text="{Binding StatusText}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+
+            <!--  Finished  -->
+            <Grid Visibility="{Binding IsFinished, Converter={StaticResource BooleanToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Text="{loc:Loc InstalledHeading}" />
+                    <TextBlock
+                        Margin="0,6,0,0"
+                        Foreground="{DynamicResource MutedForegroundBrush}"
+                        Text="{loc:Loc InstalledSubtitle}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" VerticalAlignment="Center" Orientation="Horizontal">
+                    <CheckBox
+                        VerticalAlignment="Center"
+                        IsChecked="{Binding LaunchAfterInstall}"
+                        Style="{StaticResource ToggleSwitchStyle}" />
+                    <TextBlock
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        Text="{loc:Loc LaunchCheckbox}" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Row="2"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        Command="{Binding FinishCommand}"
+                        Content="{loc:Loc FinishButton}"
+                        IsDefault="True"
+                        Style="{StaticResource EditorButtonStyle}" />
+                </StackPanel>
+            </Grid>
+
+            <!--  Failed  -->
+            <Grid Visibility="{Binding IsFailed, Converter={StaticResource BooleanToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Text="{loc:Loc FailedHeading}" />
+                    <TextBlock
+                        Margin="0,10,0,0"
+                        Foreground="{DynamicResource ErrorBrush}"
+                        Text="{Binding ErrorMessage}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                <Border
+                    Grid.Row="1"
+                    Margin="0,18,0,18"
+                    Padding="14,10"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource SectionSurfaceBrush}"
+                    BorderBrush="{DynamicResource SectionBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <StackPanel>
+                        <TextBlock
+                            FontSize="11"
+                            Foreground="{DynamicResource MutedForegroundBrush}"
+                            Text="{loc:Loc SetupLogLabel}" />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            Text="{Binding LogPath}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <StackPanel
+                    Grid.Row="2"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+                    <Button
+                        Command="{Binding CancelCommand}"
+                        Content="{loc:Loc CloseButton}"
+                        IsDefault="True"
+                        Style="{StaticResource EditorButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
