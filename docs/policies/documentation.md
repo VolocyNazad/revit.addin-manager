@@ -67,6 +67,8 @@ policy rule.
 ## Documentation language
 
 - Policies and contributor guides are written in English.
+- XML documentation comments in code are written in Russian; identifiers, XML tags and technical
+  terms stay unchanged.
 - User documentation is bilingual: English pages live under `wiki/` and their Russian counterparts
   under `wiki/ru/`, and both copies change together.
 - The [wiki writing guide](../wiki/README.md) owns the page workflow; the [wiki policy](wiki.md) owns
