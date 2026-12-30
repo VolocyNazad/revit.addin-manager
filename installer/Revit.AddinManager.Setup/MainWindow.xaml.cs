@@ -2,10 +2,10 @@ using System.Windows;
 
 namespace Revit.AddinManager.Setup;
 
-/// <summary>The setup window; its state lives in the view model.</summary>
+/// <summary>Окно установщика; его состояние хранится в модели представления.</summary>
 public partial class MainWindow
 {
-    /// <summary>Initializes the window from XAML.</summary>
+    /// <summary>Инициализирует окно из XAML.</summary>
     public MainWindow()
     {
         InitializeComponent();

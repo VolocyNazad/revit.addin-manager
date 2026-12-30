@@ -1,8 +1,8 @@
 namespace AddinManager.Core.Storage;
 
 /// <summary>
-/// Filesystem layout of the Revit add-in folders and the disabled-folder rule, shared by the store,
-/// the change watcher and the name normalization so one place owns the paths.
+/// Файловая структура папок плагинов Revit и правило папки отключённых, общие для хранилища,
+/// наблюдателя изменений и нормализации имён, чтобы пути определялись в одном месте.
 /// </summary>
 internal static class AddinFolderLayout
 {
@@ -10,17 +10,17 @@ internal static class AddinFolderLayout
     internal const string AddinFilePattern = "*.addin";
     internal const string AddinFileExtension = ".addin";
 
-    /// <summary>Builds the version-independent add-ins root under a user or machine base directory.</summary>
+    /// <summary>Строит не зависящий от версии корень плагинов внутри пользовательского или машинного базового каталога.</summary>
     internal static string GetAddinsRoot(string baseDirectory) =>
         Path.Combine(baseDirectory, "Autodesk", "Revit", "Addins");
 
-    /// <summary>Builds the Revit-version folder under a user or machine base directory.</summary>
+    /// <summary>Строит папку версии Revit внутри пользовательского или машинного базового каталога.</summary>
     internal static string GetVersionRoot(string baseDirectory, string version) =>
         Path.Combine(GetAddinsRoot(baseDirectory), version);
 
     /// <summary>
-    /// Returns the folder that holds the file for the requested state: the version folder itself for
-    /// an enabled file, its <c>disabled/</c> child otherwise.
+    /// Возвращает папку, содержащую файл для запрошенного состояния: саму папку версии для
+    /// включённого файла, в противном случае её дочернюю <c>disabled/</c>.
     /// </summary>
     internal static string GetFileFolder(string versionRoot, bool enabled) =>
         enabled ? versionRoot : Path.Combine(versionRoot, DisabledFolderName);

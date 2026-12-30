@@ -8,7 +8,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures entry filtering in the entries zone.</summary>
+/// <summary>Измеряет фильтрацию записей в зоне записей.</summary>
 public class EntriesViewModelBenchmarks
 {
     private readonly string[] _queries = ["Assembly", "Command", "Vendor1", "zzz", "Vendor.Plugin42"];

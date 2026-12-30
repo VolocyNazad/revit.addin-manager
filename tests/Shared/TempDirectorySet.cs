@@ -3,15 +3,15 @@ using System.IO;
 namespace AddinManager.Testing;
 
 /// <summary>
-/// Registers temporary directories created by a test and deletes them on dispose, so every test
-/// project cleans up the same way. Shared through the linked sources in <c>tests/Shared</c>.
+/// Регистрирует временные каталоги, созданные тестом, и удаляет их при освобождении, чтобы каждый
+/// тестовый проект убирал за собой одинаково. Общий доступ через связанные исходники в <c>tests/Shared</c>.
 /// </summary>
 public sealed class TempDirectorySet : IDisposable
 {
     private readonly List<string> _roots = [];
 
-    /// <summary>Creates a unique temporary directory path and registers it for cleanup.</summary>
-    /// <returns>The directory path; the caller creates the directory when it is actually needed.</returns>
+    /// <summary>Создаёт уникальный путь временного каталога и регистрирует его для очистки.</summary>
+    /// <returns>Путь к каталогу; вызывающий код создаёт каталог, когда он действительно нужен.</returns>
     public string Create()
     {
         string root = Path.Combine(Path.GetTempPath(), "AddinManagerTests-" + Guid.NewGuid());
@@ -19,7 +19,7 @@ public sealed class TempDirectorySet : IDisposable
         return root;
     }
 
-    /// <summary>Deletes every registered directory; a directory that cannot be deleted is not a test failure.</summary>
+    /// <summary>Удаляет все зарегистрированные каталоги; каталог, который не удалось удалить, не считается провалом теста.</summary>
     public void Dispose()
     {
         foreach (string root in _roots)

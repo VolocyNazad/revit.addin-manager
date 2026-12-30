@@ -1,9 +1,9 @@
 namespace Revit.AddinManager.Setup.Abstractions;
 
-/// <summary>Closes running copies of the launcher before the MSI replaces its files.</summary>
+/// <summary>Закрывает запущенные экземпляры лаунчера перед заменой его файлов MSI-пакетом.</summary>
 public interface IRunningApplicationCloser
 {
-    /// <summary>Asks running copies to close and ends any that remain.</summary>
-    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <summary>Просит запущенные экземпляры закрыться и завершает оставшиеся.</summary>
+    /// <param name="cancellationToken">Токен отмены.</param>
     Task CloseAsync(CancellationToken cancellationToken);
 }

@@ -4,18 +4,18 @@ using AddinManager.Fonts.Abstractions;
 
 namespace AddinManager.Fonts;
 
-/// <summary>Default font family names used when no custom choice is stored.</summary>
+/// <summary>Имена семейств шрифтов по умолчанию, используемые, когда пользовательский выбор не сохранён.</summary>
 public static class FontSettingsDefaults
 {
-    /// <summary>Gets the default interface font family.</summary>
+    /// <summary>Возвращает семейство шрифта интерфейса по умолчанию.</summary>
     public const string InterfaceFont = "Segoe UI";
 
-    /// <summary>Gets the default code font family.</summary>
+    /// <summary>Возвращает семейство шрифта кода по умолчанию.</summary>
     public const string CodeFont = "Consolas";
 }
 
-/// <summary>Stores the interface and code font choices in a small JSON file.</summary>
-/// <param name="storagePath">The font settings file, or <see langword="null"/>.</param>
+/// <summary>Хранит выбор шрифтов интерфейса и кода в небольшом JSON-файле.</summary>
+/// <param name="storagePath">Файл настроек шрифтов или <see langword="null"/>.</param>
 public sealed class FontSettingsService(string? storagePath) : IFontSettingsService
 {
     private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };

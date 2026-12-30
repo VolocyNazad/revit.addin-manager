@@ -1,15 +1,15 @@
 namespace AddinManager.Theming.Abstractions;
 
-/// <summary>Stores the selected color scheme.</summary>
+/// <summary>Хранит выбранную цветовую схему.</summary>
 public interface IColorSchemeService
 {
-    /// <summary>Gets the selected color scheme.</summary>
+    /// <summary>Возвращает выбранную цветовую схему.</summary>
     ColorSchemeDefinition Current { get; }
 
-    /// <summary>Gets the identifier of the selected color scheme.</summary>
+    /// <summary>Возвращает идентификатор выбранной цветовой схемы.</summary>
     string CurrentId { get; }
 
-    /// <summary>Selects and persists a color scheme.</summary>
-    /// <param name="schemeId">The scheme identifier.</param>
+    /// <summary>Выбирает и сохраняет цветовую схему.</summary>
+    /// <param name="schemeId">Идентификатор схемы.</param>
     void SetScheme(string schemeId);
 }

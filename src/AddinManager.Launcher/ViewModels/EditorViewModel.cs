@@ -35,7 +35,7 @@ public sealed partial class EditorViewModel : ObservableObject
     /// <param name="fileSelection">Выбор файла — источник имени и мета-строки в заголовке.</param>
     /// <param name="activePane">Видимая панель с сохранением для режима (см. корень композиции).</param>
     /// <param name="dirtyState">Общее состояние правок для списка перед переносом файла.</param>
-    /// <param name="windowSettings">Persists the editor mode and split fraction.</param>
+    /// <param name="windowSettings">Сохраняет режим редактора и долю разделителя.</param>
     public EditorViewModel(
         ILocalizationService localizationService,
         IStringLocalizer<EditorViewModel> localizer,

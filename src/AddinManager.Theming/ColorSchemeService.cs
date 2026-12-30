@@ -3,11 +3,11 @@ using AddinManager.Theming.Abstractions;
 
 namespace AddinManager.Theming;
 
-/// <summary>Stores the selected color scheme identifier.</summary>
-/// <param name="storagePath">The color scheme preference file, or <see langword="null"/>.</param>
+/// <summary>Хранит идентификатор выбранной цветовой схемы.</summary>
+/// <param name="storagePath">Файл предпочтений цветовой схемы или <see langword="null"/>.</param>
 /// <param name="legacyStoragePath">
-/// An optional older preference file that may still hold a color scheme identifier, for example
-/// after the theme mode and color scheme storage were split.
+/// Необязательный старый файл предпочтений, который может по-прежнему содержать идентификатор цветовой схемы, например
+/// после разделения хранилищ режима темы и цветовой схемы.
 /// </param>
 public sealed class ColorSchemeService(string? storagePath, string? legacyStoragePath = null) : IColorSchemeService
 {

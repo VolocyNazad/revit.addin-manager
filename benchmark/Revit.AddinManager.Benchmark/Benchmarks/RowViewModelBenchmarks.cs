@@ -8,7 +8,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures warning recalculation and row construction during list refresh.</summary>
+/// <summary>Измеряет пересчёт предупреждений и построение строк при обновлении списка.</summary>
 public class RowViewModelBenchmarks
 {
     private static readonly IReadOnlySet<Guid> NoDuplicates = new HashSet<Guid>();

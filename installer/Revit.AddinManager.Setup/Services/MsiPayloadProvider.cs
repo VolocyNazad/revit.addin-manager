@@ -8,7 +8,7 @@ using Revit.AddinManager.Setup.Models;
 
 namespace Revit.AddinManager.Setup.Services;
 
-/// <summary>Extracts the MSI embedded into the setup executable, or uses an explicit path.</summary>
+/// <summary>Извлекает MSI-пакет, встроенный в исполняемый файл установщика, или использует явный путь.</summary>
 public sealed class MsiPayloadProvider : IMsiPayloadProvider
 {
     private const string EmbeddedMsiResourceName = "Revit.AddinManager.Setup.Resources.RevitAddinManager.msi";

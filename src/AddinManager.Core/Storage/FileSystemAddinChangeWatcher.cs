@@ -207,8 +207,8 @@ public sealed class FileSystemAddinChangeWatcher : IAddinChangeWatcher
 
     private void OnError(object sender, ErrorEventArgs e) => HandleWatcherError(e.GetException());
 
-    /// <summary>Logs a watcher failure and recreates every watcher so change tracking recovers.</summary>
-    /// <param name="exception">The watcher error, or <see langword="null"/>.</param>
+    /// <summary>Логирует ошибку наблюдателя и пересоздаёт все наблюдатели, чтобы слежение за изменениями восстановилось.</summary>
+    /// <param name="exception">Ошибка наблюдателя или <see langword="null"/>.</param>
     internal void HandleWatcherError(Exception? exception)
     {
         _logger.LogWarning(exception, "Watch: FileSystemWatcher сообщил об ошибке, пересоздаём наблюдатели");

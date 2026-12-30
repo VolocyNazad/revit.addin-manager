@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace AddinManager.Theming;
 
-/// <summary>All color tokens that make up one color scheme palette.</summary>
+/// <summary>Все цветовые токены, составляющие палитру одной цветовой схемы.</summary>
 public sealed record ColorSchemePalette(
     bool IsDark,
     string AppBackground,
@@ -37,14 +37,14 @@ public sealed record ColorSchemePalette(
     string MarkupAttributeValue,
     string MarkupMeta)
 {
-    /// <summary>Gets the preview tile background color.</summary>
+    /// <summary>Возвращает цвет фона плитки предпросмотра.</summary>
     public string PreviewBackground => AppBackground;
 
-    /// <summary>Gets the preview accent strip color.</summary>
+    /// <summary>Возвращает цвет акцентной полосы предпросмотра.</summary>
     public string PreviewAccent => Accent;
 }
 
-/// <summary>Builds consistent palettes from a compact set of core colors.</summary>
+/// <summary>Строит согласованные палитры из компактного набора основных цветов.</summary>
 internal static class ColorSchemePaletteBuilder
 {
     internal static ColorSchemePalette Create(

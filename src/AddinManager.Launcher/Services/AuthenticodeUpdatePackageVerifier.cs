@@ -4,7 +4,7 @@ using AddinManager.Launcher.Abstractions.Services;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Verifies a downloaded setup executable through WinVerifyTrust (Authenticode).</summary>
+/// <summary>Проверяет скачанный установочный файл через WinVerifyTrust (Authenticode).</summary>
 public sealed class AuthenticodeUpdatePackageVerifier : IUpdatePackageVerifier
 {
     private static readonly Guid WinTrustActionGenericVerifyV2 = new("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");

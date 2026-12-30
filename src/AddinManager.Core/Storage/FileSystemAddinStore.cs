@@ -357,8 +357,8 @@ public sealed class FileSystemAddinStore : IAddinStore
     }
 
     /// <summary>
-    /// Rejects a disk mutation while Revit runs: the log line and the exception carry the same
-    /// operation context as the former per-method copies.
+    /// Отклоняет изменение на диске, пока запущен Revit: строка лога и исключение несут тот же
+    /// контекст операции, что и прежние копии в каждом методе.
     /// </summary>
     private void ThrowIfRevitRunning(string operation, string fileName, AddinScope scope, string version)
     {
@@ -372,8 +372,8 @@ public sealed class FileSystemAddinStore : IAddinStore
     }
 
     /// <summary>
-    /// Same refusal for a mutation that addresses a bare path and therefore has no scope/version
-    /// context (see <see cref="Restore"/>).
+    /// Тот же отказ для изменения, которое адресует голый путь и поэтому не имеет контекста
+    /// области и версии (см. <see cref="Restore"/>).
     /// </summary>
     private void ThrowIfRevitRunning(string operation, string fileName)
     {

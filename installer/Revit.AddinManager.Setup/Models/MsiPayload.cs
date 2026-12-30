@@ -1,21 +1,21 @@
 using System.IO;
 namespace Revit.AddinManager.Setup.Models;
 
-/// <summary>An MSI file ready for msiexec, optionally extracted into a temporary directory.</summary>
+/// <summary>MSI-файл, готовый для msiexec, при необходимости извлечённый во временный каталог.</summary>
 public sealed class MsiPayload : IDisposable
 {
     private readonly string? _temporaryDirectory;
 
-    /// <summary>Creates a payload lease for the given MSI path.</summary>
-    /// <param name="msiPath">The MSI file path.</param>
-    /// <param name="temporaryDirectory">The temporary directory to delete on dispose, if any.</param>
+    /// <summary>Создаёт объект владения пакетом для указанного пути к MSI-файлу.</summary>
+    /// <param name="msiPath">Путь к MSI-файлу.</param>
+    /// <param name="temporaryDirectory">Временный каталог для удаления при освобождении, если он есть.</param>
     public MsiPayload(string msiPath, string? temporaryDirectory)
     {
         MsiPath = msiPath;
         _temporaryDirectory = temporaryDirectory;
     }
 
-    /// <summary>Gets the MSI file path.</summary>
+    /// <summary>Получает путь к MSI-файлу.</summary>
     public string MsiPath { get; }
 
     /// <inheritdoc />

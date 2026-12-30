@@ -6,7 +6,7 @@ using Revit.AddinManager.Setup.Models;
 
 namespace Revit.AddinManager.Setup.ViewModels;
 
-/// <summary>The state and commands of the setup window.</summary>
+/// <summary>Состояние и команды окна установщика.</summary>
 public partial class SetupViewModel : ObservableObject
 {
     private readonly ISetupService _setupService;
@@ -14,11 +14,11 @@ public partial class SetupViewModel : ObservableObject
     private readonly ISetupLog _log;
     private readonly string? _msiPath;
 
-    /// <summary>Creates the view model for one installation run.</summary>
-    /// <param name="setupService">Runs the installation.</param>
-    /// <param name="launcher">Starts the installed launcher.</param>
-    /// <param name="log">The setup log.</param>
-    /// <param name="options">The choices to show initially.</param>
+    /// <summary>Создаёт модель представления для одного запуска установки.</summary>
+    /// <param name="setupService">Выполняет установку.</param>
+    /// <param name="launcher">Запускает установленный лаунчер.</param>
+    /// <param name="log">Журнал установщика.</param>
+    /// <param name="options">Выборы, отображаемые изначально.</param>
     public SetupViewModel(
         ISetupService setupService,
         ILauncherProcessLauncher launcher,
@@ -35,34 +35,34 @@ public partial class SetupViewModel : ObservableObject
         _launchAfterInstall = options.LaunchAfterInstall;
     }
 
-    /// <summary>Raised when the window should close.</summary>
+    /// <summary>Возникает, когда окно должно закрыться.</summary>
     public event EventHandler? CloseRequested;
 
-    /// <summary>Gets the setup product version.</summary>
+    /// <summary>Получает версию продукта установщика.</summary>
     public string VersionText => SetupInfo.Version;
 
-    /// <summary>Gets the welcome page subtitle.</summary>
+    /// <summary>Получает подзаголовок страницы приветствия.</summary>
     public string Subtitle => string.Format(SetupStrings.Get("SubtitleFormat"), VersionText);
 
-    /// <summary>Gets the installation directory passed to the MSI.</summary>
+    /// <summary>Получает каталог установки, передаваемый MSI-пакету.</summary>
     public string InstallDirectory { get; }
 
-    /// <summary>Gets the setup log path shown on the failure page.</summary>
+    /// <summary>Получает путь к журналу установщика, отображаемый на странице ошибки.</summary>
     public string LogPath => _log.Path;
 
-    /// <summary>Gets whether closing the window is allowed; the installation page cannot be cancelled.</summary>
+    /// <summary>Получает, разрешено ли закрытие окна; страницу установки нельзя отменить.</summary>
     public bool CanClose => Step != SetupStep.Installing;
 
-    /// <summary>Gets whether the welcome page is visible.</summary>
+    /// <summary>Получает, видна ли страница приветствия.</summary>
     public bool IsWelcome => Step == SetupStep.Welcome;
 
-    /// <summary>Gets whether the progress page is visible.</summary>
+    /// <summary>Получает, видна ли страница выполнения.</summary>
     public bool IsInstalling => Step == SetupStep.Installing;
 
-    /// <summary>Gets whether the success page is visible.</summary>
+    /// <summary>Получает, видна ли страница успешного завершения.</summary>
     public bool IsFinished => Step == SetupStep.Finished;
 
-    /// <summary>Gets whether the failure page is visible.</summary>
+    /// <summary>Получает, видна ли страница ошибки.</summary>
     public bool IsFailed => Step == SetupStep.Failed;
 
     [ObservableProperty]
@@ -83,7 +83,7 @@ public partial class SetupViewModel : ObservableObject
     [ObservableProperty]
     private string _errorMessage = string.Empty;
 
-    /// <summary>Starts the installation and switches to the success or failure page.</summary>
+    /// <summary>Запускает установку и переключается на страницу успешного завершения или ошибки.</summary>
     [RelayCommand]
     private async Task InstallAsync()
     {
@@ -111,7 +111,7 @@ public partial class SetupViewModel : ObservableObject
         }
     }
 
-    /// <summary>Finishes the wizard, optionally starting the launcher.</summary>
+    /// <summary>Завершает мастер, при необходимости запуская лаунчер.</summary>
     [RelayCommand]
     private void Finish()
     {
@@ -130,7 +130,7 @@ public partial class SetupViewModel : ObservableObject
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Closes the window without launching the application.</summary>
+    /// <summary>Закрывает окно без запуска приложения.</summary>
     [RelayCommand(CanExecute = nameof(CanClose))]
     private void Cancel() => CloseRequested?.Invoke(this, EventArgs.Empty);
 

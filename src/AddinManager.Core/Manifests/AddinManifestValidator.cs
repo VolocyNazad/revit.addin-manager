@@ -1,43 +1,43 @@
 namespace AddinManager.Core.Manifests;
 
-/// <summary>Kinds of structural problems found in a manifest or in one of its entries.</summary>
+/// <summary>Виды структурных проблем, найденных в манифесте или в одной из его записей.</summary>
 public enum ManifestIssueKind
 {
-    /// <summary>The file has no <c>AddIn</c> entries at all.</summary>
+    /// <summary>В файле нет ни одной записи <c>AddIn</c>.</summary>
     NoEntries,
 
-    /// <summary>A required field is empty; the entry is an unfinished draft.</summary>
+    /// <summary>Обязательное поле пустое; запись — незавершённый черновик.</summary>
     EmptyRequiredValue,
 
-    /// <summary>The entry <c>Type</c> is not one of the types this application understands.</summary>
+    /// <summary>Значение <c>Type</c> записи не относится к типам, понятным этому приложению.</summary>
     UnknownEntryType,
 
-    /// <summary>The same <c>AddInId</c> appears in more than one entry of the same file.</summary>
+    /// <summary>Один и тот же <c>AddInId</c> встречается более чем в одной записи одного файла.</summary>
     DuplicateAddInIdInFile,
 }
 
-/// <summary>One structural problem: its kind plus the entry it belongs to, when there is one.</summary>
-/// <param name="Kind">What is wrong.</param>
-/// <param name="AddInId">Identifier of the affected entry, when the issue is entry-specific.</param>
-/// <param name="RawType">The unrecognized <c>Type</c> value, when the issue is an unknown type.</param>
+/// <summary>Одна структурная проблема: её вид и запись, к которой она относится, если такая есть.</summary>
+/// <param name="Kind">Что именно не так.</param>
+/// <param name="AddInId">Идентификатор затронутой записи, если проблема относится к записи.</param>
+/// <param name="RawType">Нераспознанное значение <c>Type</c>, если проблема в неизвестном типе.</param>
 public sealed record ManifestIssue(
     ManifestIssueKind Kind,
     Guid? AddInId = null,
     string? RawType = null);
 
 /// <summary>
-/// The single structural rule set of an <c>.addin</c> manifest. The parser, the list rows and the
-/// markup editor all ask this class instead of repeating the checks; empty required values are a
-/// draft warning, not a load error, and a duplicate <c>AddInId</c> keeps the file readable so the
-/// user can fix it.
+/// Единый набор структурных правил для манифеста <c>.addin</c>. Парсер, строки списка и редактор
+/// разметки спрашивают этот класс, а не повторяют проверки; пустые обязательные значения — это
+/// предупреждение черновика, а не ошибка загрузки, а дубликат <c>AddInId</c> оставляет файл
+/// читаемым, чтобы пользователь мог его исправить.
 /// </summary>
 public static class AddinManifestValidator
 {
     private static readonly IReadOnlyList<ManifestIssue> NoIssues = [];
 
-    /// <summary>Checks the whole manifest.</summary>
-    /// <param name="manifest">The parsed manifest.</param>
-    /// <returns>The issues found, in the order they are shown to the user.</returns>
+    /// <summary>Проверяет весь манифест.</summary>
+    /// <param name="manifest">Разобранный манифест.</param>
+    /// <returns>Найденные проблемы в порядке их показа пользователю.</returns>
     public static IReadOnlyList<ManifestIssue> Validate(AddinManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
@@ -55,9 +55,9 @@ public static class AddinManifestValidator
         return issues.Count == 0 ? NoIssues : issues;
     }
 
-    /// <summary>Checks one entry for its own problems (not the duplicates shared with other entries).</summary>
-    /// <param name="entry">The entry to check.</param>
-    /// <returns>The entry-specific issues; empty when the entry is complete and recognized.</returns>
+    /// <summary>Проверяет собственную запись на её проблемы (не дубликаты с другими записями).</summary>
+    /// <param name="entry">Проверяемая запись.</param>
+    /// <returns>Проблемы конкретной записи; пусто, если запись заполнена и распознана.</returns>
     public static IReadOnlyList<ManifestIssue> ValidateEntry(AddinEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -76,9 +76,9 @@ public static class AddinManifestValidator
             issues.Add(new ManifestIssue(ManifestIssueKind.UnknownEntryType, entry.AddInId, entry.RawType));
     }
 
-    /// <summary>Finds the identifiers that occur in more than one entry of the same file.</summary>
-    /// <param name="entries">The entries of one file.</param>
-    /// <returns>The duplicated identifiers.</returns>
+    /// <summary>Находит идентификаторы, встречающиеся более чем в одной записи одного файла.</summary>
+    /// <param name="entries">Записи одного файла.</param>
+    /// <returns>Продублированные идентификаторы.</returns>
     public static IReadOnlySet<Guid> FindDuplicateAddInIds(IReadOnlyCollection<AddinEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);
@@ -96,9 +96,9 @@ public static class AddinManifestValidator
         return duplicated;
     }
 
-    /// <summary>Maps a raw <c>Type</c> attribute to the entry type; an unknown value becomes <see cref="AddinEntryType.Unknown"/>.</summary>
-    /// <param name="rawType">The raw attribute value, or <see langword="null"/> when the attribute is absent.</param>
-    /// <returns>The parsed entry type.</returns>
+    /// <summary>Сопоставляет сырой атрибут <c>Type</c> с типом записи; неизвестное значение становится <see cref="AddinEntryType.Unknown"/>.</summary>
+    /// <param name="rawType">Сырое значение атрибута или <see langword="null"/>, если атрибут отсутствует.</param>
+    /// <returns>Разобранный тип записи.</returns>
     public static AddinEntryType ParseEntryType(string? rawType)
     {
         if (rawType is null)
@@ -116,9 +116,9 @@ public static class AddinManifestValidator
         return AddinEntryType.Unknown;
     }
 
-    /// <summary>Gets whether a raw <c>Type</c> value is one this application understands.</summary>
-    /// <param name="rawType">The raw attribute value.</param>
-    /// <returns><see langword="true"/> for a recognized type.</returns>
+    /// <summary>Возвращает, является ли сырое значение <c>Type</c> одним из типов, понятных этому приложению.</summary>
+    /// <param name="rawType">Сырое значение атрибута.</param>
+    /// <returns><see langword="true"/> для распознанного типа.</returns>
     public static bool IsRecognizedEntryType(string? rawType) =>
         ParseEntryType(rawType) != AddinEntryType.Unknown;
 }

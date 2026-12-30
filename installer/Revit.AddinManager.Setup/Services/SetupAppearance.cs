@@ -12,14 +12,14 @@ using Microsoft.Win32;
 
 namespace Revit.AddinManager.Setup.Services;
 
-/// <summary>Applies the launcher's saved language, palette, fonts and UI scale to the setup window.</summary>
+/// <summary>Применяет сохранённые в лаунчере язык, палитру, шрифты и масштаб интерфейса к окну установщика.</summary>
 public static class SetupAppearance
 {
     private const int MinimumScalePercent = 75;
     private const int MaximumScalePercent = 125;
 
-    /// <summary>Applies the saved appearance and returns the UI scale factor.</summary>
-    /// <returns>The scale multiplier from the launcher settings, or 1 when unavailable.</returns>
+    /// <summary>Применяет сохранённое оформление и возвращает коэффициент масштаба интерфейса.</summary>
+    /// <returns>Множитель масштаба из настроек лаунчера или 1, если он недоступен.</returns>
     public static double Apply()
     {
         string settingsDirectory = ResolveSettingsDirectory();

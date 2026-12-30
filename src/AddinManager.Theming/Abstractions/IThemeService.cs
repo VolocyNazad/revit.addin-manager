@@ -1,15 +1,15 @@
 namespace AddinManager.Theming.Abstractions;
 
-/// <summary>Stores the theme mode choice and resolves it together with the system theme flag.</summary>
+/// <summary>Хранит выбор режима темы и определяет его с учётом системного флага темы.</summary>
 public interface IThemeService
 {
-    /// <summary>Gets the selected theme mode.</summary>
+    /// <summary>Возвращает выбранный режим темы.</summary>
     AppTheme Theme { get; }
 
-    /// <summary>Gets whether the resolved mode is dark.</summary>
+    /// <summary>Возвращает значение, указывающее, является ли определённый режим тёмным.</summary>
     bool IsDark { get; }
 
-    /// <summary>Selects and persists the theme mode.</summary>
-    /// <param name="theme">The theme mode.</param>
+    /// <summary>Выбирает и сохраняет режим темы.</summary>
+    /// <param name="theme">Режим темы.</param>
     void SetTheme(AppTheme theme);
 }

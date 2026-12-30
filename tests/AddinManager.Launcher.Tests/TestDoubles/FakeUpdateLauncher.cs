@@ -2,13 +2,13 @@ using AddinManager.Launcher.Abstractions.Services;
 
 namespace AddinManager.Launcher.Tests.TestDoubles;
 
-/// <summary>Records setup paths passed to <see cref="IUpdateLauncher.Start"/>.</summary>
+/// <summary>Записывает пути установщиков, переданные в <see cref="IUpdateLauncher.Start"/>.</summary>
 public sealed class FakeUpdateLauncher : IUpdateLauncher
 {
-    /// <summary>Gets the setup paths that were started.</summary>
+    /// <summary>Возвращает пути установщиков, которые были запущены.</summary>
     public List<string> StartedPaths { get; } = [];
 
-    /// <summary>Gets or sets an optional exception thrown on start.</summary>
+    /// <summary>Получает или задаёт необязательное исключение, выбрасываемое при запуске.</summary>
     public Exception? Exception { get; set; }
 
     /// <inheritdoc />

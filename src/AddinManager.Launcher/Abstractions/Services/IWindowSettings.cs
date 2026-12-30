@@ -3,28 +3,28 @@ using AddinManager.Launcher.ViewModels;
 namespace AddinManager.Launcher.Abstractions.Services;
 
 /// <summary>
-/// Stores the launcher layout, editor mode, split fractions and window bounds between launches.
+/// Хранит раскладку лаунчера, режим редактора, доли разделения и границы окна между запусками.
 /// </summary>
 public interface IWindowSettings
 {
-    /// <summary>Gets or sets the main layout.</summary>
+    /// <summary>Возвращает или задаёт основную раскладку.</summary>
     MainLayout MainLayout { get; set; }
 
-    /// <summary>Gets or sets the editor mode.</summary>
+    /// <summary>Возвращает или задаёт режим редактора.</summary>
     EditorMode EditorMode { get; set; }
 
-    /// <summary>Gets or sets the files/editor split fraction.</summary>
+    /// <summary>Возвращает или задаёт долю разделения между списком файлов и редактором.</summary>
     double ListFraction { get; set; }
 
-    /// <summary>Gets or sets the entries/detail split fraction.</summary>
+    /// <summary>Возвращает или задаёт долю разделения между записями и деталями.</summary>
     double EntriesFraction { get; set; }
 
-    /// <summary>Gets or sets the restored window width.</summary>
+    /// <summary>Возвращает или задаёт восстановленную ширину окна.</summary>
     double WindowWidth { get; set; }
 
-    /// <summary>Gets or sets the restored window height.</summary>
+    /// <summary>Возвращает или задаёт восстановленную высоту окна.</summary>
     double WindowHeight { get; set; }
 
-    /// <summary>Gets or sets whether the window was maximized.</summary>
+    /// <summary>Возвращает или задаёт, было ли окно развёрнуто.</summary>
     bool IsWindowMaximized { get; set; }
 }

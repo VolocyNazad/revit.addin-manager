@@ -21,13 +21,13 @@ namespace AddinManager.Launcher.ViewModels;
 
 /// <summary>
 /// Подпанель формы: структурное редактирование одной записи AddIn, выбранной в
-/// <see cref="EntriesViewModel"/> (план, раздел 6 — "the active entry form covers the full
-/// .addin schema"). Какие поля показывать, решает <see cref="IManifestSchema"/> по паре
-/// (версия файла, <see cref="EntryType"/>) — план, раздел 6: "Foreign-Type fields are fully
-/// hidden (the form rebuilds per Type, no disabling)"; версийное ограничение в нашем
+/// <see cref="EntriesViewModel"/> (план, раздел 6 — «активная форма записи покрывает всю
+/// схему .addin»). Какие поля показывать, решает <see cref="IManifestSchema"/> по паре
+/// (версия файла, <see cref="EntryType"/>) — план, раздел 6: «Поля чужих типов полностью
+/// скрыты (форма перестраивается по типу, без отключения)»; версийное ограничение в нашем
 /// поддерживаемом диапазоне 2021-2027 на практике не встречается нигде, кроме файлового
 /// ManifestSettings (см. <see cref="RevitManifestSchema"/>) — тот в эту подпанель не входит, он
-/// "above the entry tabs" по плану: своя подпанель и режим (<see cref="ManifestSettingsViewModel"/>,
+/// «над вкладками записей» по плану: своя подпанель и режим (<see cref="ManifestSettingsViewModel"/>,
 /// <see cref="EditorMode.Settings"/>), а не часть формы одной записи.
 /// </summary>
 public sealed partial class FormViewModel : ObservableObject, ISavablePane
@@ -68,8 +68,8 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
     /// <param name="fileCatalog">
     /// Каталог файлов — после успешного сохранения запускает <see cref="IAddinFileCatalog.Refresh"/>,
     /// чтобы список, записи и разметка перечитали файл с диска и не разошлись с тем, что форма
-    /// только что записала (та же простота "diсk is the truth", что и остальной проект — см.
-    /// docs/architecture.md, раздел "Form zone").
+    /// только что записала (той же простоте «диск — источник истины», что и весь остальной проект — см.
+    /// docs/architecture.md, раздел «Зона формы»).
     /// </param>
     /// <param name="parser">Сериализация отредактированной записи обратно в XML файла.</param>
     /// <param name="markupService">Атомарная запись + повторная валидация всего файла.</param>
@@ -425,7 +425,7 @@ public sealed partial class FormViewModel : ObservableObject, ISavablePane
         SaveCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>Заполняет <see cref="AddInIdText"/> новым GUID (план, раздел 6 — "AddInId* (GUID + generate button)").</summary>
+    /// <summary>Заполняет <see cref="AddInIdText"/> новым GUID (план, раздел 6 — «AddInId* (GUID + кнопка генерации)»).</summary>
     [RelayCommand(CanExecute = nameof(CanGenerate))]
     private void GenerateAddInId() => AddInIdText = Guid.NewGuid().ToString();
 

@@ -4,14 +4,14 @@ using AddinManager.Localization.Abstractions;
 namespace AddinManager.Localization;
 
 /// <summary>
-/// Stores the language choice and resolves it together with the system culture.
+/// Хранит выбор языка и определяет его с учётом системной культуры.
 /// </summary>
-/// <param name="systemCulture">Returns the operating system UI culture.</param>
-/// <param name="storagePath">The language preference file, or <see langword="null"/>.</param>
+/// <param name="systemCulture">Возвращает язык интерфейса операционной системы.</param>
+/// <param name="storagePath">Файл предпочтений языка или <see langword="null"/>.</param>
 public sealed class LocalizationService(Func<CultureInfo> systemCulture, string? storagePath) : ILocalizationService
 {
-    /// <summary>Creates the service over the operating system culture and an optional file.</summary>
-    /// <param name="storagePath">The language preference file, or <see langword="null"/>.</param>
+    /// <summary>Создаёт службу на основе культуры операционной системы и необязательного файла.</summary>
+    /// <param name="storagePath">Файл предпочтений языка или <see langword="null"/>.</param>
     public LocalizationService(string? storagePath)
         : this(static () => CultureInfo.InstalledUICulture, storagePath)
     {

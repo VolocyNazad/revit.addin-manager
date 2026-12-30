@@ -3,7 +3,7 @@ using Microsoft.Win32;
 namespace AddinManager.Launcher
 {
     /// <summary>
-    /// Theme help instruments
+    /// Вспомогательные средства для темы
     /// </summary>
     internal static class ThemeHelper
     {

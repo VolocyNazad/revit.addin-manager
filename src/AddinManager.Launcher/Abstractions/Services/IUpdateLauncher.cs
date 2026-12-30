@@ -1,9 +1,9 @@
 namespace AddinManager.Launcher.Abstractions.Services;
 
-/// <summary>Starts the downloaded setup executable in silent update mode.</summary>
+/// <summary>Запускает скачанный установочный файл в режиме тихого обновления.</summary>
 public interface IUpdateLauncher
 {
-    /// <summary>Starts the setup executable with silent install and launch-after-install options.</summary>
-    /// <param name="setupPath">The verified setup executable path.</param>
+    /// <summary>Запускает установочный файл с параметрами тихой установки и запуска после установки.</summary>
+    /// <param name="setupPath">Путь к проверенному установочному файлу.</param>
     void Start(string setupPath);
 }

@@ -3,13 +3,13 @@ using AddinManager.Core.Abstractions;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Interprets update checker results and verifies trusted release links without touching the UI.</summary>
+/// <summary>Интерпретирует результаты проверки обновлений и проверяет доверенные ссылки на релизы, не затрагивая интерфейс.</summary>
 public static class UpdateResultEvaluator
 {
-    /// <summary>Evaluates one update checker result.</summary>
-    /// <param name="result">The checker result, or <see langword="null"/> when no result was produced.</param>
-    /// <param name="manualCheck">Whether the user explicitly requested the check.</param>
-    /// <returns>The outcome the launcher should present.</returns>
+    /// <summary>Оценивает результат одной проверки обновлений.</summary>
+    /// <param name="result">Результат проверки или <see langword="null"/>, если результат не был получен.</param>
+    /// <param name="manualCheck">Указал ли пользователь проверку явно.</param>
+    /// <returns>Результат, который должен показать лаунчер.</returns>
     public static UpdateOutcome Evaluate(UpdateCheckResult? result, bool manualCheck)
     {
         if (result is null)
@@ -50,10 +50,10 @@ public static class UpdateResultEvaluator
             InstallerUrl: installerUrl);
     }
 
-    /// <summary>Checks that a setup download URL points to the expected release asset of this repository.</summary>
-    /// <param name="url">The asset download address.</param>
-    /// <param name="version">The release version without the leading <c>v</c>.</param>
-    /// <returns><see langword="true"/> when the address is the trusted HTTPS setup asset for the version.</returns>
+    /// <summary>Проверяет, что URL для скачивания установщика указывает на ожидаемый ресурс релиза этого репозитория.</summary>
+    /// <param name="url">Адрес для скачивания ресурса.</param>
+    /// <param name="version">Версия релиза без ведущей <c>v</c>.</param>
+    /// <returns><see langword="true"/>, если адрес является доверенным HTTPS-ресурсом установщика для этой версии.</returns>
     public static bool IsTrustedSetupAssetUrl(string? url, string? version)
     {
         if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(version))
@@ -70,9 +70,9 @@ public static class UpdateResultEvaluator
         return string.Equals(uri.AbsolutePath, expectedPath, StringComparison.Ordinal);
     }
 
-    /// <summary>Checks that a release page URL belongs to this product's GitHub releases namespace.</summary>
-    /// <param name="url">The release page address.</param>
-    /// <returns><see langword="true"/> when the address is a trusted HTTPS release page.</returns>
+    /// <summary>Проверяет, что URL страницы релиза относится к пространству релизов GitHub этого продукта.</summary>
+    /// <param name="url">Адрес страницы релиза.</param>
+    /// <returns><see langword="true"/>, если адрес является доверенной HTTPS-страницей релиза.</returns>
     public static bool IsTrustedReleasePage(string? url)
     {
         if (string.IsNullOrWhiteSpace(url)) return false;

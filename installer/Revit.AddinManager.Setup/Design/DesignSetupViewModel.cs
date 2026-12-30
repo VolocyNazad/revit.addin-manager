@@ -2,48 +2,48 @@ using Revit.AddinManager.Setup.ViewModels;
 
 namespace Revit.AddinManager.Setup.Design;
 
-/// <summary>Design-time data for the setup window preview.</summary>
+/// <summary>Данные времени разработки для предпросмотра окна установщика.</summary>
 public sealed class DesignSetupViewModel
 {
-    /// <summary>Gets the step shown in the designer.</summary>
+    /// <summary>Получает шаг, отображаемый в конструкторе.</summary>
     public SetupStep Step { get; } = SetupStep.Welcome;
 
-    /// <summary>Gets the welcome page subtitle.</summary>
+    /// <summary>Получает подзаголовок страницы приветствия.</summary>
     public string Subtitle { get; } = "Version 1.0.0 · Pre-launch manager for Autodesk Revit .addin manifests.";
 
-    /// <summary>Gets the installation directory.</summary>
+    /// <summary>Получает каталог установки.</summary>
     public string InstallDirectory { get; } = @"C:\Program Files\VolocyNazad\Revit.AddinManager";
 
-    /// <summary>Gets the desktop shortcut choice.</summary>
+    /// <summary>Получает выбор ярлыка на рабочем столе.</summary>
     public bool DesktopShortcut { get; set; } = true;
 
-    /// <summary>Gets the Start menu shortcut choice.</summary>
+    /// <summary>Получает выбор ярлыка в меню «Пуск».</summary>
     public bool StartMenuShortcut { get; set; } = true;
 
-    /// <summary>Gets the launch-after-install choice.</summary>
+    /// <summary>Получает выбор запуска после установки.</summary>
     public bool LaunchAfterInstall { get; set; } = true;
 
-    /// <summary>Gets the progress status text.</summary>
+    /// <summary>Получает текст состояния выполнения.</summary>
     public string StatusText { get; } = "Installing files...";
 
-    /// <summary>Gets the failure message.</summary>
+    /// <summary>Получает сообщение об ошибке.</summary>
     public string ErrorMessage { get; } = "The installer exited with code 1603. See the setup log for details.";
 
-    /// <summary>Gets the setup log path.</summary>
+    /// <summary>Получает путь к журналу установщика.</summary>
     public string LogPath { get; } = @"C:\Users\User\AppData\Local\Volocy\Revit.AddinManager\logs\setup.log";
 
-    /// <summary>Gets whether the welcome page is visible.</summary>
+    /// <summary>Получает, видна ли страница приветствия.</summary>
     public bool IsWelcome => true;
 
-    /// <summary>Gets whether the progress page is visible.</summary>
+    /// <summary>Получает, видна ли страница выполнения.</summary>
     public bool IsInstalling => false;
 
-    /// <summary>Gets whether the success page is visible.</summary>
+    /// <summary>Получает, видна ли страница успешного завершения.</summary>
     public bool IsFinished => false;
 
-    /// <summary>Gets whether the failure page is visible.</summary>
+    /// <summary>Получает, видна ли страница ошибки.</summary>
     public bool IsFailed => false;
 
-    /// <summary>Gets whether closing is allowed.</summary>
+    /// <summary>Получает, разрешено ли закрытие.</summary>
     public bool CanClose => true;
 }

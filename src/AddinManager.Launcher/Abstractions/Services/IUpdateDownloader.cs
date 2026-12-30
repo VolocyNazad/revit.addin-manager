@@ -1,14 +1,14 @@
 namespace AddinManager.Launcher.Abstractions.Services;
 
-/// <summary>Downloads and verifies the setup executable of a newer release.</summary>
+/// <summary>Скачивает и проверяет установочный файл более новой версии.</summary>
 public interface IUpdateDownloader
 {
-    /// <summary>Downloads the trusted setup asset for the version and verifies its signature.</summary>
-    /// <param name="installerUrl">The trusted setup download URL.</param>
-    /// <param name="version">The release version without the leading <c>v</c>.</param>
-    /// <param name="progress">Optional progress in the 0..1 range.</param>
-    /// <param name="cancellationToken">Cancels the download.</param>
-    /// <returns>The path of the verified local setup executable.</returns>
+    /// <summary>Скачивает доверенный установочный файл для версии и проверяет его подпись.</summary>
+    /// <param name="installerUrl">Доверенный URL для скачивания установщика.</param>
+    /// <param name="version">Версия релиза без ведущей <c>v</c>.</param>
+    /// <param name="progress">Необязательный прогресс в диапазоне 0..1.</param>
+    /// <param name="cancellationToken">Отменяет скачивание.</param>
+    /// <returns>Путь к проверенному локальному установочному файлу.</returns>
     Task<string> DownloadAsync(
         string installerUrl,
         string version,

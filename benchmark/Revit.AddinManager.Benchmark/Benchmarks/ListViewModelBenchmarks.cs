@@ -8,7 +8,7 @@ using Revit.AddinManager.Benchmark.Support;
 
 namespace Revit.AddinManager.Benchmark.Benchmarks;
 
-/// <summary>Measures list filtering and bulk-selection work.</summary>
+/// <summary>Измеряет фильтрацию списка и работу массового выбора.</summary>
 public class ListViewModelBenchmarks
 {
     private readonly string[] _queries = ["Plugin", "Plugin2025", "2026", "Plugin2025-0", "zzz"];

@@ -3,15 +3,15 @@ using System.Text;
 namespace AddinManager.Core.Storage;
 
 /// <summary>
-/// Writes and copies files through a unique temporary file in the target directory so a failed
-/// operation does not leave a partially written target. Text writes preserve an existing UTF-8 BOM.
+/// Записывает и копирует файлы через уникальный временный файл в целевой папке, чтобы неудачная
+/// операция не оставила частично записанную цель. Текстовая запись сохраняет существующий UTF-8 BOM.
 /// </summary>
 public static class AtomicFile
 {
-    /// <summary>Writes text atomically, preserving the target's UTF-8 BOM and optionally a backup file.</summary>
-    /// <param name="path">The target file path.</param>
-    /// <param name="text">The complete new file text.</param>
-    /// <param name="backupPath">The previous file backup path, or <see langword="null"/>.</param>
+    /// <summary>Атомарно записывает текст, сохраняя UTF-8 BOM цели и, при необходимости, файл резервной копии.</summary>
+    /// <param name="path">Путь целевого файла.</param>
+    /// <param name="text">Полный новый текст файла.</param>
+    /// <param name="backupPath">Путь резервной копии предыдущего файла или <see langword="null"/>.</param>
     public static void WriteAllText(string path, string text, string? backupPath = null)
     {
         string? directory = Path.GetDirectoryName(path);
@@ -31,9 +31,9 @@ public static class AtomicFile
         }
     }
 
-    /// <summary>Writes bytes atomically through a unique temporary file in the target directory.</summary>
-    /// <param name="path">The target file path.</param>
-    /// <param name="content">The complete new file content.</param>
+    /// <summary>Атомарно записывает байты через уникальный временный файл в целевой папке.</summary>
+    /// <param name="path">Путь целевого файла.</param>
+    /// <param name="content">Полное новое содержимое файла.</param>
     public static void WriteAllBytes(string path, byte[] content)
     {
         string? directory = Path.GetDirectoryName(path);
@@ -52,13 +52,13 @@ public static class AtomicFile
         }
     }
 
-    /// <summary>Copies a file atomically into the target directory.</summary>
-    /// <param name="sourcePath">The source file path.</param>
-    /// <param name="targetPath">The target file path.</param>
-    /// <param name="overwrite">Whether an existing target may be replaced.</param>
+    /// <summary>Атомарно копирует файл в целевую папку.</summary>
+    /// <param name="sourcePath">Путь исходного файла.</param>
+    /// <param name="targetPath">Путь целевого файла.</param>
+    /// <param name="overwrite">Можно ли заменить существующую цель.</param>
     /// <param name="beforeCommit">
-    /// An optional action that runs after the temporary copy exists and before the target is
-    /// replaced, for example to recycle the previous target.
+    /// Необязательное действие, которое выполняется после создания временной копии и до замены цели,
+    /// например чтобы отправить предыдущую цель в корзину.
     /// </param>
     public static void Copy(string sourcePath, string targetPath, bool overwrite, Action? beforeCommit = null)
     {
@@ -81,13 +81,13 @@ public static class AtomicFile
         }
     }
 
-    /// <summary>Moves a file atomically into the target directory.</summary>
-    /// <param name="sourcePath">The source file path.</param>
-    /// <param name="targetPath">The target file path.</param>
-    /// <param name="overwrite">Whether an existing target may be replaced.</param>
+    /// <summary>Атомарно перемещает файл в целевую папку.</summary>
+    /// <param name="sourcePath">Путь исходного файла.</param>
+    /// <param name="targetPath">Путь целевого файла.</param>
+    /// <param name="overwrite">Можно ли заменить существующую цель.</param>
     /// <param name="beforeCommit">
-    /// An optional action that runs after the temporary copy exists and before the target is
-    /// replaced, for example to recycle the previous target.
+    /// Необязательное действие, которое выполняется после создания временной копии и до замены цели,
+    /// например чтобы отправить предыдущую цель в корзину.
     /// </param>
     public static void Move(string sourcePath, string targetPath, bool overwrite, Action? beforeCommit = null)
     {

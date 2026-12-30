@@ -7,7 +7,7 @@ using Revit.AddinManager.Setup.Localization;
 
 namespace Revit.AddinManager.Setup.Services;
 
-/// <summary>Starts the installed launcher executable.</summary>
+/// <summary>Запускает установленный исполняемый файл лаунчера.</summary>
 public sealed class LauncherProcessLauncher(ISetupLog log) : ILauncherProcessLauncher
 {
     /// <inheritdoc />

@@ -3,12 +3,12 @@ using System.Windows.Media;
 
 namespace AddinManager.Fonts.Wpf;
 
-/// <summary>Applies interface and code font families to the application resources.</summary>
+/// <summary>Применяет семейства шрифтов интерфейса и кода к ресурсам приложения.</summary>
 public static class FontResourceApplier
 {
-    /// <summary>Updates the dynamic font resources used by the window and styles.</summary>
-    /// <param name="interfaceFont">The interface font family name.</param>
-    /// <param name="codeFont">The code font family name.</param>
+    /// <summary>Обновляет динамические ресурсы шрифтов, используемые окном и стилями.</summary>
+    /// <param name="interfaceFont">Имя семейства шрифта интерфейса.</param>
+    /// <param name="codeFont">Имя семейства шрифта кода.</param>
     public static void Apply(string interfaceFont, string codeFont)
     {
         var app = Application.Current;

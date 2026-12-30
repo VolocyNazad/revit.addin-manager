@@ -1,9 +1,9 @@
 namespace Revit.AddinManager.Setup.Abstractions;
 
-/// <summary>Starts the installed launcher.</summary>
+/// <summary>Запускает установленный лаунчер.</summary>
 public interface ILauncherProcessLauncher
 {
-    /// <summary>Starts the launcher executable from the install directory.</summary>
-    /// <param name="installDirectory">The installation directory.</param>
+    /// <summary>Запускает исполняемый файл лаунчера из каталога установки.</summary>
+    /// <param name="installDirectory">Каталог установки.</param>
     void Launch(string installDirectory);
 }

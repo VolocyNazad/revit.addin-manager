@@ -1,8 +1,8 @@
 namespace AddinManager.Launcher.Abstractions.Services;
 
-/// <summary>Ends the launcher process after the update setup has been started.</summary>
+/// <summary>Завершает процесс лаунчера после запуска установщика обновления.</summary>
 public interface IApplicationLifetime
 {
-    /// <summary>Requests the launcher to shut down.</summary>
+    /// <summary>Запрашивает завершение работы лаунчера.</summary>
     void Shutdown();
 }

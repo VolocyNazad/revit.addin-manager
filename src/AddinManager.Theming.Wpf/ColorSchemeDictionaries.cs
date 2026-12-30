@@ -5,13 +5,13 @@ using AddinManager.Theming;
 
 namespace AddinManager.Theming.Wpf;
 
-/// <summary>Applies a color scheme palette to the application resources.</summary>
+/// <summary>Применяет палитру цветовой схемы к ресурсам приложения.</summary>
 public static class ColorSchemeDictionaries
 {
     private static ResourceDictionary? _applied;
 
-    /// <summary>Replaces the active color scheme dictionary with the given palette.</summary>
-    /// <param name="palette">The resolved palette to apply.</param>
+    /// <summary>Заменяет активный словарь цветовой схемы указанной палитрой.</summary>
+    /// <param name="palette">Определённая палитра для применения.</param>
     public static void Apply(ColorSchemePalette palette)
     {
         var app = Application.Current;

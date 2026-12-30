@@ -2,38 +2,41 @@ using System.Text.RegularExpressions;
 
 namespace AddinManager.Core.Search;
 
-/// <summary>Finds occurrences of a literal or regular-expression query in text.</summary>
+/// <summary>Находит вхождения буквального запроса или запроса-регулярного выражения в тексте.</summary>
 /// <remarks>
-/// The engine is headless and stateless: it compares strings only and never touches the file system, WPF or Revit.
-/// Searching stops after <see cref="MatchLimit"/> matches, and a regular expression is limited to
-/// <see cref="RegexTimeout"/>; both cases return the matches found before the stop. Occurrences never overlap:
-/// the next search starts after the previous match, so <c>aa</c> in <c>aaa</c> is found once.
+/// Движок не зависит от UI и не хранит состояния: он только сравнивает строки и никогда не обращается
+/// к файловой системе, WPF или Revit. Поиск останавливается после <see cref="MatchLimit"/> совпадений,
+/// а регулярное выражение ограничено <see cref="RegexTimeout"/>; в обоих случаях возвращаются
+/// совпадения, найденные до остановки. Вхождения не перекрываются: следующий поиск начинается после
+/// предыдущего совпадения, поэтому <c>aa</c> в <c>aaa</c> находится один раз.
 /// </remarks>
 public static class TextSearchEngine
 {
-    /// <summary>The maximum number of matches a single search returns.</summary>
+    /// <summary>Максимальное число совпадений, возвращаемых одним поиском.</summary>
     public const int MatchLimit = 10_000;
 
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
 
     private static readonly TextSearchResult EmptyResult = new([]);
 
-    /// <summary>Finds occurrences of <paramref name="query"/> in <paramref name="text"/>.</summary>
-    /// <param name="text">The text to search; <see langword="null"/> is treated as empty.</param>
-    /// <param name="query">The literal text or the regular expression to find; <see langword="null"/> is treated as empty.</param>
-    /// <param name="options">How to interpret the query.</param>
-    /// <returns>The matches and the reason the search stopped early, if it did.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <summary>Находит вхождения <paramref name="query"/> в <paramref name="text"/>.</summary>
+    /// <param name="text">Искомый текст; <see langword="null"/> считается пустым.</param>
+    /// <param name="query">Буквальный текст или регулярное выражение для поиска; <see langword="null"/> считается пустым.</param>
+    /// <param name="options">Как истолковывать запрос.</param>
+    /// <returns>Совпадения и причину ранней остановки поиска, если она была.</returns>
+    /// <exception cref="ArgumentNullException">Значение <paramref name="options"/> равно <see langword="null"/>.</exception>
     /// <remarks>
-    /// A <see langword="null"/>, empty or whitespace-only query returns an empty result without an error, so the caller
-    /// can run the engine on every keystroke. A literal query is compared with <see cref="StringComparison.Ordinal"/>,
-    /// or <see cref="StringComparison.OrdinalIgnoreCase"/> unless <see cref="TextSearchOptions.MatchCase"/> is set; a
-    /// regular expression is compiled with <see cref="RegexOptions.CultureInvariant"/> and, unless
-    /// <see cref="TextSearchOptions.MatchCase"/> is set, <see cref="RegexOptions.IgnoreCase"/>. An invalid pattern
-    /// returns <see cref="TextSearchError.InvalidPattern"/> and no matches. A regular expression that exceeds its time
-    /// budget returns <see cref="TextSearchError.Timeout"/> together with the matches found so far. An empty
-    /// regular-expression match advances by one character, so a pattern such as <c>x*</c> cannot loop forever. Offsets
-    /// and lengths index the original text, so a match that spans a line break includes the line break in its length.
+    /// Значение <see langword="null"/>, пустой запрос или запрос из одних пробельных символов возвращает
+    /// пустой результат без ошибки, чтобы вызывающий код мог запускать движок при каждом нажатии клавиши.
+    /// Буквальный запрос сравнивается с <see cref="StringComparison.Ordinal"/> или, если
+    /// <see cref="TextSearchOptions.MatchCase"/> не задан, с <see cref="StringComparison.OrdinalIgnoreCase"/>;
+    /// регулярное выражение компилируется с <see cref="RegexOptions.CultureInvariant"/> и, если
+    /// <see cref="TextSearchOptions.MatchCase"/> не задан, с <see cref="RegexOptions.IgnoreCase"/>.
+    /// Недопустимый шаблон возвращает <see cref="TextSearchError.InvalidPattern"/> и ни одного совпадения.
+    /// Регулярное выражение, превысившее бюджет времени, возвращает <see cref="TextSearchError.Timeout"/>
+    /// вместе с уже найденными совпадениями. Пустое совпадение регулярного выражения сдвигается на один
+    /// символ, поэтому шаблон вроде <c>x*</c> не может зациклиться. Смещения и длины индексируют исходный
+    /// текст, поэтому совпадение, пересекающее перенос строки, включает перенос строки в свою длину.
     /// </remarks>
     public static TextSearchResult Find(string? text, string? query, TextSearchOptions options)
     {

@@ -2,23 +2,23 @@ using System.Windows.Markup;
 
 namespace Revit.AddinManager.Setup.Localization;
 
-/// <summary>XAML markup extension that returns a localized setup string.</summary>
+/// <summary>Расширение разметки XAML, возвращающее локализованную строку установщика.</summary>
 [MarkupExtensionReturnType(typeof(string))]
 public sealed class LocExtension : MarkupExtension
 {
-    /// <summary>Creates an instance of the extension.</summary>
+    /// <summary>Создаёт экземпляр расширения.</summary>
     public LocExtension()
     {
     }
 
-    /// <summary>Creates an instance of the extension with a resource key.</summary>
-    /// <param name="key">The resource key.</param>
+    /// <summary>Создаёт экземпляр расширения с ключом ресурса.</summary>
+    /// <param name="key">Ключ ресурса.</param>
     public LocExtension(string key)
     {
         Key = key;
     }
 
-    /// <summary>Gets or sets the resource key.</summary>
+    /// <summary>Получает или задаёт ключ ресурса.</summary>
     public string Key { get; set; } = string.Empty;
 
     /// <inheritdoc />

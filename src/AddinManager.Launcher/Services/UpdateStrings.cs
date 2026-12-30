@@ -3,7 +3,7 @@ using System.Resources;
 
 namespace AddinManager.Launcher.Services;
 
-/// <summary>Looks up localized update error strings in the satellite resources for the current UI culture.</summary>
+/// <summary>Находит локализованные сообщения об ошибках обновления в ресурсах спутниковой сборки для текущей культуры интерфейса.</summary>
 internal static class UpdateStrings
 {
     private static readonly ResourceManager Manager =

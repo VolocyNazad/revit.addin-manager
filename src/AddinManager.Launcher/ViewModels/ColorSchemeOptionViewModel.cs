@@ -2,15 +2,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AddinManager.Launcher.ViewModels;
 
-/// <summary>One row in the color scheme picker with its preview swatch and selection state.</summary>
+/// <summary>Одна строка в выборе цветовой схемы с образцом предпросмотра и состоянием выбора.</summary>
 public sealed partial class ColorSchemeOptionViewModel : ObservableObject
 {
-    /// <summary>Creates a picker row for one color scheme.</summary>
-    /// <param name="id">The scheme identifier.</param>
-    /// <param name="name">The localized scheme display name.</param>
-    /// <param name="previewBackground">The preview tile background color.</param>
-    /// <param name="previewAccent">The preview accent strip color.</param>
-    /// <param name="isSelected">Whether this scheme is currently selected.</param>
+    /// <summary>Создаёт строку выбора для одной цветовой схемы.</summary>
+    /// <param name="id">Идентификатор схемы.</param>
+    /// <param name="name">Локализованное отображаемое имя схемы.</param>
+    /// <param name="previewBackground">Цвет фона плитки предпросмотра.</param>
+    /// <param name="previewAccent">Цвет акцентной полосы предпросмотра.</param>
+    /// <param name="isSelected">Выбрана ли эта схема в данный момент.</param>
     public ColorSchemeOptionViewModel(
         string id,
         string name,
@@ -25,22 +25,22 @@ public sealed partial class ColorSchemeOptionViewModel : ObservableObject
         _isSelected = isSelected;
     }
 
-    /// <summary>Gets the scheme identifier.</summary>
+    /// <summary>Возвращает идентификатор схемы.</summary>
     public string Id { get; }
 
-    /// <summary>Gets or sets the preview tile background color for the current mode.</summary>
+    /// <summary>Возвращает или задаёт цвет фона плитки предпросмотра для текущего режима.</summary>
     [ObservableProperty]
     private string _previewBackground;
 
-    /// <summary>Gets or sets the preview accent strip color for the current mode.</summary>
+    /// <summary>Возвращает или задаёт цвет акцентной полосы предпросмотра для текущего режима.</summary>
     [ObservableProperty]
     private string _previewAccent;
 
-    /// <summary>Gets or sets the localized scheme display name.</summary>
+    /// <summary>Возвращает или задаёт локализованное отображаемое имя схемы.</summary>
     [ObservableProperty]
     private string _name;
 
-    /// <summary>Gets or sets whether this scheme is currently selected.</summary>
+    /// <summary>Возвращает или задаёт, выбрана ли эта схема в данный момент.</summary>
     [ObservableProperty]
     private bool _isSelected;
 }

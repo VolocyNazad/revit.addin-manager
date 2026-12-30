@@ -6,7 +6,7 @@ using Revit.AddinManager.Setup.Models;
 
 namespace Revit.AddinManager.Setup.Services;
 
-/// <summary>Runs msiexec silently for the Revit.AddinManager MSI.</summary>
+/// <summary>Тихо запускает msiexec для MSI-пакета Revit.AddinManager.</summary>
 public sealed class MsiInstaller(ISetupLog log) : IMsiInstaller
 {
     private const int SuccessExitCode = 0;
@@ -14,9 +14,9 @@ public sealed class MsiInstaller(ISetupLog log) : IMsiInstaller
     private const int RebootInitiatedExitCode = 1641;
     private const int CancelledExitCode = 1602;
 
-    /// <summary>Builds the msiexec command line for the supplied options.</summary>
-    /// <param name="options">The installation options.</param>
-    /// <returns>The arguments passed to msiexec.</returns>
+    /// <summary>Строит командную строку msiexec для указанных параметров.</summary>
+    /// <param name="options">Параметры установки.</param>
+    /// <returns>Аргументы, передаваемые msiexec.</returns>
     public static string BuildArguments(MsiInstallOptions options)
     {
         List<string> arguments =
