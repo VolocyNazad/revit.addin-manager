@@ -60,10 +60,6 @@ public sealed partial class MoveCopyDialogViewModel : ObservableObject
     [ObservableProperty]
     private bool _enableAfter;
 
-    /// <summary>Заменить существующий файл в цели (старый уйдёт в Корзину).</summary>
-    [ObservableProperty]
-    private bool _overwrite;
-
     /// <summary>Ошибка валидации под полями.</summary>
     [ObservableProperty]
     private string? _errorMessage;
@@ -84,42 +80,24 @@ public sealed partial class MoveCopyDialogViewModel : ObservableObject
     /// <summary>Кнопка отмены.</summary>
     public string CancelButtonLabel => _localizer["CancelButton"];
 
-    /// <summary>Подпись исходного файла.</summary>
-    public string SourceLabel => _localizer["SourceLabel"];
-
-    /// <summary>Подпись целевого пути.</summary>
-    public string TargetLabel => _localizer["TargetLabel"];
-
     /// <summary>Подпись "Версия".</summary>
     public string VersionLabel => _localizer["VersionLabel"];
 
     /// <summary>Подпись "Scope".</summary>
     public string ScopeLabel => _localizer["ScopeLabel"];
 
-    /// <summary>Чекбокс "Включить после операции".</summary>
+    /// <summary>Заголовок группы "После переноса" / "После копирования".</summary>
+    public string EnableAfterHeader => _localizer[IsMove ? "EnableAfterMoveHeader" : "EnableAfterCopyHeader"];
+
+    /// <summary>Чекбокс "Включить" в группе после операции.</summary>
     public string EnableAfterLabel => _localizer["EnableAfterLabel"];
-
-    /// <summary>Чекбокс "Заменить существующий".</summary>
-    public string OverwriteLabel => _localizer["OverwriteLabel"];
-
-    /// <summary>Имя исходного файла.</summary>
-    public string FileName => _file?.FileName ?? string.Empty;
 
     /// <summary>Полный путь, куда попадёт файл.</summary>
     public string TargetPath => _file is null ? string.Empty : _store.GetTargetPath(_file.FileName, Version, Scope, EnableAfter);
 
-    /// <summary>В цели уже есть файл с таким именем.</summary>
-    public bool TargetExists => _file is not null && _store.TargetExists(_file.FileName, Version, Scope, EnableAfter);
-
     /// <summary>Цель совпадает с текущей папкой файла.</summary>
     public bool IsSameFolder => _file is not null
         && string.Equals(TargetPath, _file.FullPath, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Нужно показать блок конфликта.</summary>
-    public bool ShowConflict => TargetExists && !IsSameFolder;
-
-    /// <summary>Текст предупреждения о занятой цели.</summary>
-    public string? ConflictWarning => ShowConflict ? _localizer["ConflictWarning"].Value : null;
 
     /// <summary>Текст ошибки, если выбрана та же папка.</summary>
     public string? SameFolderError => IsSameFolder ? _localizer["SameFolderError"].Value : null;
@@ -140,7 +118,7 @@ public sealed partial class MoveCopyDialogViewModel : ObservableObject
     public bool HasWarnings => CrossVersionWarning is not null || SettingsWarning is not null;
 
     /// <summary>Можно ли подтвердить выбор.</summary>
-    public bool CanConfirm => _file is not null && !IsSameFolder && (!TargetExists || Overwrite);
+    public bool CanConfirm => _file is not null && !IsSameFolder;
 
     /// <summary>Подготавливает диалог под конкретный файл и тип операции.</summary>
     public void Initialize(MoveCopyRequest request)
@@ -151,11 +129,10 @@ public sealed partial class MoveCopyDialogViewModel : ObservableObject
         Version = request.File.Version;
         Scope = request.File.Scope;
         EnableAfter = request.File.Enabled;
-        Overwrite = false;
         ErrorMessage = null;
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(ConfirmButtonLabel));
-        OnPropertyChanged(nameof(FileName));
+        OnPropertyChanged(nameof(EnableAfterHeader));
         RefreshTarget();
     }
 
@@ -199,12 +176,6 @@ public sealed partial class MoveCopyDialogViewModel : ObservableObject
 
     partial void OnEnableAfterChanged(bool value) => RefreshTarget();
 
-    partial void OnOverwriteChanged(bool value)
-    {
-        ErrorMessage = null;
-        ConfirmCommand.NotifyCanExecuteChanged();
-    }
-
     /// <summary>
     /// Пересобирает чипсы версий: установленные на ПК плюс версия исходного файла — её нужно
     /// видеть, даже если Revit этой версии уже удалён, а .addin-файл остался.
@@ -230,10 +201,7 @@ public sealed partial class MoveCopyDialogViewModel : ObservableObject
     private void RefreshTarget()
     {
         OnPropertyChanged(nameof(TargetPath));
-        OnPropertyChanged(nameof(TargetExists));
         OnPropertyChanged(nameof(IsSameFolder));
-        OnPropertyChanged(nameof(ShowConflict));
-        OnPropertyChanged(nameof(ConflictWarning));
         OnPropertyChanged(nameof(SameFolderError));
         OnPropertyChanged(nameof(CrossVersionWarning));
         OnPropertyChanged(nameof(SettingsWarning));

@@ -18,7 +18,7 @@ public sealed class ListViewModelMoveCopyTests
         store.SetFiles("2025", NewFile("A.addin"));
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.Machine, EnableAfter: true, Overwrite: false),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.Machine, EnableAfter: true),
         };
         var list = NewList(store, dialog);
 
@@ -45,7 +45,7 @@ public sealed class ListViewModelMoveCopyTests
         store.SetFiles("2025", NewFile("A.addin"));
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true, Overwrite: false),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true),
         };
         var toast = new FakeToastService();
         var list = NewList(store, dialog, toast);
@@ -66,7 +66,7 @@ public sealed class ListViewModelMoveCopyTests
         store.SetFiles("2025", NewFile("A.addin"));
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true, Overwrite: false),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true),
         };
         var list = NewList(store, dialog);
         var source = list.Files.Single();
@@ -103,7 +103,7 @@ public sealed class ListViewModelMoveCopyTests
         store.SetFiles("2025", NewFile("A.addin"));
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true, Overwrite: false),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true),
         };
         var dirty = new EditorDirtyState();
         var saved = false;
@@ -127,7 +127,7 @@ public sealed class ListViewModelMoveCopyTests
         store.SetFiles("2025", NewFile("A.addin"));
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true, Overwrite: false),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true),
         };
         dialog.ConfirmResults.Enqueue(false);
         dialog.ConfirmResults.Enqueue(false);
@@ -148,7 +148,7 @@ public sealed class ListViewModelMoveCopyTests
         store.SetFiles("2025", NewFile("A.addin"));
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.Machine, EnableAfter: true, Overwrite: false),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.Machine, EnableAfter: true),
         };
         var list = NewList(store, dialog);
         list.ScopeFilter = ScopeFilter.User;

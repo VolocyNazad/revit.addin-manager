@@ -73,23 +73,20 @@
   <data name="CancelButton" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="SourceLabel" xml:space="preserve">
-    <value>File</value>
-  </data>
-  <data name="TargetLabel" xml:space="preserve">
-    <value>Target path</value>
-  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>Version</value>
   </data>
   <data name="ScopeLabel" xml:space="preserve">
     <value>Scope</value>
   </data>
-  <data name="EnableAfterLabel" xml:space="preserve">
-    <value>Enable after the operation</value>
+  <data name="EnableAfterMoveHeader" xml:space="preserve">
+    <value>After move</value>
   </data>
-  <data name="OverwriteLabel" xml:space="preserve">
-    <value>Replace the existing target file (it goes to the Recycle Bin)</value>
+  <data name="EnableAfterCopyHeader" xml:space="preserve">
+    <value>After copy</value>
+  </data>
+  <data name="EnableAfterLabel" xml:space="preserve">
+    <value>Enable</value>
   </data>
   <data name="CrossVersionWarning" xml:space="preserve">
     <value>The manifest is moved between Revit versions; Assembly and FullClassName are not rewritten and may not load in the target version.</value>
@@ -99,8 +96,5 @@
   </data>
   <data name="SameFolderError" xml:space="preserve">
     <value>The file is already in this folder.</value>
-  </data>
-  <data name="ConflictWarning" xml:space="preserve">
-    <value>A file with this name already exists in the target folder.</value>
   </data>
 </root>

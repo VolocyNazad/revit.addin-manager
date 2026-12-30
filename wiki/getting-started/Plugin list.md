@@ -84,7 +84,7 @@ Right-click a row for "Show in folder", "Rename", "Move to…", "Copy to…", "E
 
 "Move to…" and "Copy to…" open a dialog with version and scope (installed versions plus the file's own version, even if Revit is gone), the target path, "Enable after the operation" and warnings. Moving between versions does not check `Assembly` and `FullClassName` compatibility automatically; the dialog warns when the target version does not support `ManifestSettings`.
 
-If the editor has unsaved changes, save, discard or cancel the operation before the dialog opens. An existing file in the target is replaced only after checking "Replace the existing target file" and goes to the Recycle Bin. Missing folders are created. If you lack rights for `Machine`, the dialog explains what to do. The folder where the file already lives cannot be selected. Both actions are undone with [[Keyboard shortcuts|Ctrl+Z]]; after copying, the source stays selected and a toast appears.
+If the editor has unsaved changes, save, discard or cancel the operation before the dialog opens. If a file with the same name already exists in the target, a separate dialog asks whether to replace it; the old file goes to the Recycle Bin. Missing folders are created. If you lack rights for `Machine`, the dialog explains what to do. The folder where the file already lives cannot be selected. Both actions are undone with [[Keyboard shortcuts|Ctrl+Z]]; after copying, the source stays selected and a toast appears.
 
 ![Move file dialog: version and scope selection, target path, replacing an existing file and warnings](assets/move-dialog-en.png)
 

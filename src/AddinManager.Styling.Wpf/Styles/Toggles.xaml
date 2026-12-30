@@ -43,6 +43,7 @@
 
     <!--  Независимые вкл/выкл-чипсы (активность — родное IsChecked, без конвертера).  -->
     <Style x:Key="ChipToggleStyle" TargetType="ToggleButton">
+        <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Padding" Value="10,4" />
         <Setter Property="Margin" Value="0,0,6,0" />
         <Setter Property="Cursor" Value="Hand" />
@@ -76,6 +77,7 @@
     </Style>
 
     <Style x:Key="ChipRadioButtonStyle" TargetType="RadioButton">
+        <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Padding" Value="10,4" />
         <Setter Property="Margin" Value="0,0,6,0" />
         <Setter Property="Cursor" Value="Hand" />

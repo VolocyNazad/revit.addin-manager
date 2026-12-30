@@ -39,13 +39,20 @@ public sealed class MoveCopyDialogViewModelTests
             Assert.Equal("Переместить файл", vm.Title);
             Assert.Equal("Область", vm.ScopeLabel);
             Assert.Equal("Версия", vm.VersionLabel);
+            Assert.Equal("После переноса", vm.EnableAfterHeader);
+            Assert.Equal("Включить", vm.EnableAfterLabel);
         });
         TestCulture.RunIn("en", () =>
         {
             Assert.Equal("Move file", vm.Title);
             Assert.Equal("Scope", vm.ScopeLabel);
             Assert.Equal("Version", vm.VersionLabel);
+            Assert.Equal("After move", vm.EnableAfterHeader);
+            Assert.Equal("Enable", vm.EnableAfterLabel);
         });
+        vm.Initialize(new MoveCopyRequest(NewFile("A.addin", "2025"), MoveCopyKind.Copy));
+        TestCulture.RunIn("ru", () => Assert.Equal("После копирования", vm.EnableAfterHeader));
+        TestCulture.RunIn("en", () => Assert.Equal("After copy", vm.EnableAfterHeader));
     }
 
     [Fact]
@@ -81,7 +88,7 @@ public sealed class MoveCopyDialogViewModelTests
     }
 
     [Fact]
-    public void TargetConflict_RequiresExplicitOverwrite()
+    public void TargetConflict_IsConfirmedOutsideTheDialog()
     {
         var store = new FakeAddinStore();
         var file = NewFile("A.addin", "2025");
@@ -91,14 +98,8 @@ public sealed class MoveCopyDialogViewModelTests
         vm.Version = "2026";
         vm.Scope = AddinScope.Machine;
 
-        Assert.True(vm.TargetExists);
-        Assert.True(vm.ShowConflict);
-        Assert.False(vm.CanConfirm);
-        Assert.NotNull(vm.ConflictWarning);
-
-        vm.Overwrite = true;
-
         Assert.True(vm.CanConfirm);
+        Assert.Null(vm.SameFolderError);
     }
 
     [Fact]

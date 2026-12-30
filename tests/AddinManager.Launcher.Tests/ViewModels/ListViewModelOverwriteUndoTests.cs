@@ -34,7 +34,7 @@ public sealed class ListViewModelOverwriteUndoTests : IDisposable
             TestLocalization.For<FileSystemAddinStore>(), userRoot, machineRoot);
         var dialog = new FakeDialogService
         {
-            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true, Overwrite: true),
+            MoveCopyResult = new MoveCopyOptions("2026", AddinScope.User, EnableAfter: true),
         };
         var list = ListViewModelFixture.Create(store, guard: guard, dialogService: dialog);
         Assert.Equal(2, list.Files.Count);

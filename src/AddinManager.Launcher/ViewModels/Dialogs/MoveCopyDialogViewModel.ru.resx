@@ -73,23 +73,20 @@
   <data name="CancelButton" xml:space="preserve">
     <value>Отмена</value>
   </data>
-  <data name="SourceLabel" xml:space="preserve">
-    <value>Файл</value>
-  </data>
-  <data name="TargetLabel" xml:space="preserve">
-    <value>Целевой путь</value>
-  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>Версия</value>
   </data>
   <data name="ScopeLabel" xml:space="preserve">
     <value>Область</value>
   </data>
-  <data name="EnableAfterLabel" xml:space="preserve">
-    <value>Включить после операции</value>
+  <data name="EnableAfterMoveHeader" xml:space="preserve">
+    <value>После переноса</value>
   </data>
-  <data name="OverwriteLabel" xml:space="preserve">
-    <value>Заменить существующий файл в цели (он уйдёт в Корзину)</value>
+  <data name="EnableAfterCopyHeader" xml:space="preserve">
+    <value>После копирования</value>
+  </data>
+  <data name="EnableAfterLabel" xml:space="preserve">
+    <value>Включить</value>
   </data>
   <data name="CrossVersionWarning" xml:space="preserve">
     <value>Манифест переносится между версиями Revit: Assembly и FullClassName не переписываются и могут не загрузиться в целевой версии.</value>
@@ -99,8 +96,5 @@
   </data>
   <data name="SameFolderError" xml:space="preserve">
     <value>Файл уже находится в этой папке.</value>
-  </data>
-  <data name="ConflictWarning" xml:space="preserve">
-    <value>В целевой папке уже есть файл с таким именем.</value>
   </data>
 </root>

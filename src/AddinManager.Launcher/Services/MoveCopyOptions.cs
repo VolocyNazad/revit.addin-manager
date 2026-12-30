@@ -21,5 +21,4 @@ public sealed record MoveCopyRequest(AddinFile File, MoveCopyKind Kind);
 /// <param name="Version">Целевая версия Revit.</param>
 /// <param name="Scope">Целевая область.</param>
 /// <param name="EnableAfter">Включить файл в цели; иначе сохраняется текущее состояние.</param>
-/// <param name="Overwrite">Заменить существующий целевой файл (старый уйдёт в Корзину).</param>
-public sealed record MoveCopyOptions(string Version, AddinScope Scope, bool EnableAfter, bool Overwrite);
+public sealed record MoveCopyOptions(string Version, AddinScope Scope, bool EnableAfter);

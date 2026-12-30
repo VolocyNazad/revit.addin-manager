@@ -15,7 +15,7 @@ public sealed class FakeDialogService : IDialogService
     /// <summary>Ответ на следующий вопрос. По умолчанию — согласие.</summary>
     public bool Result { get; set; } = true;
 
-    /// <summary>Очередь ответов на <see cref="Confirm"/>; опустошившись, используется <see cref="Result"/>.</summary>
+    /// <summary>Очередь ответов на <see cref="Confirm(string)"/>; опустошившись, используется <see cref="Result"/>.</summary>
     public Queue<bool> ConfirmResults { get; } = new();
 
     /// <summary>Ответ на следующий диалог файла (<see langword="null"/> — отмена).</summary>
@@ -33,6 +33,9 @@ public sealed class FakeDialogService : IDialogService
         ShownMessages.Add(message);
         return ConfirmResults.Count > 0 ? ConfirmResults.Dequeue() : Result;
     }
+
+    /// <inheritdoc />
+    public bool Confirm(string message, string yesLabel, string noLabel) => Confirm(message);
 
     /// <inheritdoc />
     public NewFileOptions? PromptNewFile() => NewFileResult;

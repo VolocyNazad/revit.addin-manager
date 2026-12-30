@@ -14,6 +14,13 @@ public interface IDialogService
     /// <returns><see langword="true"/> — подтверждено.</returns>
     bool Confirm(string message);
 
+    /// <summary>Просит подтвердить действие с особыми подписями кнопок.</summary>
+    /// <param name="message">Текст вопроса (уже локализован вызывающим).</param>
+    /// <param name="yesLabel">Подпись кнопки согласия (уже локализована вызывающим).</param>
+    /// <param name="noLabel">Подпись кнопки отказа (уже локализована вызывающим).</param>
+    /// <returns><see langword="true"/> — подтверждено.</returns>
+    bool Confirm(string message, string yesLabel, string noLabel);
+
     /// <summary>Просит параметры нового файла.</summary>
     /// <returns>Параметры или <see langword="null"/> — отменили.</returns>
     NewFileOptions? PromptNewFile();
