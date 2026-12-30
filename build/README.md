@@ -1,7 +1,7 @@
 # Build pipeline
 
 The separate `Revit.AddinManager.Build.slnx` solution contains the build pipeline. It compiles
-the launcher and creates one MSI.
+the launcher and creates one MSI plus the setup bootstrapper that embeds it.
 
 Build the pipeline solution itself:
 
@@ -45,7 +45,7 @@ dotnet run --project build/Revit.AddinManager.Build.csproj -c Release -- pack
 GitHub releases are created manually by the `Publish release` workflow. Tag the
 current commit (for example, `v1.4.0`), push the commit and tag, and run the
 workflow for that branch. GitVersion resolves the version from the tag; the
-pipeline creates the MSI file and publishes it as the release asset.
+pipeline creates the MSI and setup bootstrapper and publishes both as release assets.
 
 The release description is the `## [version]` section of `CHANGELOG.md`, followed in
 GitHub Actions by a link to that section at the release tag. Publishing fails when the
@@ -72,4 +72,5 @@ included), and same-version upgrades are allowed so a new preview build with the
 `ProductVersion` replaces the previous preview build. The WPF bootstrapper in
 `installer/Revit.AddinManager.Setup` embeds that MSI and exposes `--silent`, `--dir <path>`,
 `--log <path>`, `--desktop-shortcut`, `--no-desktop-shortcut`, `--start-menu-shortcut`,
-`--no-start-menu-shortcut` and `--launch`.
+`--no-start-menu-shortcut` and `--launch`. The development-only `--msi <path>` argument overrides
+the embedded payload so the setup project can be run and debugged against an already built MSI.

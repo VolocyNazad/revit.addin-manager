@@ -22,7 +22,7 @@ This document records stable architectural rules. Implementation details belong 
 - Runtime views expose parameterless design-time constructors and `d:DataContext` over `Design*` stubs; design-time data lives in `AddinManager.Launcher.Design`, and every composed view with bindings carries it (see the development policy).
 - Rows and option view models are created through DI factories because their data is runtime-specific.
 - UI-specific contracts (dialogs, clipboard, folder opener, editor dirty state) live in the launcher's `Abstractions/Services` tree and may use Core types; Core stays WPF- and Windows-UI-free.
-- Product-wide names and destinations (vendor, product directory, GitHub URLs, MSI asset, mutex/event names) live in `ProductIdentity` in `AddinManager.Core.Abstractions`. The launcher references Core normally; the build pipeline and installer compile the same file by source link because they are separate build units. Each module composes its own file-system paths from those segments.
+- Product-wide names and destinations (vendor, product directory, GitHub URLs, MSI and Setup asset names, mutex/event names) live in `ProductIdentity` in `AddinManager.Core.Abstractions`. The launcher references Core normally; the build pipeline and installer compile the same file by source link because they are separate build units. Each module composes its own file-system paths from those segments.
 - Dialogs are transient and created through `IDialogService`; composition registers them with `AddDialog<TViewModel, TView>()` (transient view model and view plus a `Func<TView>` factory), and views use `DialogResultBehavior` and bindings instead of code-behind state.
 
 ## Color schemes and fonts
@@ -98,12 +98,29 @@ This document records stable architectural rules. Implementation details belong 
 - Serilog is configured once in `App.OnStartup`; application code uses `ILogger<T>`.
 - Log lifecycle events, user-visible disk mutations and failures once. Use structured placeholders and keep benign probes silent.
 
+## Updates
+
+- `UpdateService` wraps `IUpdateChecker` with a 15-second timeout and an overlap guard; `UpdateResultEvaluator` classifies the result for manual and startup checks and accepts only trusted HTTPS release-page and Setup-asset URLs of this repository. Startup checks stay silent unless a trusted update is available; manual checks report up-to-date, busy and error outcomes as toasts.
+- An in-app update downloads `RevitAddinManager-Setup-<version>.exe` into `%LOCALAPPDATA%\Volocy\Revit.AddinManager\updates\<version>\`, verifies Authenticode through `IUpdatePackageVerifier` (staged as `.partial` until verification succeeds), asks the user to confirm the restart, starts the downloaded setup with `--silent --launch --log ...` and shuts the launcher down through `IApplicationLifetime`. Without a trusted setup asset the launcher opens the trusted release page instead.
+- The temporary `ALLOW_UNSIGNED_UPDATES` build switch allows an unsigned downloaded setup after confirmation until the release pipeline signs the artifacts; strict verification remains the default.
+
 ## Installer and release
 
-- `installer/` builds one per-machine WixSharp MSI for the launcher with an Apache 2.0 license
-  agreement page and Start Menu and Desktop shortcuts; only runtime files are installed (symbols
-  and XML documentation are filtered out).
-- `build/` resolves GitVersion, builds the launcher without symbol/documentation files, packs the MSI and publishes releases. The pipeline mode is an explicit first argument (`compile` default, `pack`, `publish`, `version`); an unknown mode fails instead of silently compiling.
+- `installer/Revit.AddinManager.Installer` builds one per-machine WixSharp MSI for the launcher
+  with an Apache 2.0 license agreement page and Start Menu and Desktop shortcuts; only runtime
+  files are installed (symbols and XML documentation are filtered out). `UpgradeCode` stays
+  stable, while `ProductCode` is derived from the full SemVer string and same-version upgrades
+  are allowed so preview builds replace each other; the MSI `ProductVersion` is the numeric
+  `MAJOR.MINOR.PATCH` part.
+- `installer/Revit.AddinManager.Setup` is the WPF setup bootstrapper embedding that MSI. It
+  requests elevation once, mirrors the saved language/theme/color scheme/fonts/scale, offers
+  shortcut choices, closes running launcher copies, runs `msiexec` silently and can launch the
+  installed app; command-line switches support silent and managed deployment.
+- `build/` resolves GitVersion, builds the launcher without symbol/documentation files, packs
+  the MSI and setup executable and publishes both release assets. The pipeline mode is an
+  explicit first argument (`compile` default, `pack`, `publish`, `version`); an unknown mode
+  fails instead of silently compiling. Local and pre-release versions carry the `preview.N`
+  label in asset names while the release publish workflow still requires a stable tag.
 - A release is described by its `CHANGELOG.md` version section: the tagged commit carries that
   section with an empty `Unreleased`, and the pipeline publishes it, plus a link to the full
   changelog, as the GitHub release notes.

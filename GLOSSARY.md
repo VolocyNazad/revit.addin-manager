@@ -80,8 +80,34 @@ _Avoid_: panel (when the code artifact is meant), region.
 ## Chip
 
 A toggle button used for filtering, sorting and selecting an option (version, scope, entry type,
-theme).
+list state, search options, font target).
 _Avoid_: tag, pill, filter button.
+
+## Color scheme
+
+A named palette with light and dark variants, selected separately from the `System`/`Light`/`Dark`
+theme mode and persisted in `color-scheme.txt`. The color scheme covers the whole launcher,
+including dialogs, menus, tooltips and markup highlighting.
+_Avoid_: theme (when the named palette is meant).
+
+## Font settings
+
+The installed interface font family and code font family chosen in the launcher, persisted in
+`fonts.json`.
+_Avoid_: theme font, editor zoom.
+
+## Setup bootstrapper
+
+The user-facing `RevitAddinManager-Setup-<version>.exe` that embeds the MSI, mirrors the app's saved
+appearance, closes a running launcher, runs `msiexec` silently and can start the installed app.
+_Avoid_: web installer, stub (when the embedded MSI is meant).
+
+## In-app update
+
+The launcher's check of the latest stable GitHub release and, when a trusted setup asset exists,
+the download, signature verification, confirmation and silent launch of that setup before the
+launcher closes.
+_Avoid_: auto-updater, updater service.
 
 ## Launcher
 

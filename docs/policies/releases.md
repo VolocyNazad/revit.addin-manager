@@ -28,7 +28,7 @@ maintenance branches, and the [testing policy](testing.md) owns what must be gre
 - The build uses the tagged version without the `v` prefix for the binaries and the MSI. The MSI
   product version is the numeric `MAJOR.MINOR.PATCH`; the assemblies keep the GitVersion semantic
   version.
-- The repository publishes a GitHub release with an MSI instead of a NuGet package.
+- The repository publishes a GitHub release with an MSI and a setup bootstrapper instead of a NuGet package.
 
 ## Development and pre-release builds
 
