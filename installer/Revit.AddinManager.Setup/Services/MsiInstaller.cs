@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using Revit.AddinManager.Setup.Abstractions;
+using Revit.AddinManager.Setup.Localization;
 using Revit.AddinManager.Setup.Models;
 
 namespace Revit.AddinManager.Setup.Services;
@@ -48,7 +49,7 @@ public sealed class MsiInstaller(ISetupLog log) : IMsiInstaller
         };
 
         using Process process = Process.Start(startInfo)
-            ?? throw new InvalidOperationException("msiexec.exe could not be started.");
+            ?? throw new InvalidOperationException(SetupStrings.Get("MsiexecStartError"));
         await process.WaitForExitAsync(cancellationToken);
         int exitCode = process.ExitCode;
         log.Info($"msiexec exited with code {exitCode.ToString(CultureInfo.InvariantCulture)}.");

@@ -426,7 +426,7 @@
                 <Button
                     Command="{Binding SetSortOrderCommand}"
                     CommandParameter="{x:Static viewmodels:ListSortOrder.Scope}"
-                    Content="Scope"
+                    Content="{Binding SortScopeLabel}"
                     Opacity="{Binding SortOrder, Converter={StaticResource ActiveOpacity}, ConverterParameter={x:Static viewmodels:ListSortOrder.Scope}}"
                     Style="{StaticResource ChipButtonStyle}" />
                 <Button
@@ -451,7 +451,7 @@
                     Opacity="0.5"
                     Text="{Binding GroupLabel}" />
                 <ToggleButton
-                    Content="Scope"
+                    Content="{Binding GroupScopeLabel}"
                     IsChecked="{Binding GroupByScope, Mode=TwoWay}"
                     Style="{StaticResource ChipToggleStyle}" />
                 <ToggleButton

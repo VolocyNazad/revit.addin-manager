@@ -47,7 +47,7 @@ public sealed class GitHubUpdateChecker(HttpClient httpClient, ILogger<GitHubUpd
             if (tag is null || url is null)
             {
                 logger.LogWarning("CheckAsync: в ответе нет tag_name/html_url");
-                return new UpdateCheckResult(false, null, null, FormatVersion(current), "Unexpected GitHub response.");
+                return new UpdateCheckResult(false, null, null, FormatVersion(current), UpdateStrings.Get("UnexpectedGitHubResponse"));
             }
 
             var latest = StripVersionPrefix(tag);

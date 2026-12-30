@@ -81,4 +81,13 @@
   <data name="SetupFailedFormat" xml:space="preserve">
     <value>Установка не удалась.</value>
   </data>
+  <data name="MsiexecStartError" xml:space="preserve">
+    <value>Не удалось запустить msiexec.exe.</value>
+  </data>
+  <data name="MsiFileNotFoundFormat" xml:space="preserve">
+    <value>Файл MSI не найден: {0}</value>
+  </data>
+  <data name="LauncherNotFoundFormat" xml:space="preserve">
+    <value>Установленный лаунчер не найден: {0}</value>
+  </data>
 </root>

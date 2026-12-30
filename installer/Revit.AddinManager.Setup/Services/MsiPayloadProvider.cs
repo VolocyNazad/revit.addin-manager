@@ -1,4 +1,5 @@
 using AddinManager.Core.Abstractions;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using Revit.AddinManager.Setup.Abstractions;
@@ -19,7 +20,9 @@ public sealed class MsiPayloadProvider : IMsiPayloadProvider
         {
             string path = Path.GetFullPath(explicitMsiPath);
             if (!File.Exists(path))
-                throw new FileNotFoundException($"The MSI file was not found: '{path}'.", path);
+                throw new FileNotFoundException(
+                    string.Format(CultureInfo.InvariantCulture, SetupStrings.Get("MsiFileNotFoundFormat"), path),
+                    path);
 
             return new MsiPayload(path, temporaryDirectory: null);
         }
