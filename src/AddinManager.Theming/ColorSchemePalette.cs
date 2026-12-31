@@ -100,7 +100,7 @@ internal static class ColorSchemePaletteBuilder
             NestedCardBorder: isDark ? Mix(edge, fg, 0.10) : Mix(edge, bg, 0.15),
             NestedRow: nestedRow,
             NestedRowBorder: isDark ? Mix(edge, fg, 0.18) : Mix(edge, bg, 0.30),
-            ChipSurface: isDark ? Mix(dialogSurface, fg, 0.05) : Mix(bg, edge, 0.12),
+            ChipSurface: isDark ? Mix(dialogSurface, fg, 0.05) : Mix(bg, edge, 0.50),
             ChipBorder: isDark ? Mix(edge, fg, 0.10) : Mix(edge, bg, 0.15),
             ChipActiveSurface: isDark ? Mix(dialogSurface, accentColor, 0.20) : Mix(bg, accentColor, 0.18),
             ChipActiveBorder: accentColor,

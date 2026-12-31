@@ -18,6 +18,8 @@
         <Border
             x:Name="EditorAccent"
             Background="{DynamicResource EditorAccentBrush}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="1"
             CornerRadius="30 0 0 0" />
         <Grid>
             <Grid.RowDefinitions>

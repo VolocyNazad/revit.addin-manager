@@ -486,6 +486,8 @@
         <Border
             Padding="10,8"
             Background="{DynamicResource ChipSurfaceBrush}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="1"
             CornerRadius="8"
             DockPanel.Dock="Bottom"
             Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
